@@ -136,7 +136,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '72cfee05f08e';
+const APP_BUILD = 'd97e8382d078';
 
 /* ---------------------------------------------------------- favorites
 
@@ -226,7 +226,7 @@ function route() {
   if (parts[0] === 'favorites') showFavorites();
   if (parts[0] === 'about') showAbout();
   // #leaders/<year>/<cat>/<stat> — where the season dashboard tiles point
-  if (parts[0] === 'leaders' && parts[1]) openLeaders(+parts[1], parts[2], parts[3]);
+  if (parts[0] === 'leaders' && parts[1]) openLeaders(+parts[1], parts[2], parts[3], parts[4]);
   if (parts[0] === 'leaders' && !parts[1]) closeFixedLeaders();
   window.scrollTo(0, 0);
 }
@@ -238,6 +238,10 @@ function route() {
    than two. The tab's own settings are put aside while the tile's board is
    showing, and come back when the reader returns to the tab. */
 let leadSaved = null;
+/* The league a season tile was for. A tile names one league's leader, so the
+   board it opens ranks that league alone; empty when the board was not
+   opened from a tile. */
+let leadLeague = '';
 
 function leaderControls() {
   return { mode: $('#lead-mode').value, year: $('#lead-year').value,
@@ -249,6 +253,7 @@ function closeFixedLeaders() {
   if (!leadSaved) return;
   const s = leadSaved;
   leadSaved = null;
+  leadLeague = '';
   $('#tab-leaders').classList.remove('fixed');
   $('#lead-mode').value = s.mode;
   $('#lead-year').value = s.year;
@@ -260,14 +265,15 @@ function closeFixedLeaders() {
   runLeaders();
 }
 
-function openLeaders(year, cat, stat) {
+function openLeaders(year, cat, stat, lg) {
   if (!META || !(year >= META.minYear && year <= META.maxYear)) return;
   const c = cat === 'pitching' ? 'pitching' : 'batting';
   const stats = c === 'pitching' ? META.pitchingStats : META.battingStats;
   const s = stat in stats ? stat : (c === 'pitching' ? 'W' : 'HR');
   if (!leadSaved) leadSaved = leaderControls();
   $('#tab-leaders').classList.add('fixed');
-  $('#lead-fixed').textContent = `Single Year · ${year}`;
+  leadLeague = /^[A-Z0-9]{2,3}$/.test(lg || '') ? lg : '';
+  $('#lead-fixed').textContent = `Single Year · ${year}${leadLeague ? ' · ' + leadLeague : ''}`;
   $('#lead-mode').value = 'year';
   $('#lead-year').value = year;
   $('#lead-limit').value = '50';
@@ -723,7 +729,7 @@ async function showSeasonDashboard(year) {
       const team = t.leaders.length === 1
         ? `<span class="tile-team">${esc(t.leaders[0].teamID)}</span>` : '';
       return `<div class="tile">
-        <a class="tile-stat" href="#leaders/${year}/${t.cat}/${esc(t.stat)}">${esc(t.label)}</a>
+        <a class="tile-stat" href="#leaders/${year}/${t.cat}/${esc(t.stat)}/${esc(lg.lgID)}">${esc(t.label)}</a>
         <div class="tile-value">${t.value == null ? '—' : fmtStat(t.stat, t.value)}</div>
         <div class="tile-who">${who}${team}</div>
       </div>`;
@@ -1212,8 +1218,9 @@ async function runLeaders() {
   let path, heading, qualNote;
   if (mode === 'year') {
     const year = $('#lead-year').value;
-    path = `leaders?year=${year}&stat=${stat}&cat=${cat}&limit=${limit}`;
-    heading = `${year} ${label} Leaders`;
+    const lg = leadSaved ? leadLeague : '';
+    path = `leaders?year=${year}&stat=${stat}&cat=${cat}&limit=${limit}${lg ? '&lg=' + lg : ''}`;
+    heading = `${year} ${lg ? lg + ' ' : ''}${label} Leaders`;
     qualNote = 'Rate stats require qualifying playing time (≈3.1 plate appearances or 1 inning pitched per team game).';
   } else if (mode === 'season') {
     let start, end, suffix;

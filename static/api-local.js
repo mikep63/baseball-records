@@ -603,7 +603,8 @@ window.LocalAPI = (function () {
     };
   }
 
-  function leaders(cat, stat, y0, y1, limit, perSeason) {
+  /* lg keeps one league's lines only, as a season tile counts them. */
+  function leaders(cat, stat, y0, y1, limit, perSeason, lg) {
     const pitching = cat === 'pitching';
     const stats = pitching ? PITCHING_STATS : BATTING_STATS;
     if (!(stat in stats)) throw new Error('bad stat');
@@ -616,6 +617,7 @@ window.LocalAPI = (function () {
     const agg = new Map();
     for (const r of rows) {
       if (r.yearID < y0 || r.yearID > y1) continue;
+      if (lg && r.lgID !== lg) continue;
       const key = perSeason ? r.playerID + '|' + r.yearID : r.playerID;
       let a = agg.get(key);
       if (!a) {
@@ -896,7 +898,8 @@ window.LocalAPI = (function () {
     const year = +q.year || 0;
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
-    return { leaders: leaders(cat, stat, year, year, limit, true), stat, cat, year };
+    const lg = q.lg || null;
+    return { leaders: leaders(cat, stat, year, year, limit, true, lg), stat, cat, year, lg };
   }
 
   /* Best individual seasons in a span — one row per player-season. The other

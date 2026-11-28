@@ -742,8 +742,12 @@ def api_franchise(fid, conn):
             "seasons": seasons}
 
 
-def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False):
-    """Leader query. per_season=True ranks individual seasons; else aggregates the span."""
+def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None):
+    """Leader query. per_season=True ranks individual seasons; else aggregates the span.
+
+    lg keeps one league's lines only: a season tile names a league's leader,
+    so the board it opens ranks that league, and a player traded across
+    leagues counts only his line in it, as the tile does."""
     if cat == "pitching":
         if stat not in PITCHING_STATS:
             raise ValueError("bad stat")
@@ -785,8 +789,8 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False):
              COUNT(DISTINCT {p}.teamID) AS nteams,
              MIN({p}.teamID) AS teamID, {sums}{lg}
       FROM {table} {p}
-      WHERE {p}.yearID BETWEEN ? AND ?
-      GROUP BY {group}'''.format(
+      WHERE {p}.yearID BETWEEN ? AND ?{lg_filter}
+      GROUP BY {group}'''.format(lg_filter=(' AND %s.lgID = ?' % prefix) if lg else '',
         p=prefix, year_col=('%s.yearID' % prefix) if per_season else 'NULL',
         sums=sum_cols, lg=lg_games, table=table, group=group)
 
@@ -829,7 +833,8 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False):
       WHERE %s IS NOT NULL %s
       ORDER BY value %s, x.playerID
       LIMIT ?''' % (expr, inner, expr, qual, order)
-    rows = rows_to_dicts(conn.execute(sql, (y0, y1, limit)))
+    params = (y0, y1) + ((lg,) if lg else ()) + (limit,)
+    rows = rows_to_dicts(conn.execute(sql, params))
     return rows
 
 
@@ -936,8 +941,9 @@ def api_leaders(q, conn):
     stat = q.get("stat", ["HR"])[0]
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
-    rows = _leaders(conn, cat, stat, year, year, limit, per_season=True)
-    return {"leaders": rows, "stat": stat, "cat": cat, "year": year}
+    lg = q.get("lg", [""])[0] or None
+    rows = _leaders(conn, cat, stat, year, year, limit, per_season=True, lg=lg)
+    return {"leaders": rows, "stat": stat, "cat": cat, "year": year, "lg": lg}
 
 
 def api_best_seasons(q, conn):
