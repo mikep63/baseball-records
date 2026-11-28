@@ -122,10 +122,6 @@ def main():
         link_war.link(conn)
     else:
         print("No data/war/ — building without WAR (run python3 fetch_war.py).")
-    # Lahman as released, then the departures corrections.py records, before
-    # anything reads the database.
-    import corrections
-    corrections.apply_sql(conn)
     print("Creating indexes...")
     for table, idxs in INDEXES.items():
         for cols in idxs:

@@ -14,7 +14,6 @@ import shutil
 import struct
 import zlib
 
-import corrections
 import franchises
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -24,25 +23,11 @@ DATA_OUT = os.path.join(DOCS, "data")
 
 # ------------------------------------------------------------- data exports
 
-def _read_raw(name):
+def read_csv(name):
     with open(os.path.join(CSV_DIR, name), newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for row in reader:
             yield row
-
-
-# Lahman as released, then the departures corrections.py records, so every
-# export that reads these files sees the same corrected history.
-_CORRECTED = {
-    "Teams.csv": corrections.teams,
-    "TeamsFranchises.csv": corrections.teams_franchises,
-}
-
-
-def read_csv(name):
-    rows = _read_raw(name)
-    fix = _CORRECTED.get(name)
-    return fix(rows) if fix else rows
 
 
 def write_csv(name, header, rows):
