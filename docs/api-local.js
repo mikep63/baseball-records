@@ -13,7 +13,8 @@ window.LocalAPI = (function () {
     batting: ['yearID', 'stint', 'G', 'AB', 'R', 'H', '2B', '3B', 'HR',
       'RBI', 'SB', 'CS', 'BB', 'SO', 'HBP', 'SH', 'SF', 'IBB', 'GIDP'],
     pitching: ['yearID', 'stint', 'W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV',
-      'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP'],
+      'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP',
+      'SH', 'SF'],
     fielding: ['yearID', 'G', 'PO', 'A', 'E', 'DP'],
     teams: ['yearID', 'Rank', 'G', 'W', 'L', 'R', 'RA'],
     awards: ['yearID'],
@@ -207,6 +208,18 @@ window.LocalAPI = (function () {
     }
   }
 
+  /* Opponents' batting average over pitching rows: hits over batters faced
+     less walks, hit batters and sacrifices. Null (a dash) unless every row
+     recorded every part: pitchers' SH and SF begin in 1970, and reading a
+     missing one as zero would run low. Mirrors OPP_AVG in app.py. */
+  const OPP_PARTS = ['BFP', 'H', 'BB', 'HBP', 'SH', 'SF'];
+  function oppAvg(rows) {
+    if (!rows.length || !rows.every((r) => OPP_PARTS.every((c) => r[c] != null))) return null;
+    let h = 0, ab = 0;
+    for (const r of rows) { h += r.H; ab += r.BFP - r.BB - r.HBP - r.SH - r.SF; }
+    return ab > 0 ? h / ab : null;
+  }
+
   const paOf = (s) => nz(s.AB) + nz(s.BB) + nz(s.HBP) + nz(s.SH) + nz(s.SF);
   const round1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
 
@@ -358,6 +371,7 @@ window.LocalAPI = (function () {
       IP: round1(nz(s.IPouts) / 3.0), H: s.H, ER: s.ER, HR: s.HR,
       BB: s.BB, SO: s.SO, GF: s.GF, R: s.R, WP: s.WP, HBP: s.HBP, BK: s.BK,
       BFP: s.BFP, ERA: pitValue('ERA', s), WHIP: pitValue('WHIP', s),
+      OppAVG: oppAvg([s]),
     }));
     let pitchingTotals = null;
     if (pitRows.length) {
@@ -371,6 +385,7 @@ window.LocalAPI = (function () {
         GF: acc.GF, R: acc.R, WP: acc.WP, HBP: acc.HBP, BK: acc.BK, BFP: acc.BFP,
         IP: round1(nz(acc.IPouts) / 3.0),
         ERA: pitValue('ERA', acc), WHIP: pitValue('WHIP', acc),
+        OppAVG: oppAvg(pitRows),
       };
     }
 

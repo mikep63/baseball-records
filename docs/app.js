@@ -136,7 +136,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '10f8f73d0756';
+const APP_BUILD = '61d3ec41e6d5';
 
 /* ---------------------------------------------------------- favorites
 
@@ -446,7 +446,7 @@ async function showPlayer(pid) {
       fmtInt(s.GF), fmtInt(s.CG), fmtInt(s.SHO), fmtInt(s.SV), fmtIP(s.IP),
       fmtInt(s.H), fmtInt(s.R), fmtInt(s.ER), fmtInt(s.HR), fmtInt(s.BB),
       fmtInt(s.SO), fmtInt(s.HBP), fmtInt(s.BK), fmtInt(s.WP), fmtInt(s.BFP),
-      fmt2(s.WHIP),
+      fmt2(s.WHIP), fmtRate3(s.OppAVG),
     ]}));
     const t = d.pitchingTotals;
     if (t) rows.push({ __totals: true, cells: [
@@ -455,10 +455,10 @@ async function showPlayer(pid) {
       fmtInt(t.GF), fmtInt(t.CG), fmtInt(t.SHO), fmtInt(t.SV), fmtIP(t.IP),
       fmtInt(t.H), fmtInt(t.R), fmtInt(t.ER), fmtInt(t.HR), fmtInt(t.BB),
       fmtInt(t.SO), fmtInt(t.HBP), fmtInt(t.BK), fmtInt(t.WP), fmtInt(t.BFP),
-      fmt2(t.WHIP),
+      fmt2(t.WHIP), fmtRate3(t.OppAVG),
     ]});
     pitchingHtml += table(
-      ['Year', 'Team', 'Lg', 'W', 'L', 'ERA', 'G', 'GS', 'GF', 'CG', 'SHO', 'SV', 'IP', 'H', 'R', 'ER', 'HR', 'BB', 'SO', 'HBP', 'BK', 'WP', 'BFP', 'WHIP'],
+      ['Year', 'Team', 'Lg', 'W', 'L', 'ERA', 'G', 'GS', 'GF', 'CG', 'SHO', 'SV', 'IP', 'H', 'R', 'ER', 'HR', 'BB', 'SO', 'HBP', 'BK', 'WP', 'BFP', 'WHIP', 'BAOpp'],
       rows, { txtCols: [0, 1, 2] });
   }
 

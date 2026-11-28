@@ -263,28 +263,50 @@ def _career_batting(conn, pid):
     return seasons, totals
 
 
+# Opponents' batting average: hits over the at-bats pitched to, which Lahman
+# does not record directly. At-bats are batters faced less walks, hit batters
+# and sacrifices, and pitchers' sacrifices (SH, SF) were kept only from 1970.
+# Where any part is missing the average is NULL (a dash), never an estimate
+# with the missing part read as zero: that would run low before 1970 (Gibson's
+# 1968 reads .181 against .184 with the sacrifices), and Lahman's own BAOpp is
+# stored to two places for those seasons. A career figure needs every season.
+OPP_AVG_PARTS = ("BFP", "H", "BB", "HBP", "SH", "SF")
+OPP_AB = '(p.BFP - p.BB - p.HBP - p.SH - p.SF)'
+OPP_AVG = ('CASE WHEN %s THEN p.H*1.0/%s END'
+           % (" AND ".join("p.%s IS NOT NULL" % c for c in OPP_AVG_PARTS)
+              + " AND %s > 0" % OPP_AB, OPP_AB))
+
+
 def _career_pitching(conn, pid):
     seasons = rows_to_dicts(conn.execute('''
       SELECT p.yearID, p.stint, p.teamID, p.lgID, p.W, p.L, p.G, p.GS,
              p.CG, p.SHO, p.SV, ROUND(p.IPouts/3.0, 1) AS IP, p.H, p.ER,
              p.HR, p.BB, p.SO, p.GF, p.R, p.WP, p.HBP, p.BK, p.BFP,
-             %s AS ERA, %s AS WHIP
+             %s AS ERA, %s AS WHIP, %s AS OppAVG
       FROM Pitching p WHERE p.playerID = ?
       ORDER BY p.yearID, p.stint''' % (
-        pitching_expr("ERA"), pitching_expr("WHIP")), (pid,)))
+        pitching_expr("ERA"), pitching_expr("WHIP"), OPP_AVG), (pid,)))
     total = conn.execute('''
       SELECT COUNT(DISTINCT yearID) years, SUM(W) W, SUM(L) L, SUM(G) G,
              SUM(GS) GS, SUM(CG) CG, SUM(SHO) SHO, SUM(SV) SV,
              SUM(IPouts) IPouts, SUM(H) H, SUM(ER) ER, SUM(HR) HR,
              SUM(BB) BB, SUM(SO) SO, SUM(GF) GF, SUM(R) R, SUM(WP) WP,
-             SUM(HBP) HBP, SUM(BK) BK, SUM(BFP) BFP
-      FROM Pitching WHERE playerID = ?''', (pid,)).fetchone()
+             SUM(HBP) HBP, SUM(BK) BK, SUM(BFP) BFP,
+             SUM(SH) SH, SUM(SF) SF,
+             SUM(CASE WHEN %s THEN 1 ELSE 0 END) AS oppGaps
+      FROM Pitching WHERE playerID = ?''' % " OR ".join(
+          "%s IS NULL" % c for c in OPP_AVG_PARTS), (pid,)).fetchone()
     totals = dict(total) if total and total["G"] else None
     if totals:
         ipo = totals["IPouts"] or 0
         totals["IP"] = round(ipo / 3.0, 1)
         totals["ERA"] = 9.0 * (totals["ER"] or 0) / (ipo / 3.0) if ipo else None
         totals["WHIP"] = ((totals["BB"] or 0) + (totals["H"] or 0)) / (ipo / 3.0) if ipo else None
+        # Only the sums the average needs; SH and SF are not shown on their own.
+        gaps, sh, sf = totals.pop("oppGaps"), totals.pop("SH"), totals.pop("SF")
+        opp_ab = (None if gaps else
+                  totals["BFP"] - totals["BB"] - totals["HBP"] - sh - sf)
+        totals["OppAVG"] = totals["H"] / opp_ab if opp_ab and opp_ab > 0 else None
     return seasons, totals
 
 

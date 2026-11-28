@@ -115,7 +115,7 @@ def export_data():
 
     pit_cols = ["playerID", "yearID", "stint", "teamID", "lgID", "W", "L",
                 "G", "GS", "CG", "SHO", "SV", "IPouts", "H", "ER", "HR",
-                "BB", "SO", "GF", "R", "WP", "HBP", "BK", "BFP"]
+                "BB", "SO", "GF", "R", "WP", "HBP", "BK", "BFP", "SH", "SF"]
     write_csv("pitching.csv", pit_cols,
               [[r[c] for c in pit_cols] for r in read_csv("Pitching.csv")])
 
