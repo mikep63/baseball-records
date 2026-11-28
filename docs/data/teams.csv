@@ -395,7 +395,7 @@ yearID,lgID,divID,teamID,franchID,name,Rank,G,W,L,R,RA,WSWin,LgWin
 1900,NL,,PHI,PHI,Philadelphia Phillies,3,141,75,63,810,792,,N
 1900,NL,,PIT,PIT,Pittsburgh Pirates,2,140,79,60,733,612,,N
 1900,NL,,SLN,STL,St. Louis Cardinals,5,141,65,75,744,748,,N
-1901,AL,,BLA,NYY,Baltimore Orioles,5,134,68,65,760,750,,N
+1901,AL,,BLA,BLA,Baltimore Orioles,5,134,68,65,760,750,,N
 1901,AL,,BOS,BOS,Boston Americans,2,138,79,57,759,608,,N
 1901,NL,,BRO,LAD,Brooklyn Superbas,3,137,79,57,744,600,,N
 1901,NL,,BSN,ATL,Boston Beaneaters,5,140,69,69,531,556,,N
@@ -412,7 +412,7 @@ yearID,lgID,divID,teamID,franchID,name,Rank,G,W,L,R,RA,WSWin,LgWin
 1901,NL,,PIT,PIT,Pittsburgh Pirates,1,140,90,49,776,534,,Y
 1901,NL,,SLN,STL,St. Louis Cardinals,4,142,76,64,792,689,,N
 1901,AL,,WS1,MIN,Washington Senators,6,138,61,72,682,771,,N
-1902,AL,,BLA,NYY,Baltimore Orioles,8,140,50,88,715,848,,N
+1902,AL,,BLA,BLA,Baltimore Orioles,8,140,50,88,715,848,,N
 1902,AL,,BOS,BOS,Boston Americans,3,138,77,60,664,600,,N
 1902,NL,,BRO,LAD,Brooklyn Superbas,2,141,75,63,564,519,,N
 1902,NL,,BSN,ATL,Boston Beaneaters,3,141,73,64,572,516,,N

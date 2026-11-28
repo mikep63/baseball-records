@@ -54,6 +54,8 @@ BLU,name,Baltimore Monumentals,1884,1884,BLU,UA
 BLU,location,Baltimore,1884,1884,,
 BLO,name,Baltimore Orioles,1882,1899,BLN,NL
 BLO,location,Baltimore,1882,1899,,
+BLA,name,Baltimore Orioles,1901,1902,BLA,AL
+BLA,location,Baltimore,1901,1902,,
 BAL,name,Milwaukee Brewers,1901,1901,MLA,AL
 BAL,name,St. Louis Browns,1902,1953,SLA,AL
 BAL,name,Baltimore Orioles,1954,2025,BAL,AL
@@ -360,10 +362,8 @@ NNA,name,New York Mutuals,1871,1875,NY2,NA
 NNA,location,New York,1871,1875,,
 NYU,name,New York Mutuals,1876,1876,NY3,NL
 NYU,location,New York,1876,1876,,
-NYY,name,Baltimore Orioles,1901,1902,BLA,AL
 NYY,name,New York Highlanders,1903,1912,NYA,AL
 NYY,name,New York Yankees,1913,2025,NYA,AL
-NYY,location,Baltimore,1901,1902,,
 NYY,location,New York,1903,2025,,
 NWB,name,Newark Browns,1932,1932,NWB,EWL
 NWB,location,Newark,1932,1932,,

@@ -14,6 +14,7 @@ BEG,Baltimore Elite Giants,N,1930,1948,19,479,468,1,0,BEG,NN2,5,Nashville|Clevel
 MAR,Baltimore Marylands,NA,1873,1873,1,0,6,0,0,BL4,NA,1,
 BLU,Baltimore Monumentals,N,1884,1884,1,58,47,0,0,BLU,UA,1,
 BLO,Baltimore Orioles,N,1882,1899,18,1133,1049,3,0,BLN,NL,1,
+BLA,Baltimore Orioles,N,1901,1902,2,118,153,0,0,BLA,AL,1,
 BAL,Baltimore Orioles,Y,1901,2025,125,9195,10171,7,3,BAL,AL,3,Milwaukee|St. Louis
 BLT,Baltimore Terrapins,N,1914,1915,2,131,177,0,0,BLF,FL,1,
 BBB,Birmingham Black Barons,N,1923,1948,19,609,633,3,0,BBB,NAL,1,
@@ -132,7 +133,7 @@ NYP,New York Metropolitans,N,1883,1887,5,270,309,1,0,NY4,AA,1,
 NYM,New York Mets,Y,1962,2025,64,4899,5227,5,2,NYN,NL,1,
 NNA,New York Mutuals,NA,1871,1875,5,151,122,0,0,NY2,NA,1,
 NYU,New York Mutuals,N,1876,1876,1,21,35,0,0,NY3,NL,1,
-NYY,New York Yankees,Y,1901,2025,125,10990,8369,41,27,NYA,AL,3,Baltimore
+NYY,New York Yankees,Y,1903,2025,123,10872,8216,41,27,NYA,AL,2,
 NWB,Newark Browns,N,1932,1932,1,0,4,0,0,NWB,EWL,1,
 ND,Newark Dodgers,N,1934,1935,2,34,59,0,0,ND,NN2,1,
 NE,Newark Eagles,N,1935,1948,14,397,323,1,1,NE,NN2,2,Brooklyn
