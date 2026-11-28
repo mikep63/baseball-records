@@ -6,7 +6,7 @@
 window.LocalAPI = (function () {
   const FILES = ['people', 'batting', 'pitching', 'fielding', 'teams',
     'awards', 'allstar', 'hof', 'seriespost', 'franchises', 'franchise_eras', 'managers',
-    'franchise_parks'];
+    'franchise_parks', 'team_parks'];
   // numeric columns per file (everything else stays a string)
   const NUMERIC = {
     people: ['birthYear', 'height', 'weight', 'careerG'],
@@ -16,7 +16,7 @@ window.LocalAPI = (function () {
       'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP',
       'SH', 'SF'],
     fielding: ['yearID', 'G', 'PO', 'A', 'E', 'DP'],
-    teams: ['yearID', 'Rank', 'G', 'W', 'L', 'R', 'RA'],
+    teams: ['yearID', 'Rank', 'G', 'W', 'L', 'R', 'RA', 'attendance'],
     awards: ['yearID'],
     allstar: ['yearID'],
     hof: ['yearid'],
@@ -26,6 +26,7 @@ window.LocalAPI = (function () {
     franchise_eras: ['firstYear', 'lastYear'],
     managers: ['yearID', 'inseason', 'G', 'W', 'L'],
     franchise_parks: ['firstYear', 'lastYear'],
+    team_parks: ['yearID', 'seq'],
   };
 
   // In the order the stat menu lists them, which is the order a player's
@@ -152,6 +153,13 @@ window.LocalAPI = (function () {
       IDX.mgrByTeamYear.get(k).push(m);
     }
     IDX.mgrByPlayer = groupBy(D.managers || [], 'playerID');
+    // the parks each club played its home games in, most-used first
+    IDX.parksByTeamYear = new Map();
+    for (const p of (D.team_parks || []).slice().sort((a, b) => a.seq - b.seq)) {
+      const k = p.yearID + '|' + p.teamID;
+      if (!IDX.parksByTeamYear.has(k)) IDX.parksByTeamYear.set(k, []);
+      IDX.parksByTeamYear.get(k).push(p.park);
+    }
     IDX.teamByYear = new Map(D.teams.map((t) => [t.yearID + '|' + t.teamID, t]));
     readyResolve();
   }
@@ -587,8 +595,11 @@ window.LocalAPI = (function () {
     }
     return {
       team: t ? { name: t.name, W: t.W, L: t.L, Rank: t.Rank, lgID: t.lgID, divID: t.divID,
-        franchID: t.franchID, franchName: f ? f.name : null } : null,
-      managers, postseason, batters, pitchers,
+        franchID: t.franchID, franchName: f ? f.name : null,
+        attendance: t.attendance } : null,
+      managers, postseason,
+      parks: IDX.parksByTeamYear.get(year + '|' + team) || [],
+      batters, pitchers,
     };
   }
 

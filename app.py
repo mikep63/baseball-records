@@ -10,6 +10,7 @@ import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
+import ballparks
 import franchises
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -521,7 +522,7 @@ def api_roster(q, conn):
       WHERE p.yearID = ? AND p.teamID = ?
       GROUP BY p.playerID
       ORDER BY SUM(p.IPouts) DESC''', (year, team)))
-    trow = conn.execute('SELECT name, W, L, Rank, lgID, divID, franchID FROM Teams WHERE yearID=? AND teamID=?',
+    trow = conn.execute('SELECT name, W, L, Rank, lgID, divID, franchID, attendance FROM Teams WHERE yearID=? AND teamID=?',
                         (year, team)).fetchone()
     t = dict(trow) if trow else None
     if t:
@@ -552,6 +553,7 @@ def api_roster(q, conn):
         FROM SeriesPost s WHERE s.yearID = ? AND s.teamIDloser = ?''',
                                        (year, team, year, team)))
     return {"team": t, "managers": managers, "postseason": postseason,
+            "parks": _season_parks(conn).get((year, team), []),
             "batters": batters, "pitchers": pitchers}
 
 
@@ -673,6 +675,22 @@ def _franchises(conn):
             rows_to_dicts(conn.execute(
                 'SELECT parkname, parkalias, city, state FROM Parks')))
     return _FRANCHISES
+
+
+# The parks each club played its home games in, built once for the same
+# reason as franchise history: a pass over Teams and HomeGames.
+_SEASON_PARKS = None
+
+
+def _season_parks(conn):
+    global _SEASON_PARKS
+    if _SEASON_PARKS is None:
+        _SEASON_PARKS = ballparks.season_parks(
+            rows_to_dicts(conn.execute('SELECT yearID, teamID, park FROM Teams')),
+            rows_to_dicts(conn.execute(
+                'SELECT yearkey, teamkey, parkkey, games FROM HomeGames')),
+            rows_to_dicts(conn.execute('SELECT parkkey, parkname FROM Parks')))
+    return _SEASON_PARKS
 
 
 def api_franchises(q, conn):

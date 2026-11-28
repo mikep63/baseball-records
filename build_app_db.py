@@ -38,6 +38,7 @@ TABLES = {
     "franchises.csv": "Franchises",
     "franchise_eras.csv": "FranchiseEras",
     "franchise_parks.csv": "FranchiseParks",
+    "team_parks.csv": "TeamParks",
 }
 
 # Only what the app's queries actually sort or filter on. Every index costs
@@ -59,6 +60,7 @@ INDEXES = {
     "SeriesPost": [("yearID",), ("teamIDwinner",), ("teamIDloser",)],
     "FranchiseEras": [("franchID",)],
     "FranchiseParks": [("franchID",)],
+    "TeamParks": [("teamID", "yearID")],
 }
 
 

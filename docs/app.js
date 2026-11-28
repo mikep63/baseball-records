@@ -136,7 +136,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '8a22dedecb74';
+const APP_BUILD = '72cfee05f08e';
 
 /* ---------------------------------------------------------- favorites
 
@@ -831,6 +831,17 @@ async function showRoster(year, teamID) {
         };
       }),
       { txtCols: [0, 1, 2] });
+  }
+  /* Where the club played its home games, the most-used park first, and the
+     season's attendance: names only, the per-game detail waits for
+     Retrosheet. A dash where Lahman has no attendance; 2020's zeros are
+     real, the season was played without fans. */
+  const parks = d.parks || [];
+  if (parks.length || (t && t.attendance != null)) {
+    html += `<h3>${parks.length > 1 ? 'Ballparks' : 'Ballpark'}</h3>`;
+    if (parks.length) html += `<p>${parks.map(esc).join('<br>')}</p>`;
+    html += `<p class="note">Attendance: ${t && t.attendance != null
+      ? t.attendance.toLocaleString('en-US') : '—'}</p>`;
   }
   if (d.batters.length) {
     html += '<h3>Batters</h3>';

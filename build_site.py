@@ -14,6 +14,7 @@ import shutil
 import struct
 import zlib
 
+import ballparks
 import franchises
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -124,9 +125,19 @@ def export_data():
               [[r[c] for c in fld_cols] for r in read_csv("Fielding.csv")])
 
     team_cols = ["yearID", "lgID", "divID", "teamID", "franchID", "name",
-                 "Rank", "G", "W", "L", "R", "RA", "WSWin", "LgWin"]
+                 "Rank", "G", "W", "L", "R", "RA", "WSWin", "LgWin",
+                 "attendance"]
+    team_rows = list(read_csv("Teams.csv"))
     write_csv("teams.csv", team_cols,
-              [[r[c] for c in team_cols] for r in read_csv("Teams.csv")])
+              [[r[c] for c in team_cols] for r in team_rows])
+
+    # the parks each club played its home games in, most-used first (seq)
+    parks = ballparks.season_parks(team_rows, list(read_csv("HomeGames.csv")),
+                                   list(read_csv("Parks.csv")))
+    write_csv("team_parks.csv", ["yearID", "teamID", "seq", "park"],
+              [[year, team, i + 1, name]
+               for (year, team), names in sorted(parks.items())
+               for i, name in enumerate(names)])
 
     export_franchises()
 
@@ -156,7 +167,7 @@ def export_data():
 DATA_FILES = ["people.csv", "batting.csv", "pitching.csv", "fielding.csv",
               "teams.csv", "awards.csv", "allstar.csv", "hof.csv",
               "seriespost.csv", "franchises.csv", "franchise_eras.csv",
-              "managers.csv", "franchise_parks.csv"]
+              "managers.csv", "franchise_parks.csv", "team_parks.csv"]
 
 # ------------------------------------------------------------- icon (pure py)
 

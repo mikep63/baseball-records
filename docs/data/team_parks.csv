@@ -1,0 +1,3756 @@
+yearID,teamID,seq,park
+1871,BS1,1,South End Grounds I
+1871,BS1,2,Union Grounds (Brooklyn)
+1871,CH1,1,Union Base-Ball Grounds
+1871,CH1,2,Union Grounds (Brooklyn)
+1871,CL1,1,National Association Grounds
+1871,CL1,2,Lincoln Park Grounds
+1871,FW1,1,Hamilton Field
+1871,NY2,1,Union Grounds (Brooklyn)
+1871,PH1,1,Jefferson Street Grounds
+1871,RC1,1,Agricultural Society Fair Grounds
+1871,RC1,2,Union Base-Ball Grounds
+1871,TRO,1,Haymakers' Grounds
+1871,WS3,1,Olympics Grounds
+1871,WS3,2,Madison Avenue Grounds
+1871,WS3,3,Lincoln Park Grounds
+1871,WS3,4,Union Grounds (Brooklyn)
+1872,BL1,1,Newington Park
+1872,BR1,1,Union Grounds
+1872,BR2,1,Capitoline Grounds
+1872,BS1,1,South End Grounds I
+1872,CL1,1,National Association Grounds
+1872,CL1,2,23rd Street Park
+1872,MID,1,Mansfield Club Grounds
+1872,MID,2,Hartford Trotting Park
+1872,MID,3,Hampden Park Race Track
+1872,NY2,1,Union Grounds (Brooklyn)
+1872,PH1,1,Jefferson Street Grounds
+1872,TRO,1,Haymakers' Grounds
+1872,TRO,2,23rd Street Park
+1872,WS3,1,Olympics Grounds
+1872,WS4,1,Nationals Grounds
+1873,BL1,1,Newington Park
+1873,BL4,1,Newington Park
+1873,BR2,1,Union Grounds
+1873,BS1,1,South End Grounds I
+1873,BS1,2,23rd Street Park
+1873,BS1,3,Hampden Park Race Track
+1873,ELI,1,Waverly Fairgrounds
+1873,ELI,2,Union Grounds
+1873,NY2,1,Union Grounds (Brooklyn)
+1873,PH1,1,Jefferson Street Grounds
+1873,PH2,1,Jefferson Street Grounds
+1873,PH2,2,23rd Street Park
+1873,WS5,1,Olympics Grounds
+1874,BL1,1,Newington Park
+1874,BR2,1,Union Grounds
+1874,BS1,1,South End Grounds I
+1874,BS1,2,Worcester Driving Park Grounds
+1874,CH2,1,23rd Street Grounds
+1874,HR1,1,Hartford Ball Club Grounds
+1874,HR1,2,South End Grounds I
+1874,NY2,1,Union Grounds (Brooklyn)
+1874,PH1,1,Jefferson Street Grounds
+1874,PH2,1,Jefferson Street Grounds
+1875,BR2,1,Union Grounds
+1875,BS1,1,South End Grounds I
+1875,BS1,2,Adelaide Avenue Grounds
+1875,BS1,3,Hampden Park Race Track
+1875,CH2,1,23rd Street Grounds
+1875,HR1,1,Hartford Ball Club Grounds
+1875,HR1,2,Adelaide Avenue Grounds
+1875,KEO,1,Perry Park
+1875,NH1,1,Hamilton Park
+1875,NY2,1,Union Grounds (Brooklyn)
+1875,PH1,1,Jefferson Street Grounds
+1875,PH1,2,Fairview Park Fair Grounds
+1875,PH1,3,Centennial Grounds
+1875,PH2,1,Jefferson Street Grounds
+1875,PH2,2,Star Baseball Park
+1875,PH2,3,Ludlow Baseball Park
+1875,PH3,1,Centennial Grounds
+1875,SL1,1,Red Stocking Baseball Park
+1875,SL2,1,Grand Avenue Park
+1875,WS6,1,Olympics Grounds
+1875,WS6,2,Newington Park
+1875,WS6,3,Richmond Fair Grounds
+1876,BSN,1,South End Grounds I
+1876,CHN,1,23rd Street Grounds
+1876,CN1,1,Avenue Grounds
+1876,HAR,1,Hartford Ball Club Grounds
+1876,LS1,1,Louisville Baseball Park
+1876,NY3,1,Union Grounds (Brooklyn)
+1876,PHN,1,Jefferson Street Grounds
+1876,SL3,1,Sportsman's Park I
+1877,BSN,1,South End Grounds I
+1877,CHN,1,23rd Street Grounds
+1877,CN1,1,Avenue Grounds
+1877,HAR,1,Union Grounds (Brooklyn)
+1877,HAR,2,Howard Avenue Grounds
+1877,LS1,1,Louisville Baseball Park
+1877,SL3,1,Sportsman's Park I
+1878,BSN,1,South End Grounds I
+1878,CHN,1,Lake Front Park I
+1878,CN1,1,Avenue Grounds
+1878,IN1,1,South Street Park
+1878,IN1,2,Union Park
+1878,IN1,3,Grand Avenue Ball Grounds
+1878,ML2,1,Eclipse Park II
+1878,PRO,1,Messer Street Grounds
+1878,PRO,2,Union Grounds
+1879,BFN,1,Riverside Park
+1879,BSN,1,South End Grounds I
+1879,CHN,1,Lake Front Park I
+1879,CL2,1,Kennard Street Park
+1879,CN1,1,Avenue Grounds
+1879,PRO,1,Messer Street Grounds
+1879,SR1,1,Newell Park
+1879,TRN,1,Putnam Grounds
+1880,BFN,1,Riverside Park
+1880,BSN,1,South End Grounds I
+1880,CHN,1,Lake Front Park I
+1880,CL2,1,Kennard Street Park
+1880,CN1,1,Bank Street Grounds
+1880,PRO,1,Messer Street Grounds
+1880,TRN,1,Haymakers' Grounds
+1880,TRN,2,Riverside Park
+1880,WOR,1,Worcester Driving Park Grounds
+1881,BFN,1,Riverside Park
+1881,BSN,1,South End Grounds I
+1881,CHN,1,Lake Front Park I
+1881,CL2,1,Kennard Street Park
+1881,DTN,1,Recreation Park
+1881,PRO,1,Messer Street Grounds
+1881,TRN,1,Haymakers' Grounds
+1881,TRN,2,Riverside Park
+1881,WOR,1,Worcester Driving Park Grounds
+1882,BFN,1,Riverside Park
+1882,BL2,1,Newington Park
+1882,BSN,1,South End Grounds I
+1882,CHN,1,Lake Front Park I/Lake Front Park II
+1882,CL2,1,Kennard Street Park
+1882,CN2,1,Bank Street Grounds
+1882,DTN,1,Recreation Park
+1882,LS2,1,Eclipse Park I
+1882,PH4,1,Oakdale Park
+1882,PRO,1,Messer Street Grounds
+1882,PT1,1,Exposition Park I
+1882,SL4,1,Sportsman's Park I
+1882,TRN,1,Troy Ball Club Grounds
+1882,TRN,2,Riverside Park
+1882,WOR,1,Worcester Driving Park Grounds
+1883,BFN,1,Riverside Park
+1883,BL2,1,Oriole Park
+1883,BSN,1,South End Grounds I
+1883,CHN,1,Lake Front Park II
+1883,CL2,1,Kennard Street Park
+1883,CL5,1,Recreation Park I
+1883,CN2,1,Bank Street Grounds
+1883,DTN,1,Recreation Park
+1883,LS2,1,Eclipse Park I
+1883,NY1,1,Polo Grounds I
+1883,NY4,1,Polo Grounds I West Diamond
+1883,NY4,2,Polo Grounds II (Southwest Diamond)
+1883,PH4,1,Jefferson Street Grounds
+1883,PHI,1,Recreation Park
+1883,PRO,1,Messer Street Grounds
+1883,PT1,1,Exposition Park I
+1883,PT1,2,Exposition Park II
+1883,SL4,1,Sportsman's Park I
+1884,ALT,1,Columbia Park
+1884,BFN,1,Olympic Park I
+1884,BL2,1,Oriole Park
+1884,BLU,1,Belair Lot
+1884,BLU,2,Madison Avenue Grounds
+1884,BR3,1,Washington Park I
+1884,BSN,1,South End Grounds I
+1884,BSU,1,Dartmouth Grounds
+1884,CHN,1,Lake Front Park II
+1884,CHU,1,South Side Park/Exposition Park
+1884,CHU,2,Exposition Park II
+1884,CHU,3,Belair Lot
+1884,CL2,1,Kennard Street Park
+1884,CL5,1,Recreation Park I
+1884,CN2,1,League Park I in Cincinnati
+1884,CN2,2,Washington Park I
+1884,CNU,1,Bank Street Grounds
+1884,DTN,1,Recreation Park
+1884,IN2,1,Seventh Street Park
+1884,IN2,2,Bruce Grounds
+1884,KCU,1,Athletic Park
+1884,LS2,1,Eclipse Park I
+1884,MLU,1,Wright Street Grounds
+1884,NY1,1,Polo Grounds I
+1884,NY4,1,Polo Grounds I West Diamond
+1884,NY4,2,Polo Grounds I
+1884,PH4,1,Jefferson Street Grounds
+1884,PHI,1,Recreation Park
+1884,PHU,1,Keystone Park
+1884,PRO,1,Messer Street Grounds
+1884,PT1,1,Recreation Park
+1884,RIC,1,Allen Pasture
+1884,SL4,1,Sportsman's Park I
+1884,SLU,1,Union Base Ball Park
+1884,SPU,1,West Seventh Street Park
+1884,TL1,1,League Park
+1884,TL1,2,Tri-State Fair Grounds
+1884,WIL,1,Union Street Park
+1884,WS7,1,Athletic Park
+1884,WSU,1,Capitol Grounds
+1885,BFN,1,Olympic Park I
+1885,BFN,2,Maple Avenue Driving Park
+1885,BFN,3,Wright Street Grounds
+1885,BL2,1,Oriole Park
+1885,BR3,1,Washington Park I
+1885,BSN,1,South End Grounds I
+1885,CHN,1,West Side Park I
+1885,CN2,1,League Park I in Cincinnati
+1885,DTN,1,Recreation Park
+1885,LS2,1,Eclipse Park I
+1885,NY1,1,Polo Grounds I
+1885,NY4,1,Polo Grounds I West Diamond
+1885,PH4,1,Jefferson Street Grounds
+1885,PHI,1,Recreation Park
+1885,PRO,1,Messer Street Grounds
+1885,PRO,2,Wright Street Grounds
+1885,PT1,1,Recreation Park
+1885,SL4,1,Sportsman's Park I
+1885,SL5,1,Sportsman's Park I
+1885,SL5,2,Seventh Street Park I
+1886,BL2,1,Oriole Park
+1886,BR3,1,Washington Park I
+1886,BR3,2,Ridgewood Park I
+1886,BSN,1,South End Grounds I
+1886,CHN,1,West Side Park I
+1886,CN2,1,League Park I in Cincinnati
+1886,DTN,1,Recreation Park
+1886,KCN,1,Association Park
+1886,LS2,1,Eclipse Park I
+1886,NY1,1,Polo Grounds I
+1886,NY4,1,St. George Cricket Grounds
+1886,PH4,1,Jefferson Street Grounds
+1886,PHI,1,Recreation Park
+1886,PT1,1,Recreation Park
+1886,SL4,1,Sportsman's Park I
+1886,SL5,1,Sportsman's Park I
+1886,WS8,1,Swampdoodle Grounds
+1887,BL2,1,Oriole Park
+1887,BR3,1,Washington Park I
+1887,BR3,2,Ridgewood Park II
+1887,BSN,1,South End Grounds I
+1887,CHN,1,West Side Park I
+1887,CL3,1,National League Park II
+1887,CL3,2,Cedar Avenue Driving Park
+1887,CN2,1,League Park I in Cincinnati
+1887,DTN,1,Recreation Park
+1887,IN3,1,Athletic Park I
+1887,LS2,1,Eclipse Park I
+1887,NY1,1,Polo Grounds I
+1887,NY4,1,St. George Cricket Grounds
+1887,NY4,2,Washington Park I
+1887,NY4,3,Monitor Grounds
+1887,PH4,1,Jefferson Street Grounds
+1887,PHI,1,Philadelphia Baseball Grounds
+1887,PIT,1,Recreation Park
+1887,SL4,1,Sportsman's Park I
+1887,WS8,1,Swampdoodle Grounds
+1887,WS8,2,Agricultural County Fair Grounds II
+1888,BL2,1,Oriole Park
+1888,BR3,1,Washington Park I
+1888,BR3,2,Ridgewood Park II
+1888,BSN,1,South End Grounds II
+1888,CHN,1,West Side Park I
+1888,CL3,1,National League Park II
+1888,CL3,2,Geauga Lake Grounds
+1888,CL3,3,Beyerle's Park
+1888,CN2,1,League Park I in Cincinnati
+1888,DTN,1,Recreation Park
+1888,IN3,1,Athletic Park II
+1888,KC2,1,Association Park I
+1888,KC2,2,Exposition Park
+1888,LS2,1,Eclipse Park I
+1888,NY1,1,Polo Grounds I
+1888,PH4,1,Jefferson Street Grounds
+1888,PH4,2,Gloucester Fireworks Park
+1888,PH4,3,Gloucester Point Grounds
+1888,PHI,1,Philadelphia Baseball Grounds
+1888,PIT,1,Recreation Park
+1888,SL4,1,Sportsman's Park I
+1888,WS8,1,Swampdoodle Grounds
+1889,BL2,1,Oriole Park
+1889,BR3,1,Washington Park I
+1889,BR3,2,Ridgewood Park II
+1889,BSN,1,South End Grounds II
+1889,CHN,1,West Side Park I
+1889,CL4,1,National League Park
+1889,CL6,1,Recreation Park II
+1889,CN2,1,League Park I in Cincinnati
+1889,IN3,1,Athletic Park II
+1889,KC2,1,Exposition Park
+1889,LS2,1,Eclipse Park I
+1889,NY1,1,Polo Grounds II
+1889,NY1,2,St. George Cricket Grounds
+1889,NY1,3,Oakdale Park
+1889,PH4,1,Jefferson Street Grounds
+1889,PH4,2,Gloucester Point Grounds
+1889,PHI,1,Philadelphia Baseball Grounds
+1889,PIT,1,Recreation Park
+1889,SL4,1,Sportsman's Park I
+1889,WS8,1,Swampdoodle Grounds
+1890,BFP,1,Olympic Park II
+1890,BL3,1,Oriole Park
+1890,BR4,1,Ridgewood Park
+1890,BR4,2,Polo Grounds II
+1890,BR4,3,Long Island Grounds
+1890,BRO,1,Washington Park II
+1890,BRP,1,Eastern Park
+1890,BSN,1,South End Grounds II
+1890,BSP,1,Congress Street Grounds
+1890,CHN,1,West Side Park I
+1890,CHP,1,South Side Park II
+1890,CIN,1,League Park I in Cincinnati
+1890,CL4,1,National League Park
+1890,CL4,2,Indianapolis Park
+1890,CL4,3,Recreation Park
+1890,CL6,1,Recreation Park II
+1890,CLP,1,Brotherhood Park
+1890,LS2,1,Eclipse Park I
+1890,NY1,1,Polo Grounds II
+1890,NYP,1,Polo Grounds III
+1890,PH4,1,Jefferson Street Grounds
+1890,PH4,2,Gloucester Point Grounds
+1890,PHI,1,Philadelphia Baseball Grounds
+1890,PHP,1,Forepaugh Park
+1890,PIT,1,Recreation Park
+1890,PIT,2,Pastime Park
+1890,PIT,3,Island Grounds
+1890,PTP,1,Exposition Park III
+1890,RC2,1,Culver Field I
+1890,RC2,2,Windsor Beach
+1890,SL4,1,Sportsman's Park I
+1890,SR2,1,Star Park II
+1890,SR2,2,Three Rivers Park
+1890,SR2,3,Iron Pier
+1890,TL2,1,Speranza Park
+1891,BL3,1,Union Park
+1891,BL3,2,Oriole Park II
+1891,BRO,1,Eastern Park
+1891,BS2,1,Congress Street Grounds
+1891,BSN,1,South End Grounds II
+1891,CBG,1,Long Island Grounds
+1891,CHN,1,South Side Park I
+1891,CHN,2,West Side Park
+1891,CIN,1,League Park I in Cincinnati
+1891,CL4,1,League Park I
+1891,CL6,1,Recreation Park II
+1891,CN3,1,East End Park
+1891,GOR,1,Island Park
+1891,LS2,1,Eclipse Park I
+1891,ML3,1,Athletic Field
+1891,ML3,2,Athletic Park
+1891,NY1,1,Polo Grounds III
+1891,PH4,1,Athletic Park
+1891,PHI,1,Philadelphia Baseball Grounds
+1891,PIT,1,Exposition Park
+1891,SL4,1,Sportsman's Park I
+1891,WS9,1,Boundary Field
+1892,BLN,1,Union Park
+1892,BRO,1,Eastern Park
+1892,BSN,1,South End Grounds II
+1892,CHN,1,South Side Park I
+1892,CIN,1,League Park I in Cincinnati
+1892,CL4,1,League Park I
+1892,LS3,1,Eclipse Park I
+1892,NY1,1,Polo Grounds III
+1892,PHI,1,Philadelphia Baseball Grounds
+1892,PHI,2,Exposition Park
+1892,PIT,1,Exposition Park
+1892,SLN,1,Sportsman's Park I
+1892,SLN,2,Exposition Park
+1892,WAS,1,Boundary Field
+1893,BLN,1,Union Park
+1893,BRO,1,Eastern Park
+1893,BSN,1,South End Grounds II
+1893,CHN,1,South Side Park I
+1893,CHN,2,South Side Park II
+1893,CIN,1,League Park I in Cincinnati
+1893,CL4,1,League Park I
+1893,LS3,1,Eclipse Park II
+1893,LS3,2,Eclipse Park I
+1893,NY1,1,Polo Grounds III
+1893,PHI,1,Philadelphia Baseball Grounds
+1893,PIT,1,Exposition Park
+1893,SLN,1,Robison Field
+1893,WAS,1,Boundary Field
+1894,BLN,1,Union Park
+1894,BRO,1,Eastern Park
+1894,BSN,1,South End Grounds II / Congress Street Grounds / South End Grounds III
+1894,BSN,2,Congress Street Grounds
+1894,BSN,3,South End Grounds II
+1894,CHN,1,West Side Park II
+1894,CIN,1,League Park II in Cincinnati
+1894,CL4,1,League Park I
+1894,LS3,1,Eclipse Park II
+1894,NY1,1,Polo Grounds III
+1894,PHI,1,Philadelphia Baseball Grounds
+1894,PHI,2,Huntingdon Grounds II
+1894,PHI,3,University of Pennsylvania Athletic Field
+1894,PIT,1,Exposition Park
+1894,SLN,1,Robison Field
+1894,WAS,1,Boundary Field
+1895,BLN,1,Union Park
+1895,BRO,1,Eastern Park
+1895,BSN,1,South End Grounds III
+1895,CHN,1,West Side Park II
+1895,CIN,1,League Park II in Cincinnati
+1895,CL4,1,League Park I
+1895,LS3,1,Eclipse Park II
+1895,NY1,1,Polo Grounds III
+1895,PHI,1,Baker Bowl
+1895,PIT,1,Exposition Park
+1895,SLN,1,Robison Field
+1895,WAS,1,Boundary Field
+1896,BLN,1,Union Park
+1896,BRO,1,Eastern Park
+1896,BSN,1,South End Grounds III
+1896,CHN,1,West Side Park II
+1896,CIN,1,League Park II in Cincinnati
+1896,CL4,1,League Park I
+1896,LS3,1,Eclipse Park II
+1896,NY1,1,Polo Grounds III
+1896,PHI,1,Baker Bowl
+1896,PIT,1,Exposition Park
+1896,SLN,1,Robison Field
+1896,WAS,1,Boundary Field
+1897,BLN,1,Union Park
+1897,BRO,1,Eastern Park
+1897,BSN,1,South End Grounds III
+1897,CHN,1,West Side Park II
+1897,CIN,1,League Park II in Cincinnati
+1897,CL4,1,League Park I
+1897,CU,1,Union Park
+1897,LS3,1,Eclipse Park II
+1897,NY1,1,Polo Grounds III
+1897,PHI,1,Baker Bowl
+1897,PIT,1,Exposition Park
+1897,SLN,1,Robison Field
+1897,WAS,1,Boundary Field
+1898,BLN,1,Union Park
+1898,BRO,1,Washington Park III
+1898,BRO,2,West New York Field Club Grounds
+1898,BSN,1,South End Grounds III
+1898,CHN,1,West Side Park II
+1898,CIN,1,League Park II in Cincinnati
+1898,CL4,1,League Park I
+1898,CL4,2,Baker Bowl
+1898,CL4,3,Euclid Beach Park
+1898,CL4,4,Culver Field II
+1898,CL4,5,Robison Field
+1898,CL4,6,West Side Park II
+1898,CL4,7,Ontario Beach Grounds
+1898,CU,1,Union Park
+1898,LS3,1,Eclipse Park II
+1898,NY1,1,Polo Grounds III
+1898,NY1,2,West New York Field Club Grounds
+1898,PHI,1,Baker Bowl
+1898,PIT,1,Exposition Park
+1898,SLN,1,Robison Field
+1898,WAS,1,Boundary Field
+1899,BLN,1,Union Park
+1899,BRO,1,Washington Park III
+1899,BSN,1,South End Grounds III
+1899,CCG,1,Columbia Park
+1899,CHN,1,West Side Park II
+1899,CIN,1,League Park II in Cincinnati
+1899,CL4,1,League Park I
+1899,CL4,2,Robison Field
+1899,CU,1,Union Park
+1899,LS3,1,Eclipse Park II
+1899,LS3,2,Eclipse Park III
+1899,NY1,1,Polo Grounds III
+1899,NY1,2,West New York Field Club Grounds
+1899,PHI,1,Baker Bowl
+1899,PIT,1,Exposition Park
+1899,SLN,1,Robison Field
+1899,WAS,1,Boundary Field
+1900,BRO,1,Washington Park III
+1900,BSN,1,South End Grounds III
+1900,CCG,1,Columbia Park
+1900,CHN,1,West Side Park II
+1900,CIN,1,League Park II in Cincinnati
+1900,CU,1,Union Park
+1900,NY1,1,Polo Grounds III
+1900,PHI,1,Baker Bowl
+1900,PIT,1,Exposition Park
+1900,SLN,1,Robison Field
+1901,BLA,1,Oriole Park
+1901,BOS,1,Huntington Avenue Grounds
+1901,BRO,1,Washington Park III
+1901,BSN,1,South End Grounds III
+1901,CCG,1,Columbia Park
+1901,CHA,1,South Side Park II
+1901,CHN,1,West Side Park II
+1901,CIN,1,League Park II in Cincinnati
+1901,CLE,1,League Park I
+1901,DET,1,Bennett Park
+1901,DET,2,Burns Park
+1901,MLA,1,Lloyd Street Grounds
+1901,NY1,1,Polo Grounds III
+1901,PHA,1,Columbia Park
+1901,PHI,1,Baker Bowl
+1901,PIT,1,Exposition Park
+1901,SLN,1,Robison Field
+1901,WS1,1,American League Park I
+1902,BLA,1,Oriole Park
+1902,BOS,1,Huntington Avenue Grounds
+1902,BRO,1,Washington Park III
+1902,BSN,1,South End Grounds III
+1902,CCG,1,South Side Park III
+1902,CHA,1,South Side Park II
+1902,CHN,1,West Side Park II
+1902,CIN,1,Palace of the Fans
+1902,CLE,1,League Park I
+1902,CLE,2,Jailhouse Flats
+1902,CLE,3,Mahaffey Park
+1902,CLE,4,Neil Park I
+1902,CLE,5,Fairview Park
+1902,DET,1,Bennett Park
+1902,DET,2,Burns Park
+1902,NY1,1,Polo Grounds III
+1902,PHA,1,Columbia Park
+1902,PHI,1,Baker Bowl
+1902,PIT,1,Exposition Park
+1902,SLA,1,Sportsman's Park III
+1902,SLN,1,Robison Field
+1902,WS1,1,American League Park I
+1903,AB,1,Fair Grounds
+1903,BOS,1,Huntington Avenue Grounds
+1903,BRO,1,Washington Park III
+1903,BSN,1,South End Grounds III
+1903,BSN,2,Rocky Point Park
+1903,CHA,1,South Side Park II
+1903,CHN,1,West Side Park II
+1903,CIN,1,Palace of the Fans
+1903,CLE,1,League Park I
+1903,CLE,2,Mahaffey Park
+1903,CLE,3,Neil Park I
+1903,DET,1,Bennett Park
+1903,DET,2,Armory Park
+1903,DET,3,Ramona Park
+1903,NY1,1,Polo Grounds III
+1903,NYA,1,Hilltop Park
+1903,PG,1,Columbia Park
+1903,PHA,1,Columbia Park
+1903,PHI,1,Baker Bowl
+1903,PHI,2,Columbia Park
+1903,PIT,1,Exposition Park
+1903,SLA,1,Sportsman's Park III
+1903,SLN,1,Robison Field
+1903,WS1,1,American League Park I
+1904,BOS,1,Huntington Avenue Grounds
+1904,BRO,1,Washington Park III
+1904,BSN,1,South End Grounds III
+1904,CHA,1,South Side Park II
+1904,CHN,1,West Side Park II
+1904,CIN,1,Palace of the Fans
+1904,CLE,1,League Park I
+1904,DET,1,Bennett Park
+1904,NY1,1,Polo Grounds III
+1904,NYA,1,Hilltop Park
+1904,NYA,2,Wiedenmayer's Park
+1904,PG,1,Columbia Park
+1904,PHA,1,Columbia Park
+1904,PHI,1,Baker Bowl
+1904,PIT,1,Exposition Park
+1904,SLA,1,Sportsman's Park III
+1904,SLN,1,Robison Field
+1904,WS1,1,American League Park II
+1905,BOS,1,Huntington Avenue Grounds
+1905,BRO,1,Washington Park III
+1905,BSN,1,South End Grounds III
+1905,CHA,1,South Side Park II
+1905,CHN,1,West Side Park II
+1905,CIN,1,Palace of the Fans
+1905,CLE,1,League Park I
+1905,DET,1,Bennett Park
+1905,DET,2,Neil Park II
+1905,LEL,1,Auburn Park
+1905,NY1,1,Polo Grounds III
+1905,NYA,1,Hilltop Park
+1905,PG,1,Columbia Park
+1905,PHA,1,Columbia Park
+1905,PHI,1,Baker Bowl
+1905,PIT,1,Exposition Park
+1905,SLA,1,Sportsman's Park III
+1905,SLN,1,Robison Field
+1905,WS1,1,American League Park II
+1906,BOS,1,Huntington Avenue Grounds
+1906,BRG,1,Saratoga Park
+1906,BRO,1,Washington Park III
+1906,BSN,1,South End Grounds III
+1906,CHA,1,South Side Park II
+1906,CHN,1,West Side Park II
+1906,CIN,1,Palace of the Fans
+1906,CLE,1,League Park I
+1906,DET,1,Bennett Park
+1906,LEL,1,Auburn Park
+1906,NY1,1,Polo Grounds III
+1906,NYA,1,Hilltop Park
+1906,PG,1,Columbia Park
+1906,PHA,1,Columbia Park
+1906,PHI,1,Baker Bowl
+1906,PIT,1,Exposition Park
+1906,SLA,1,Sportsman's Park III
+1906,SLN,1,Robison Field
+1906,WS1,1,American League Park II
+1907,BOS,1,Huntington Avenue Grounds
+1907,BRG,1,Washington Park III
+1907,BRO,1,Washington Park III
+1907,BSN,1,South End Grounds III
+1907,CHA,1,South Side Park II
+1907,CHN,1,West Side Park II
+1907,CIN,1,Palace of the Fans
+1907,CLE,1,League Park I
+1907,DET,1,Bennett Park
+1907,LEL,1,Auburn Park
+1907,NY1,1,Polo Grounds III
+1907,NYA,1,Hilltop Park
+1907,PG,1,Baker Bowl
+1907,PHA,1,Columbia Park
+1907,PHI,1,Baker Bowl
+1907,PIT,1,Exposition Park
+1907,SLA,1,Sportsman's Park III
+1907,SLN,1,Robison Field
+1907,WS1,1,American League Park II
+1908,BOS,1,Huntington Avenue Grounds
+1908,BRG,1,Meyerrose Park
+1908,BRO,1,Washington Park III
+1908,BSN,1,South End Grounds III
+1908,CHA,1,South Side Park II
+1908,CHN,1,West Side Park II
+1908,CIN,1,Palace of the Fans
+1908,CLE,1,League Park I
+1908,DET,1,Bennett Park
+1908,LEL,1,Logan Square Park
+1908,NY1,1,Polo Grounds III
+1908,NYA,1,Hilltop Park
+1908,PG,1,Columbia Park
+1908,PHA,1,Columbia Park
+1908,PHI,1,Baker Bowl
+1908,PIT,1,Exposition Park
+1908,SLA,1,Sportsman's Park III
+1908,SLN,1,Robison Field
+1908,WS1,1,American League Park II
+1909,BOS,1,Huntington Avenue Grounds
+1909,BRG,1,Meyerrose Park
+1909,BRO,1,Washington Park III
+1909,BSN,1,South End Grounds III
+1909,CHA,1,South Side Park II
+1909,CHN,1,West Side Park II
+1909,CIN,1,Palace of the Fans
+1909,CLE,1,League Park I
+1909,DET,1,Bennett Park
+1909,KCG,1,Riverside Park
+1909,LEL,1,Logan Square Park
+1909,NY1,1,Polo Grounds III
+1909,NYA,1,Hilltop Park
+1909,PHA,1,Shibe Park
+1909,PHI,1,Baker Bowl
+1909,PIT,1,Exposition Park/Forbes Field
+1909,PIT,2,Exposition Park III
+1909,SLA,1,Sportsman's Park IV
+1909,SLN,1,Robison Field
+1909,SPG,1,Downtown Park
+1909,WS1,1,American League Park II
+1910,BOS,1,Huntington Avenue Grounds
+1910,BRG,1,Meyerrose Park
+1910,BRO,1,Washington Park III
+1910,BSN,1,South End Grounds III
+1910,CHA,1,South Side Park II/Comiskey Park
+1910,CHA,2,South Side Park III
+1910,CHN,1,West Side Park II
+1910,CIN,1,Palace of the Fans
+1910,CLE,1,League Park II
+1910,COG,1,Red Sox Park
+1910,DET,1,Bennett Park
+1910,KCG,1,Riverside Park
+1910,KRG,1,Shelley Park
+1910,LEL,1,Normal Park
+1910,NY1,1,Polo Grounds III
+1910,NYA,1,Hilltop Park
+1910,OKM,1,Colcord Park
+1910,PHA,1,Shibe Park
+1910,PHI,1,Baker Bowl
+1910,PIT,1,Forbes Field
+1910,SLA,1,Sportsman's Park IV
+1910,SLN,1,Robison Field
+1910,WBS,1,Sprudel Park
+1910,WS1,1,American League Park II
+1911,BOS,1,Huntington Avenue Grounds
+1911,BRG,1,Meyerrose Park
+1911,BRO,1,Washington Park III
+1911,BSN,1,South End Grounds III
+1911,CAG,1,Schorling Park
+1911,CHA,1,Comiskey Park
+1911,CHN,1,West Side Park II
+1911,CIN,1,Palace of the Fans
+1911,CLE,1,League Park II
+1911,COG,1,Schorling Park
+1911,DET,1,Bennett Park
+1911,KRG,1,Shelley Park
+1911,NLG,1,Olympic Field
+1911,NY1,1,Polo Grounds III/Polo Grounds IV
+1911,NY1,2,Hilltop Park
+1911,NY1,3,Polo Grounds IV
+1911,NYA,1,Hilltop Park
+1911,PHA,1,Shibe Park
+1911,PHI,1,Baker Bowl
+1911,PIT,1,Forbes Field
+1911,SLA,1,Sportsman's Park IV
+1911,SLG,1,Athletic Park
+1911,SLN,1,Robison Field
+1911,WBS,1,Sprudel Park
+1911,WS1,1,Griffith Stadium I
+1912,BOS,1,Fenway Park I
+1912,BRG,1,Ridgewood Grounds
+1912,BRO,1,Washington Park III
+1912,BSN,1,South End Grounds III
+1912,CAG,1,Schorling Park
+1912,CHA,1,Comiskey Park
+1912,CHN,1,West Side Park II
+1912,CIN,1,Crosley Field
+1912,CLE,1,League Park II
+1912,DET,1,Navin Field
+1912,KRG,1,Shelley Park
+1912,NLG,1,Olympic Field
+1912,NY1,1,Polo Grounds IV
+1912,NYA,1,Hilltop Park
+1912,NYA,2,Polo Grounds IV
+1912,PHA,1,Shibe Park
+1912,PHI,1,Baker Bowl
+1912,PIT,1,Forbes Field
+1912,SLA,1,Sportsman's Park IV
+1912,SLG,1,Athletic Park
+1912,SLN,1,Robison Field
+1912,WBS,1,Sprudel Park
+1912,WS1,1,Griffith Stadium I
+1913,BOS,1,Fenway Park I
+1913,BRG,1,Ridgewood Grounds
+1913,BRO,1,Ebbets Field
+1913,BSN,1,South End Grounds III
+1913,BSN,2,Fenway Park I
+1913,CAG,1,Schorling Park
+1913,CHA,1,Comiskey Park
+1913,CHN,1,West Side Park II
+1913,CIN,1,Crosley Field
+1913,CLE,1,League Park II
+1913,COG,1,Schorling Park
+1913,DET,1,Navin Field
+1913,FLP,1,Pluto Park
+1913,MOH,1,Island Park
+1913,NLG,1,Olympic Field
+1913,NY1,1,Polo Grounds IV
+1913,NYA,1,Polo Grounds IV
+1913,PHA,1,Shibe Park
+1913,PHI,1,Baker Bowl
+1913,PIT,1,Forbes Field
+1913,SLA,1,Sportsman's Park IV
+1913,SLN,1,Robison Field
+1913,WBS,1,Sprudel Park
+1913,WS1,1,Griffith Stadium I
+1914,ABC,1,Northwestern Park
+1914,BLF,1,Terrapin Park
+1914,BOS,1,Fenway Park I
+1914,BRF,1,Washington Park IV
+1914,BRG,1,Ridgewood Grounds
+1914,BRO,1,Ebbets Field
+1914,BSN,1,South End Grounds III
+1914,BSN,2,Fenway Park I
+1914,BUF,1,Federal League Park
+1914,CAG,1,Schorling Park
+1914,CHA,1,Comiskey Park
+1914,CHF,1,Wrigley Field
+1914,CHN,1,West Side Park II
+1914,CIN,1,Crosley Field
+1914,CLE,1,League Park II
+1914,DET,1,Navin Field
+1914,IND,1,Federal League Park
+1914,KCF,1,Gordon and Koppel Field
+1914,NLG,1,Olympic Field
+1914,NLS,1,Lenox Oval
+1914,NY1,1,Polo Grounds IV
+1914,NYA,1,Polo Grounds IV
+1914,PHA,1,Shibe Park
+1914,PHI,1,Baker Bowl
+1914,PIT,1,Forbes Field
+1914,PTF,1,Exposition Park III
+1914,SLA,1,Sportsman's Park IV
+1914,SLF,1,Handlan's Park
+1914,SLN,1,Robison Field
+1914,WS1,1,Griffith Stadium I
+1915,ABC,1,Northwestern Park
+1915,BLF,1,Terrapin Park
+1915,BOS,1,Fenway Park I
+1915,BRF,1,Washington Park IV
+1915,BRO,1,Ebbets Field
+1915,BSN,1,Fenway Park I / Braves Field
+1915,BSN,2,Braves Field
+1915,BUF,1,Federal League Park
+1915,CAG,1,Schorling Park
+1915,CHA,1,Comiskey Park
+1915,CHF,1,Wrigley Field
+1915,CHN,1,West Side Park II
+1915,CIN,1,Crosley Field
+1915,CLE,1,League Park II
+1915,DET,1,Navin Field
+1915,KCF,1,Gordon and Koppel Field
+1915,NEW,1,Harrison Field
+1915,NLG,1,Olympic Field
+1915,NLS,1,Lenox Oval
+1915,NY1,1,Polo Grounds IV
+1915,NYA,1,Polo Grounds IV
+1915,PHA,1,Shibe Park
+1915,PHI,1,Baker Bowl
+1915,PIT,1,Forbes Field
+1915,PTF,1,Exposition Park III
+1915,SLA,1,Sportsman's Park IV
+1915,SLF,1,Handlan's Park
+1915,SLG,1,Kuebler Park
+1915,SLN,1,Robison Field
+1915,WS1,1,Griffith Stadium I
+1916,ABC,1,Federal League Park
+1916,BOS,1,Fenway Park I
+1916,BOS,2,Braves Field
+1916,BRG,1,Ridgewood Grounds
+1916,BRO,1,Ebbets Field
+1916,BSN,1,Braves Field
+1916,CAG,1,Schorling Park
+1916,CHA,1,Comiskey Park
+1916,CHN,1,Wrigley Field
+1916,CIN,1,Crosley Field
+1916,CLE,1,League Park II
+1916,DET,1,Navin Field
+1916,NLG,1,Olympic Field
+1916,NLS,1,Lenox Oval
+1916,NY1,1,Polo Grounds IV
+1916,NYA,1,Polo Grounds IV
+1916,PHA,1,Shibe Park
+1916,PHI,1,Baker Bowl
+1916,PIT,1,Forbes Field
+1916,SLA,1,Sportsman's Park IV
+1916,SLG,1,Christian Brothers College Diamond
+1916,SLN,1,Robison Field
+1916,WS1,1,Griffith Stadium I
+1917,ABC,1,Washington Park II
+1917,BOS,1,Fenway Park I
+1917,BRG,1,Ridgewood Grounds
+1917,BRO,1,Ebbets Field
+1917,BSN,1,Braves Field
+1917,CAG,1,Schorling Park
+1917,CHA,1,Comiskey Park
+1917,CHN,1,Wrigley Field
+1917,CIN,1,Crosley Field
+1917,CLE,1,League Park II
+1917,DET,1,Navin Field
+1917,NLG,1,Olympic Field
+1917,NY1,1,Polo Grounds IV
+1917,NYA,1,Polo Grounds IV
+1917,PHA,1,Shibe Park
+1917,PHI,1,Baker Bowl
+1917,PIT,1,Forbes Field
+1917,SLA,1,Sportsman's Park IV
+1917,SLN,1,Robison Field
+1917,WS1,1,Griffith Stadium I
+1918,ABC,1,Washington Park II
+1918,AC,1,Bacharach Park
+1918,BOS,1,Fenway Park I
+1918,BRG,1,Dexter Park
+1918,BRO,1,Ebbets Field
+1918,BSN,1,Braves Field
+1918,CAG,1,Schorling Park
+1918,CHA,1,Comiskey Park
+1918,CHN,1,Wrigley Field
+1918,CIN,1,Crosley Field
+1918,CLE,1,League Park II
+1918,DET,1,Navin Field
+1918,HIL,1,Hilldale Park
+1918,NLG,1,Olympic Field
+1918,NY1,1,Polo Grounds IV
+1918,NYA,1,Polo Grounds IV
+1918,PHA,1,Shibe Park
+1918,PHI,1,Baker Bowl
+1918,PIT,1,Forbes Field
+1918,SLA,1,Sportsman's Park IV
+1918,SLN,1,Robison Field
+1918,WS1,1,Griffith Stadium I
+1919,AC,1,Inlet Park
+1919,BOS,1,Fenway Park I
+1919,BRG,1,Dexter Park
+1919,BRO,1,Ebbets Field
+1919,BSN,1,Braves Field
+1919,CAG,1,Schorling Park
+1919,CHA,1,Comiskey Park
+1919,CHN,1,Wrigley Field
+1919,CIN,1,Crosley Field
+1919,CLE,1,League Park II
+1919,DET,1,Navin Field
+1919,DS,1,Mack Park
+1919,HIL,1,Hilldale Park
+1919,NLG,1,Olympic Field
+1919,NY1,1,Polo Grounds IV
+1919,NYA,1,Polo Grounds IV
+1919,PHA,1,Shibe Park
+1919,PHI,1,Baker Bowl
+1919,PIT,1,Forbes Field
+1919,SLA,1,Sportsman's Park IV
+1919,SLN,1,Robison Field
+1919,WS1,1,Griffith Stadium I
+1920,ABC,1,Washington Park II
+1920,AC,1,Inlet Park II
+1920,BOS,1,Fenway Park I
+1920,BRG,1,Dexter Park
+1920,BRO,1,Ebbets Field
+1920,BSN,1,Braves Field
+1920,CAG,1,Schorling Park
+1920,CHA,1,Comiskey Park
+1920,CHN,1,Wrigley Field
+1920,CIN,1,Crosley Field
+1920,CLE,1,League Park II
+1920,DET,1,Navin Field
+1920,DM,1,Westwood Field
+1920,DS,1,Mack Park
+1920,HIL,1,Hilldale Park
+1920,KCM,1,Association Park II
+1920,NLG,1,Catholic Protectory Oval
+1920,NY1,1,Polo Grounds IV
+1920,NYA,1,Polo Grounds IV
+1920,PHA,1,Shibe Park
+1920,PHI,1,Baker Bowl
+1920,PIT,1,Forbes Field
+1920,SLA,1,Sportsman's Park IV
+1920,SLG,1,Giants Park II
+1920,SLN,1,Robison Field/Sportsman's Park IV
+1920,SLN,2,Robison Field
+1920,WS1,1,Griffith Stadium I
+1921,ABC,1,Washington Park II
+1921,AC,1,Inlet Park II
+1921,BOS,1,Fenway Park I
+1921,BRG,1,Dexter Park
+1921,BRO,1,Ebbets Field
+1921,BSN,1,Braves Field
+1921,CAG,1,Schorling Park
+1921,CHA,1,Comiskey Park
+1921,CHN,1,Wrigley Field
+1921,CIN,1,Crosley Field
+1921,CLE,1,League Park II
+1921,COB,1,Neil Park
+1921,CS,1,Redland Field
+1921,DET,1,Navin Field
+1921,DS,1,Mack Park
+1921,HIL,1,Hilldale Park
+1921,KCM,1,Association Park II
+1921,NLG,1,Catholic Protectory Oval
+1921,NY1,1,Polo Grounds IV
+1921,NYA,1,Polo Grounds IV
+1921,PHA,1,Shibe Park
+1921,PHI,1,Baker Bowl
+1921,PIT,1,Forbes Field
+1921,SLA,1,Sportsman's Park IV
+1921,SLG,1,Giants Park II
+1921,SLN,1,Sportsman's Park IV
+1921,WS1,1,Griffith Stadium I
+1922,ABC,1,Washington Park II
+1922,BBS,1,Maryland Park
+1922,BOS,1,Fenway Park I
+1922,BRG,1,Dexter Park
+1922,BRO,1,Ebbets Field
+1922,BSN,1,Braves Field
+1922,CAG,1,Schorling Park
+1922,CHA,1,Comiskey Park
+1922,CHN,1,Wrigley Field
+1922,CIN,1,Crosley Field
+1922,CLE,1,League Park II
+1922,CSE,1,Dexter Park
+1922,CTS,1,Tate Field
+1922,DET,1,Navin Field
+1922,DS,1,Mack Park
+1922,HIL,1,Hilldale Park
+1922,KCM,1,Association Park II
+1922,NLG,1,Catholic Protectory Oval
+1922,NY1,1,Polo Grounds IV
+1922,NYA,1,Polo Grounds IV
+1922,NYB,1,New York Oval
+1922,PHA,1,Shibe Park
+1922,PHI,1,Baker Bowl
+1922,PIT,1,Forbes Field
+1922,PK,1,Central Park
+1922,SLA,1,Sportsman's Park IV
+1922,SLN,1,Sportsman's Park IV
+1922,SLS,1,Stars Park
+1922,WS1,1,Griffith Stadium I
+1923,ABC,1,Washington Park II
+1923,ACB,1,Bacharach Park
+1923,BBB,1,Rickwood Field
+1923,BBS,1,Maryland Park
+1923,BOS,1,Fenway Park I
+1923,BRG,1,Dexter Park
+1923,BRO,1,Ebbets Field
+1923,BSN,1,Braves Field
+1923,CAG,1,Schorling Park
+1923,CHA,1,Comiskey Park
+1923,CHN,1,Wrigley Field
+1923,CIN,1,Crosley Field
+1923,CLE,1,League Park II
+1923,DET,1,Navin Field
+1923,DS,1,Mack Park
+1923,HIL,1,Hilldale Park
+1923,KCM,1,Association Park II
+1923,MB,1,Borchert Park
+1923,MRS,1,Lewis Park
+1923,NLG,1,Catholic Protectory Oval
+1923,NY1,1,Polo Grounds IV
+1923,NYA,1,Yankee Stadium I
+1923,PHA,1,Shibe Park
+1923,PHI,1,Baker Bowl
+1923,PIT,1,Forbes Field
+1923,SLA,1,Sportsman's Park IV
+1923,SLN,1,Sportsman's Park IV
+1923,SLS,1,Stars Park
+1923,TT,1,Swayne Field
+1923,WS1,1,Griffith Stadium I
+1924,ABC,1,Washington Park II
+1924,ACB,1,Bacharach Park
+1924,BBB,1,Rickwood Field
+1924,BBS,1,Maryland Park
+1924,BOS,1,Fenway Park I
+1924,BRG,1,Dexter Park
+1924,BRO,1,Ebbets Field
+1924,BSN,1,Braves Field
+1924,CAG,1,Schorling Park
+1924,CBN,1,Hooper Field
+1924,CHA,1,Comiskey Park
+1924,CHN,1,Wrigley Field
+1924,CIN,1,Crosley Field
+1924,CLE,1,League Park II
+1924,DET,1,Navin Field
+1924,DS,1,Mack Park
+1924,HBG,1,Island Park
+1924,HIL,1,Hilldale Park
+1924,KCM,1,Muehlebach Field
+1924,MRS,1,Lewis Park
+1924,NLG,1,Catholic Protectory Oval
+1924,NY1,1,Polo Grounds IV
+1924,NYA,1,Yankee Stadium I
+1924,PHA,1,Shibe Park
+1924,PHI,1,Baker Bowl
+1924,PIT,1,Forbes Field
+1924,SLA,1,Sportsman's Park IV
+1924,SLN,1,Sportsman's Park IV
+1924,SLS,1,Stars Park
+1924,WP,1,American League Park
+1924,WS1,1,Griffith Stadium I
+1925,ABC,1,Washington Park II
+1925,ACB,1,Bacharach Park
+1925,BBB,1,Rickwood Field
+1925,BBS,1,Maryland Park
+1925,BOS,1,Fenway Park I
+1925,BRG,1,Dexter Park
+1925,BRO,1,Ebbets Field
+1925,BSN,1,Braves Field
+1925,CAG,1,Schorling Park
+1925,CHA,1,Comiskey Park
+1925,CHN,1,Wrigley Field
+1925,CIN,1,Crosley Field
+1925,CLE,1,League Park II
+1925,CSE,1,West Side Park
+1925,DET,1,Navin Field
+1925,DS,1,Mack Park
+1925,HBG,1,Island Park
+1925,HIL,1,Hilldale Park
+1925,KCM,1,Muehlebach Field
+1925,MRS,1,Lewis Park
+1925,NLG,1,Catholic Protectory Oval
+1925,NY1,1,Polo Grounds IV
+1925,NYA,1,Yankee Stadium I
+1925,PHA,1,Shibe Park
+1925,PHI,1,Baker Bowl
+1925,PIT,1,Forbes Field
+1925,SLA,1,Sportsman's Park IV
+1925,SLN,1,Sportsman's Park IV
+1925,SLS,1,Stars Park
+1925,WMP,1,Harlan Field
+1925,WS1,1,Griffith Stadium I
+1926,ABC,1,Washington Park II
+1926,ACB,1,Bacharach Park
+1926,BBS,1,Maryland Park
+1926,BOS,1,Fenway Park I
+1926,BRG,1,Dexter Park
+1926,BRO,1,Ebbets Field
+1926,BSN,1,Braves Field
+1926,CAG,1,Schorling Park
+1926,CEL,1,Hooper Field
+1926,CHA,1,Comiskey Park
+1926,CHN,1,Wrigley Field
+1926,CIN,1,Crosley Field
+1926,CLE,1,League Park II
+1926,CSE,1,Dexter Park
+1926,DET,1,Navin Field
+1926,DM,1,Westwood Field
+1926,DS,1,Mack Park
+1926,HBG,1,Island Park
+1926,HIL,1,Hilldale Park
+1926,KCM,1,Muehlebach Field
+1926,NLG,1,Catholic Protectory Oval
+1926,NS,1,Davids Stadium
+1926,NY1,1,Polo Grounds IV
+1926,NYA,1,Yankee Stadium I
+1926,PHA,1,Shibe Park
+1926,PHI,1,Baker Bowl
+1926,PIT,1,Forbes Field
+1926,SLA,1,Sportsman's Park IV
+1926,SLN,1,Sportsman's Park IV
+1926,SLS,1,Stars Park
+1926,WS1,1,Griffith Stadium I
+1927,ACB,1,Bacharach Park
+1927,BBB,1,Rickwood Field
+1927,BBS,1,Maryland Park
+1927,BOS,1,Fenway Park I
+1927,BRG,1,Dexter Park
+1927,BRO,1,Ebbets Field
+1927,BSN,1,Braves Field
+1927,CAG,1,Schorling Park
+1927,CHA,1,Comiskey Park
+1927,CHN,1,Wrigley Field
+1927,CHT,1,Hooper Field
+1927,CIN,1,Crosley Field
+1927,CLE,1,League Park II
+1927,CSE,1,Davids Stadium
+1927,DET,1,Navin Field
+1927,DS,1,Mack Park
+1927,HBG,1,Island Park
+1927,HIL,1,Hilldale Park
+1927,KCM,1,Muehlebach Field
+1927,MRS,1,Lewis Park
+1927,NLG,1,Catholic Protectory Oval
+1927,NY1,1,Polo Grounds IV
+1927,NYA,1,Yankee Stadium I
+1927,PHA,1,Shibe Park
+1927,PHI,1,Baker Bowl
+1927,PHI,2,Shibe Park
+1927,PIT,1,Forbes Field
+1927,SLA,1,Sportsman's Park IV
+1927,SLN,1,Sportsman's Park IV
+1927,SLS,1,Stars Park
+1927,WS1,1,Griffith Stadium I
+1928,ACB,1,Bacharach Park
+1928,BBB,1,Rickwood Field
+1928,BBS,1,Maryland Park
+1928,BOS,1,Fenway Park I
+1928,BRO,1,Ebbets Field
+1928,BSN,1,Braves Field
+1928,CAG,1,Schorling Park
+1928,CHA,1,Comiskey Park
+1928,CHN,1,Wrigley Field
+1928,CIN,1,Crosley Field
+1928,CLE,1,League Park II
+1928,CSE,1,Dexter Park
+1928,CTG,1,Luna Park
+1928,DET,1,Navin Field
+1928,DS,1,Mack Park
+1928,HG,1,Forbes Field
+1928,HIL,1,Hilldale Park
+1928,KCM,1,Muehlebach Field
+1928,MRS,1,Lewis Park
+1928,NLG,1,Catholic Protectory Oval
+1928,NY1,1,Polo Grounds IV
+1928,NYA,1,Yankee Stadium I
+1928,PHA,1,Shibe Park
+1928,PHI,1,Baker Bowl
+1928,PIT,1,Forbes Field
+1928,PTG,1,Pencoyd Field
+1928,SLA,1,Sportsman's Park IV
+1928,SLN,1,Sportsman's Park IV
+1928,SLS,1,Stars Park
+1928,WS1,1,Griffith Stadium I
+1929,ACB,1,Bacharach Park
+1929,BBB,1,Rickwood Field
+1929,BBS,1,Maryland Park
+1929,BOS,1,Fenway Park I
+1929,BOS,2,Braves Field
+1929,BRO,1,Ebbets Field
+1929,BSN,1,Braves Field
+1929,CAG,1,South Side Park
+1929,CHA,1,Comiskey Park
+1929,CHN,1,Wrigley Field
+1929,CIN,1,Crosley Field
+1929,CLE,1,League Park II
+1929,CSE,1,Dexter Park
+1929,DET,1,Navin Field
+1929,DS,1,Mack Park
+1929,HG,1,Forbes Field
+1929,HIL,1,Hilldale Park
+1929,KCM,1,Muehlebach Field
+1929,MRS,1,Lewis Park
+1929,NLG,1,Catholic Protectory Oval
+1929,NY1,1,Polo Grounds IV
+1929,NYA,1,Yankee Stadium I
+1929,PHA,1,Shibe Park
+1929,PHI,1,Baker Bowl
+1929,PIT,1,Forbes Field
+1929,SLA,1,Sportsman's Park IV
+1929,SLN,1,Sportsman's Park IV
+1929,SLS,1,Stars Park
+1929,WS1,1,Griffith Stadium I
+1930,BBB,1,Rickwood Field
+1930,BBS,1,Maryland Park
+1930,BOS,1,Fenway Park I
+1930,BOS,2,Braves Field
+1930,BRO,1,Ebbets Field
+1930,BSN,1,Braves Field
+1930,CAG,1,South Side Park
+1930,CHA,1,Comiskey Park
+1930,CHN,1,Wrigley Field
+1930,CIN,1,Crosley Field
+1930,CLE,1,League Park II
+1930,DET,1,Navin Field
+1930,DS,1,Hamtramck Stadium
+1930,HG,1,Forbes Field
+1930,HIL,1,Hilldale Park
+1930,KCM,1,Muehlebach Field
+1930,MRS,1,Lewis Park
+1930,NEG,1,Wilson Park
+1930,NLG,1,Catholic Protectory Oval
+1930,NY1,1,Polo Grounds IV
+1930,NYA,1,Yankee Stadium I
+1930,PHA,1,Shibe Park
+1930,PHI,1,Baker Bowl
+1930,PIT,1,Forbes Field
+1930,SLA,1,Sportsman's Park IV
+1930,SLN,1,Sportsman's Park IV
+1930,SLS,1,Stars Park
+1930,WS1,1,Griffith Stadium I
+1931,AB2,1,Washington Park II
+1931,BBS,1,Maryland Park
+1931,BOS,1,Fenway Park I
+1931,BOS,2,Braves Field
+1931,BRO,1,Ebbets Field
+1931,BSN,1,Braves Field
+1931,CC2,1,South Side Park
+1931,CCU,1,Hardware Field
+1931,CHA,1,Comiskey Park
+1931,CHN,1,Wrigley Field
+1931,CIN,1,Crosley Field
+1931,CLE,1,League Park II
+1931,DET,1,Navin Field
+1931,DS,1,Hamtramck Stadium
+1931,HAR,1,Yankee Stadium I
+1931,HG,1,Forbes Field
+1931,HIL,1,Hilldale Park
+1931,KCM,1,Muehlebach Field
+1931,LOW,1,Parkway Field
+1931,NY1,1,Polo Grounds IV
+1931,NYA,1,Yankee Stadium I
+1931,PHA,1,Shibe Park
+1931,PHI,1,Baker Bowl
+1931,PIT,1,Forbes Field
+1931,SLA,1,Sportsman's Park IV
+1931,SLN,1,Sportsman's Park IV
+1931,SLS,1,Stars Park
+1931,WS1,1,Griffith Stadium I
+1932,AB2,1,Perry Stadium
+1932,BBB,1,Rickwood Field
+1932,BBS,1,Maryland Park
+1932,BCA,1,Ponce de Leon Park
+1932,BOS,1,Fenway Park I
+1932,BOS,2,Braves Field
+1932,BRO,1,Ebbets Field
+1932,BSN,1,Braves Field
+1932,CAG,1,South Side Park
+1932,CHA,1,Comiskey Park
+1932,CHN,1,Wrigley Field
+1932,CIN,1,Crosley Field
+1932,CLE,1,League Park II/Cleveland Stadium
+1932,CLE,2,Cleveland Stadium
+1932,CLS,1,Luna Park
+1932,COT,1,Panhandle Park
+1932,DET,1,Navin Field
+1932,DW,1,Hamtramck Stadium
+1932,HG,1,Greenlee Field
+1932,HIL,1,Hilldale Park
+1932,KCM,1,Muehlebach Field
+1932,LRG,1,Crump Park
+1932,LVB,1,Parkway Field
+1932,MGS,1,College Hill Park
+1932,MRM,1,Casino Park
+1932,MRS,1,Lewis Park
+1932,NBY,1,Dyckman Oval
+1932,NEG,1,Wilson Park
+1932,NWB,1,General Electric Field
+1932,NY1,1,Polo Grounds IV
+1932,NYA,1,Yankee Stadium I
+1932,PC,1,Greenlee Field
+1932,PHA,1,Shibe Park
+1932,PHI,1,Baker Bowl
+1932,PIT,1,Forbes Field
+1932,SLA,1,Sportsman's Park IV
+1932,SLN,1,Sportsman's Park IV
+1932,WAP,1,Griffith Stadium
+1932,WS1,1,Griffith Stadium I
+1933,ACG,1,League Park II
+1933,BOS,1,Fenway Park I
+1933,BRO,1,Ebbets Field
+1933,BSN,1,Braves Field
+1933,CAG,1,Perry Stadium
+1933,CBB,1,Neil Park II
+1933,CHA,1,Comiskey Park
+1933,CHN,1,Wrigley Field
+1933,CIN,1,Crosley Field
+1933,CLE,1,League Park II/Cleveland Stadium
+1933,DET,1,Navin Field
+1933,HG,1,Greenlee Field
+1933,ID,1,Perry Stadium
+1933,KCM,1,Muehlebach Field
+1933,NBY,1,Hinchliffe Stadium
+1933,NEG,1,Wilson Park
+1933,NY1,1,Polo Grounds IV
+1933,NYA,1,Yankee Stadium I
+1933,PC,1,Greenlee Field
+1933,PHA,1,Shibe Park
+1933,PHI,1,Baker Bowl
+1933,PIT,1,Forbes Field
+1933,PS,1,Hilldale Park
+1933,SLA,1,Sportsman's Park IV
+1933,SLN,1,Sportsman's Park IV
+1933,SOX,1,Bugle Field
+1933,WS1,1,Griffith Stadium I
+1934,BBS,1,Bugle Field
+1934,BOS,1,Fenway Park II
+1934,BRO,1,Ebbets Field
+1934,BSN,1,Braves Field
+1934,CAG,1,Cole's Park
+1934,CHA,1,Comiskey Park
+1934,CHN,1,Wrigley Field
+1934,CIN,1,Crosley Field
+1934,CLE,1,League Park II/Cleveland Stadium
+1934,CRS,1,League Park II
+1934,DET,1,Navin Field
+1934,HG,1,Greenlee Field
+1934,KCM,1,Muehlebach Field
+1934,NBY,1,Hinchliffe Stadium
+1934,ND,1,General Electric Field
+1934,NEG,1,Wilson Park
+1934,NY1,1,Polo Grounds IV
+1934,NYA,1,Yankee Stadium I
+1934,PBG,1,Passon Field
+1934,PC,1,Greenlee Field
+1934,PHA,1,Shibe Park
+1934,PHI,1,Baker Bowl
+1934,PIT,1,Forbes Field
+1934,PS,1,Passon Field
+1934,SLA,1,Sportsman's Park IV
+1934,SLN,1,Sportsman's Park IV
+1934,WS1,1,Griffith Stadium I
+1935,BE,1,Ebbets Field
+1935,BOS,1,Fenway Park II
+1935,BRO,1,Ebbets Field
+1935,BSN,1,Braves Field
+1935,CAG,1,Cole's Park
+1935,CEG,1,Neil Park
+1935,CHA,1,Comiskey Park
+1935,CHN,1,Wrigley Field
+1935,CIN,1,Crosley Field
+1935,CLE,1,League Park II/Cleveland Stadium
+1935,DET,1,Navin Field
+1935,HG,1,Greenlee Field
+1935,KCM,1,Muehlebach Field
+1935,NBY,1,Hinchliffe Stadium
+1935,ND,1,Ollemar Stadium
+1935,NY1,1,Polo Grounds IV
+1935,NYA,1,Yankee Stadium I
+1935,NYC,1,Dyckman Oval
+1935,PC,1,Greenlee Field
+1935,PHA,1,Shibe Park
+1935,PHI,1,Baker Bowl
+1935,PIT,1,Forbes Field
+1935,PS,1,PRR-YMCA Field
+1935,SLA,1,Sportsman's Park IV
+1935,SLN,1,Sportsman's Park IV
+1935,WS1,1,Griffith Stadium I
+1936,BOS,1,Fenway Park II
+1936,BRO,1,Ebbets Field
+1936,BSN,1,Braves Field
+1936,CAG,1,American Giants Park
+1936,CHA,1,Comiskey Park
+1936,CHN,1,Wrigley Field
+1936,CIN,1,Crosley Field
+1936,CLE,1,League Park II/Cleveland Stadium
+1936,CLE,2,Cleveland Stadium
+1936,DET,1,Navin Field
+1936,HG,1,Forbes Field
+1936,KCM,1,Muehlebach Field
+1936,NBY,1,Municipal Stadium
+1936,NE,1,Ruppert Stadium
+1936,NY1,1,Polo Grounds IV
+1936,NYA,1,Yankee Stadium I
+1936,NYC,1,Dyckman Oval
+1936,PC,1,Greenlee Field
+1936,PHA,1,Shibe Park
+1936,PHI,1,Baker Bowl
+1936,PIT,1,Forbes Field
+1936,PS,1,44th & Parkside
+1936,SLA,1,Sportsman's Park IV
+1936,SLN,1,Sportsman's Park IV
+1936,WEG,1,Griffith Stadium
+1936,WS1,1,Griffith Stadium I
+1937,BBB,1,Rickwood Field
+1937,BOS,1,Fenway Park II
+1937,BRO,1,Ebbets Field
+1937,BSN,1,Braves Field
+1937,CAG,1,American Giants Park
+1937,CHA,1,Comiskey Park
+1937,CHN,1,Wrigley Field
+1937,CIN,1,Crosley Field
+1937,CLE,1,League Park II/Cleveland Stadium
+1937,CLE,2,Cleveland Stadium
+1937,CT,1,Crosley Field
+1937,DET,1,Navin Field
+1937,DTS,1,Hamtramck Stadium
+1937,HG,1,Greenlee Field
+1937,IA,1,Perry Stadium
+1937,KCM,1,Muehlebach Field
+1937,MRS,1,Martin Park
+1937,NBY,1,Dyckman Oval
+1937,NE,1,Ruppert Stadium
+1937,NY1,1,Polo Grounds IV
+1937,NYA,1,Yankee Stadium I
+1937,PC,1,Greenlee Field
+1937,PHA,1,Shibe Park
+1937,PHI,1,Baker Bowl
+1937,PIT,1,Forbes Field
+1937,PS,1,44th & Parkside
+1937,SL2,1,Metropolitan Park
+1937,SLA,1,Sportsman's Park IV
+1937,SLN,1,Sportsman's Park IV
+1937,WEG,1,Griffith Stadium
+1937,WS1,1,Griffith Stadium I
+1938,AB3,1,Perry Stadium
+1938,BBB,1,Rickwood Field
+1938,BCA,1,Ponce De Leon Park
+1938,BEG,1,Bugle Field
+1938,BOS,1,Fenway Park II
+1938,BRO,1,Ebbets Field
+1938,BSN,1,Braves Field
+1938,CAG,1,American Giants Park
+1938,CHA,1,Comiskey Park
+1938,CHN,1,Wrigley Field
+1938,CIN,1,Crosley Field
+1938,CLE,1,League Park II/Cleveland Stadium
+1938,CLE,2,Cleveland Stadium
+1938,DET,1,Briggs Stadium
+1938,HG,1,Greenlee Field
+1938,JRC,1,Durkee Field
+1938,KCM,1,Ruppert Stadium
+1938,MRS,1,Martin Park
+1938,NBY,1,Hinchliffe Stadium
+1938,NE,1,Ruppert Stadium
+1938,NY1,1,Polo Grounds IV
+1938,NYA,1,Yankee Stadium I
+1938,PC,1,Greenlee Field
+1938,PHA,1,Shibe Park
+1938,PHI,1,Baker Bowl/Shibe Park
+1938,PHI,2,Baker Bowl
+1938,PIT,1,Forbes Field
+1938,PS,1,44th & Parkside
+1938,SEN,1,Griffith Stadium
+1938,SLA,1,Sportsman's Park IV
+1938,SLN,1,Sportsman's Park IV
+1938,WS1,1,Griffith Stadium I
+1939,BEG,1,Oriole Park
+1939,BOS,1,Fenway Park II
+1939,BRO,1,Ebbets Field
+1939,BSN,1,Braves Field
+1939,CAG,1,American Giants Park
+1939,CBR,1,Cleveland Stadium
+1939,CHA,1,Comiskey Park
+1939,CHN,1,Wrigley Field
+1939,CIN,1,Crosley Field
+1939,CLE,1,League Park II/Cleveland Stadium
+1939,CLE,2,Cleveland Stadium
+1939,DET,1,Briggs Stadium
+1939,HG,1,Forbes Field
+1939,IAB,1,Ponce de Leon Park
+1939,KCM,1,Ruppert Stadium
+1939,MRS,1,Martin Park
+1939,NE,1,Ruppert Stadium
+1939,NY1,1,Polo Grounds IV
+1939,NYA,1,Yankee Stadium I
+1939,PHA,1,Shibe Park
+1939,PHI,1,Shibe Park
+1939,PIT,1,Forbes Field
+1939,PS,1,Parkside Athletic Field
+1939,SL3,1,South End Grounds
+1939,SLA,1,Sportsman's Park IV
+1939,SLN,1,Sportsman's Park IV
+1939,TC,1,Swayne Field
+1939,TC2,1,Swayne Field
+1939,WS1,1,Griffith Stadium I
+1940,BBB,1,Rickwood Field
+1940,BEG,1,Oriole Park
+1940,BOS,1,Fenway Park II
+1940,BRO,1,Ebbets Field
+1940,BSN,1,Braves Field
+1940,CAG,1,American Giants Park
+1940,CBR,1,League Park II
+1940,CHA,1,Comiskey Park
+1940,CHN,1,Wrigley Field
+1940,CIN,1,Crosley Field
+1940,CLE,1,League Park II/Cleveland Stadium
+1940,CLE,2,League Park IV
+1940,DET,1,Briggs Stadium
+1940,HG,1,Griffith Stadium
+1940,KCM,1,Ruppert Stadium
+1940,MRS,1,Martin Park
+1940,NBY,1,Yankee Stadium I
+1940,NE,1,Ruppert Stadium
+1940,NY1,1,Polo Grounds IV
+1940,NYA,1,Yankee Stadium I
+1940,PHA,1,Shibe Park
+1940,PHI,1,Shibe Park
+1940,PIT,1,Forbes Field
+1940,PS,1,Parkside Athletic Field
+1940,SLA,1,Sportsman's Park IV
+1940,SLN,1,Sportsman's Park IV
+1940,SNS,1,South End Grounds
+1940,TIC,1,Swayne Field
+1940,WS1,1,Griffith Stadium I
+1941,BBB,1,Rickwood Field
+1941,BEG,1,Oriole Park
+1941,BOS,1,Fenway Park II
+1941,BRO,1,Ebbets Field
+1941,BSN,1,Braves Field
+1941,CAG,1,Comiskey Park I
+1941,CHA,1,Comiskey Park
+1941,CHN,1,Wrigley Field
+1941,CIN,1,Crosley Field
+1941,CLE,1,League Park II/Cleveland Stadium
+1941,CLE,2,Cleveland Stadium
+1941,DET,1,Briggs Stadium
+1941,HG,1,Griffith Stadium
+1941,JRC,1,Red Cap Stadium
+1941,KCM,1,Ruppert Stadium
+1941,MRS,1,Martin Park
+1941,NBY,1,Yankee Stadium I
+1941,NE,1,Ruppert Stadium
+1941,NY1,1,Polo Grounds IV
+1941,NYA,1,Yankee Stadium I
+1941,NYC,1,Yankee Stadium I
+1941,PHA,1,Shibe Park
+1941,PHI,1,Shibe Park
+1941,PIT,1,Forbes Field
+1941,PS,1,Parkside Athletic Field
+1941,SLA,1,Sportsman's Park IV
+1941,SLN,1,Sportsman's Park IV
+1941,SNS,1,Pelican Stadium
+1941,WS1,1,Griffith Stadium I
+1942,BBB,1,Rickwood Field
+1942,BEG,1,Bugle Field
+1942,BOS,1,Fenway Park II
+1942,BRO,1,Ebbets Field
+1942,BSN,1,Braves Field
+1942,CAG,1,Comiskey Park I
+1942,CCB,1,Crosley Field
+1942,CHA,1,Comiskey Park
+1942,CHN,1,Wrigley Field
+1942,CIN,1,Crosley Field
+1942,CLE,1,League Park II/Cleveland Stadium
+1942,CLE,2,League Park IV
+1942,DET,1,Briggs Stadium
+1942,HG,1,Griffith Stadium
+1942,JRC,1,Red Cap Stadium
+1942,KCM,1,Ruppert Stadium
+1942,MRS,1,Martin Park
+1942,NBY,1,Yankee Stadium I
+1942,NE,1,Ruppert Stadium
+1942,NY1,1,Polo Grounds IV
+1942,NYA,1,Yankee Stadium I
+1942,NYC,1,Yankee Stadium I
+1942,PHA,1,Shibe Park
+1942,PHI,1,Shibe Park
+1942,PIT,1,Forbes Field
+1942,PS,1,Parkside Athletic Field
+1942,SLA,1,Sportsman's Park IV
+1942,SLN,1,Sportsman's Park IV
+1942,WS1,1,Griffith Stadium I
+1943,BBB,1,Rickwood Field
+1943,BEG,1,Bugle Field
+1943,BOS,1,Fenway Park II
+1943,BRO,1,Ebbets Field
+1943,BSN,1,Braves Field
+1943,CAG,1,Comiskey Park I
+1943,CBE,1,Cleveland Stadium
+1943,CC,1,Crosley Field
+1943,CHA,1,Comiskey Park
+1943,CHN,1,Wrigley Field
+1943,CIN,1,Crosley Field
+1943,CLE,1,League Park II/Cleveland Stadium
+1943,CLE,2,League Park IV
+1943,DET,1,Briggs Stadium
+1943,HG,1,Griffith Stadium
+1943,HSS,1,Island Park
+1943,KCM,1,Ruppert Stadium
+1943,MRS,1,Martin Park
+1943,NBY,1,Yankee Stadium I
+1943,NE,1,Ruppert Stadium
+1943,NY1,1,Polo Grounds IV
+1943,NYA,1,Yankee Stadium I
+1943,NYC,1,Yankee Stadium I
+1943,PHA,1,Shibe Park
+1943,PHI,1,Shibe Park
+1943,PIT,1,Forbes Field
+1943,PS,1,Parkside Athletic Field
+1943,SLA,1,Sportsman's Park IV
+1943,SLN,1,Sportsman's Park IV
+1943,WS1,1,Griffith Stadium I
+1944,BBB,1,Rickwood Field
+1944,BEG,1,Bugle Field
+1944,BOS,1,Fenway Park II
+1944,BRO,1,Ebbets Field
+1944,BSN,1,Braves Field
+1944,CAG,1,Comiskey Park I
+1944,CBE,1,League Park II
+1944,CHA,1,Comiskey Park
+1944,CHN,1,Wrigley Field
+1944,CIC,1,Crosley Field
+1944,CIN,1,Crosley Field
+1944,CLE,1,League Park II/Cleveland Stadium
+1944,CLE,2,League Park IV
+1944,DET,1,Briggs Stadium
+1944,HG,1,Griffith Stadium
+1944,KCM,1,Ruppert Stadium
+1944,MRS,1,Martin Park
+1944,NBY,1,Yankee Stadium I
+1944,NE,1,Ruppert Stadium
+1944,NY1,1,Polo Grounds IV
+1944,NYA,1,Yankee Stadium I
+1944,NYC,1,Polo Grounds IV
+1944,PHA,1,Shibe Park
+1944,PHI,1,Shibe Park
+1944,PIT,1,Forbes Field
+1944,PS,1,44th & Parkside
+1944,SLA,1,Sportsman's Park IV
+1944,SLN,1,Sportsman's Park IV
+1944,WS1,1,Griffith Stadium I
+1945,BBB,1,Rickwood Field
+1945,BEG,1,Bugle Field
+1945,BOS,1,Fenway Park II
+1945,BRO,1,Ebbets Field
+1945,BSN,1,Braves Field
+1945,CAG,1,Comiskey Park I
+1945,CBE,1,League Park II
+1945,CHA,1,Comiskey Park
+1945,CHN,1,Wrigley Field
+1945,CIC,1,Crosley Field
+1945,CIN,1,Crosley Field
+1945,CLE,1,League Park II/Cleveland Stadium
+1945,CLE,2,League Park IV
+1945,DET,1,Briggs Stadium
+1945,HG,1,Griffith Stadium
+1945,KCM,1,Ruppert Stadium
+1945,MRS,1,Martin Park
+1945,NBY,1,Yankee Stadium I
+1945,NE,1,Ruppert Stadium
+1945,NY1,1,Polo Grounds IV
+1945,NYA,1,Yankee Stadium I
+1945,NYC,1,Polo Grounds IV
+1945,PHA,1,Shibe Park
+1945,PHI,1,Shibe Park
+1945,PIT,1,Forbes Field
+1945,PS,1,44th & Parkside
+1945,SLA,1,Sportsman's Park IV
+1945,SLN,1,Sportsman's Park IV
+1945,WS1,1,Griffith Stadium I
+1946,BBB,1,Rickwood Field
+1946,BEG,1,Bugle Field
+1946,BOS,1,Fenway Park II
+1946,BRO,1,Ebbets Field
+1946,BSN,1,Braves Field
+1946,BSN,2,Fenway Park II
+1946,CAG,1,Comiskey Park I
+1946,CBE,1,League Park II
+1946,CHA,1,Comiskey Park
+1946,CHN,1,Wrigley Field
+1946,CIC,1,Victory Field I
+1946,CIN,1,Crosley Field
+1946,CLE,1,League Park II/Cleveland Stadium
+1946,CLE,2,League Park IV
+1946,DET,1,Briggs Stadium
+1946,HG,1,Griffith Stadium
+1946,KCM,1,Blues Stadium
+1946,MRS,1,Russwood Park
+1946,NBY,1,Yankee Stadium I
+1946,NE,1,Ruppert Stadium
+1946,NY1,1,Polo Grounds IV
+1946,NYA,1,Yankee Stadium I
+1946,NYC,1,Polo Grounds IV
+1946,PHA,1,Shibe Park
+1946,PHI,1,Shibe Park
+1946,PIT,1,Forbes Field
+1946,PS,1,44th & Parkside
+1946,SLA,1,Sportsman's Park IV
+1946,SLN,1,Sportsman's Park IV
+1946,WS1,1,Griffith Stadium I
+1947,BBB,1,Rickwood Field
+1947,BEG,1,Bugle Field
+1947,BOS,1,Fenway Park II
+1947,BRO,1,Ebbets Field
+1947,BSN,1,Braves Field
+1947,CAG,1,Comiskey Park I
+1947,CBE,1,League Park II
+1947,CHA,1,Comiskey Park
+1947,CHN,1,Wrigley Field
+1947,CIC,1,Victory Field I
+1947,CIN,1,Crosley Field
+1947,CLE,1,Cleveland Stadium
+1947,DET,1,Briggs Stadium
+1947,HG,1,Griffith Stadium
+1947,KCM,1,Blues Stadium
+1947,MRS,1,Martin Park
+1947,NBY,1,Yankee Stadium I
+1947,NE,1,Ruppert Stadium
+1947,NY1,1,Polo Grounds IV
+1947,NYA,1,Yankee Stadium I
+1947,NYC,1,Polo Grounds IV
+1947,PHA,1,Shibe Park
+1947,PHI,1,Shibe Park
+1947,PIT,1,Forbes Field
+1947,PS,1,44th & Parkside
+1947,SLA,1,Sportsman's Park IV
+1947,SLN,1,Sportsman's Park IV
+1947,WS1,1,Griffith Stadium I
+1948,BBB,1,Rickwood Field
+1948,BEG,1,Bugle Field
+1948,BOS,1,Fenway Park II
+1948,BRO,1,Ebbets Field
+1948,BSN,1,Braves Field
+1948,CAG,1,Comiskey Park I
+1948,CBE,1,League Park II
+1948,CHA,1,Comiskey Park
+1948,CHN,1,Wrigley Field
+1948,CIN,1,Crosley Field
+1948,CLE,1,Cleveland Stadium
+1948,DET,1,Briggs Stadium
+1948,HG,1,Griffith Stadium
+1948,IC,1,Victory Field I
+1948,KCM,1,Blues Stadium
+1948,MRS,1,Martin Park
+1948,NBY,1,Red Wing Stadium
+1948,NE,1,Ruppert Stadium
+1948,NY1,1,Polo Grounds IV
+1948,NYA,1,Yankee Stadium I
+1948,NYC,1,Polo Grounds IV
+1948,PHA,1,Shibe Park
+1948,PHI,1,Shibe Park
+1948,PIT,1,Forbes Field
+1948,PS,1,Shibe Park
+1948,SLA,1,Sportsman's Park IV
+1948,SLN,1,Sportsman's Park IV
+1948,WS1,1,Griffith Stadium I
+1949,BOS,1,Fenway Park II
+1949,BRO,1,Ebbets Field
+1949,BSN,1,Braves Field
+1949,CHA,1,Comiskey Park
+1949,CHN,1,Wrigley Field
+1949,CIN,1,Crosley Field
+1949,CLE,1,Cleveland Stadium
+1949,DET,1,Briggs Stadium
+1949,NY1,1,Polo Grounds IV
+1949,NYA,1,Yankee Stadium I
+1949,PHA,1,Shibe Park
+1949,PHI,1,Shibe Park
+1949,PIT,1,Forbes Field
+1949,SLA,1,Sportsman's Park IV
+1949,SLN,1,Sportsman's Park IV
+1949,WS1,1,Griffith Stadium I
+1950,BOS,1,Fenway Park II
+1950,BRO,1,Ebbets Field
+1950,BSN,1,Braves Field
+1950,CHA,1,Comiskey Park
+1950,CHN,1,Wrigley Field
+1950,CIN,1,Crosley Field
+1950,CLE,1,Cleveland Stadium
+1950,DET,1,Briggs Stadium
+1950,NY1,1,Polo Grounds IV
+1950,NYA,1,Yankee Stadium I
+1950,PHA,1,Shibe Park
+1950,PHI,1,Shibe Park
+1950,PIT,1,Forbes Field
+1950,SLA,1,Sportsman's Park IV
+1950,SLN,1,Sportsman's Park IV
+1950,WS1,1,Griffith Stadium I
+1951,BOS,1,Fenway Park II
+1951,BRO,1,Ebbets Field
+1951,BSN,1,Braves Field
+1951,CHA,1,Comiskey Park
+1951,CHN,1,Wrigley Field
+1951,CIN,1,Crosley Field
+1951,CLE,1,Cleveland Stadium
+1951,DET,1,Briggs Stadium
+1951,NY1,1,Polo Grounds IV
+1951,NYA,1,Yankee Stadium I
+1951,PHA,1,Shibe Park
+1951,PHI,1,Shibe Park
+1951,PIT,1,Forbes Field
+1951,SLA,1,Sportsman's Park IV
+1951,SLN,1,Sportsman's Park IV
+1951,WS1,1,Griffith Stadium I
+1952,BOS,1,Fenway Park II
+1952,BRO,1,Ebbets Field
+1952,BSN,1,Braves Field
+1952,CHA,1,Comiskey Park
+1952,CHN,1,Wrigley Field
+1952,CIN,1,Crosley Field
+1952,CLE,1,Cleveland Stadium
+1952,DET,1,Briggs Stadium
+1952,NY1,1,Polo Grounds IV
+1952,NYA,1,Yankee Stadium I
+1952,PHA,1,Shibe Park
+1952,PHI,1,Shibe Park
+1952,PIT,1,Forbes Field
+1952,SLA,1,Sportsman's Park IV
+1952,SLN,1,Sportsman's Park IV
+1952,WS1,1,Griffith Stadium I
+1953,BOS,1,Fenway Park II
+1953,BRO,1,Ebbets Field
+1953,CHA,1,Comiskey Park
+1953,CHN,1,Wrigley Field
+1953,CIN,1,Crosley Field
+1953,CLE,1,Cleveland Stadium
+1953,DET,1,Briggs Stadium
+1953,ML1,1,County Stadium
+1953,NY1,1,Polo Grounds IV
+1953,NYA,1,Yankee Stadium I
+1953,PHA,1,Connie Mack Stadium
+1953,PHI,1,Connie Mack Stadium
+1953,PIT,1,Forbes Field
+1953,SLA,1,Sportsman's Park IV
+1953,SLN,1,Sportsman's Park IV
+1953,WS1,1,Griffith Stadium I
+1954,BAL,1,Memorial Stadium
+1954,BOS,1,Fenway Park II
+1954,BRO,1,Ebbets Field
+1954,CHA,1,Comiskey Park
+1954,CHN,1,Wrigley Field
+1954,CIN,1,Crosley Field
+1954,CLE,1,Cleveland Stadium
+1954,DET,1,Briggs Stadium
+1954,ML1,1,County Stadium
+1954,NY1,1,Polo Grounds IV
+1954,NYA,1,Yankee Stadium I
+1954,PHA,1,Connie Mack Stadium
+1954,PHI,1,Connie Mack Stadium
+1954,PIT,1,Forbes Field
+1954,SLN,1,Sportsman's Park IV
+1954,WS1,1,Griffith Stadium I
+1955,BAL,1,Memorial Stadium
+1955,BOS,1,Fenway Park II
+1955,BRO,1,Ebbets Field
+1955,CHA,1,Comiskey Park
+1955,CHN,1,Wrigley Field
+1955,CIN,1,Crosley Field
+1955,CLE,1,Cleveland Stadium
+1955,DET,1,Briggs Stadium
+1955,KC1,1,Municipal Stadium I
+1955,ML1,1,County Stadium
+1955,NY1,1,Polo Grounds IV
+1955,NYA,1,Yankee Stadium I
+1955,PHI,1,Connie Mack Stadium
+1955,PIT,1,Forbes Field
+1955,SLN,1,Sportsman's Park IV
+1955,WS1,1,Griffith Stadium I
+1956,BAL,1,Memorial Stadium
+1956,BOS,1,Fenway Park II
+1956,BRO,1,Ebbets Field
+1956,BRO,2,Roosevelt Stadium
+1956,CHA,1,Comiskey Park
+1956,CHN,1,Wrigley Field
+1956,CIN,1,Crosley Field
+1956,CLE,1,Cleveland Stadium
+1956,DET,1,Briggs Stadium
+1956,KC1,1,Municipal Stadium I
+1956,ML1,1,County Stadium
+1956,NY1,1,Polo Grounds IV
+1956,NYA,1,Yankee Stadium I
+1956,PHI,1,Connie Mack Stadium
+1956,PIT,1,Forbes Field
+1956,SLN,1,Sportsman's Park IV
+1956,WS1,1,Griffith Stadium II
+1957,BAL,1,Memorial Stadium
+1957,BOS,1,Fenway Park II
+1957,BRO,1,Ebbets Field
+1957,BRO,2,Roosevelt Stadium
+1957,CHA,1,Comiskey Park
+1957,CHN,1,Wrigley Field
+1957,CIN,1,Crosley Field
+1957,CLE,1,Cleveland Stadium
+1957,DET,1,Briggs Stadium
+1957,KC1,1,Municipal Stadium I
+1957,ML1,1,County Stadium
+1957,NY1,1,Polo Grounds IV
+1957,NYA,1,Yankee Stadium I
+1957,PHI,1,Connie Mack Stadium
+1957,PIT,1,Forbes Field
+1957,SLN,1,Sportsman's Park IV
+1957,WS1,1,Griffith Stadium II
+1958,BAL,1,Memorial Stadium
+1958,BOS,1,Fenway Park II
+1958,CHA,1,Comiskey Park
+1958,CHN,1,Wrigley Field
+1958,CIN,1,Crosley Field
+1958,CLE,1,Cleveland Stadium
+1958,DET,1,Briggs Stadium
+1958,KC1,1,Municipal Stadium I
+1958,LAN,1,Los Angeles Memorial Coliseum
+1958,ML1,1,County Stadium
+1958,NYA,1,Yankee Stadium I
+1958,PHI,1,Connie Mack Stadium
+1958,PIT,1,Forbes Field
+1958,SFN,1,Seals Stadium
+1958,SLN,1,Sportsman's Park IV
+1958,WS1,1,Griffith Stadium II
+1959,BAL,1,Memorial Stadium
+1959,BOS,1,Fenway Park II
+1959,CHA,1,Comiskey Park
+1959,CHN,1,Wrigley Field
+1959,CIN,1,Crosley Field
+1959,CLE,1,Cleveland Stadium
+1959,DET,1,Briggs Stadium
+1959,KC1,1,Municipal Stadium I
+1959,LAN,1,Los Angeles Memorial Coliseum
+1959,ML1,1,County Stadium
+1959,NYA,1,Yankee Stadium I
+1959,PHI,1,Connie Mack Stadium
+1959,PIT,1,Forbes Field
+1959,SFN,1,Seals Stadium
+1959,SLN,1,Sportsman's Park IV
+1959,WS1,1,Griffith Stadium II
+1960,BAL,1,Memorial Stadium
+1960,BOS,1,Fenway Park II
+1960,CHA,1,Comiskey Park
+1960,CHN,1,Wrigley Field
+1960,CIN,1,Crosley Field
+1960,CLE,1,Cleveland Stadium
+1960,DET,1,Briggs Stadium
+1960,KC1,1,Municipal Stadium I
+1960,LAN,1,Los Angeles Memorial Coliseum
+1960,ML1,1,County Stadium
+1960,NYA,1,Yankee Stadium I
+1960,PHI,1,Connie Mack Stadium
+1960,PIT,1,Forbes Field
+1960,SFN,1,Candlestick Park
+1960,SLN,1,Sportsman's Park IV
+1960,WS1,1,Griffith Stadium II
+1961,BAL,1,Memorial Stadium
+1961,BOS,1,Fenway Park II
+1961,CHA,1,Comiskey Park
+1961,CHN,1,Wrigley Field
+1961,CIN,1,Crosley Field
+1961,CLE,1,Cleveland Stadium
+1961,DET,1,Tiger Stadium
+1961,KC1,1,Municipal Stadium I
+1961,LAA,1,Wrigley Field (LA)
+1961,LAN,1,Los Angeles Memorial Coliseum
+1961,MIN,1,Metropolitan Stadium
+1961,ML1,1,County Stadium
+1961,NYA,1,Yankee Stadium I
+1961,PHI,1,Connie Mack Stadium
+1961,PIT,1,Forbes Field
+1961,SFN,1,Candlestick Park
+1961,SLN,1,Sportsman's Park IV
+1961,WS2,1,Griffith Stadium II
+1962,BAL,1,Memorial Stadium
+1962,BOS,1,Fenway Park II
+1962,CHA,1,Comiskey Park
+1962,CHN,1,Wrigley Field
+1962,CIN,1,Crosley Field
+1962,CLE,1,Cleveland Stadium
+1962,DET,1,Tiger Stadium
+1962,HOU,1,Colt Stadium
+1962,KC1,1,Municipal Stadium I
+1962,LAA,1,Dodger Stadium
+1962,LAN,1,Dodger Stadium
+1962,MIN,1,Metropolitan Stadium
+1962,ML1,1,County Stadium
+1962,NYA,1,Yankee Stadium I
+1962,NYN,1,Polo Grounds IV
+1962,PHI,1,Connie Mack Stadium
+1962,PIT,1,Forbes Field
+1962,SFN,1,Candlestick Park
+1962,SLN,1,Sportsman's Park IV
+1962,WS2,1,R.F.K. Stadium
+1963,BAL,1,Memorial Stadium
+1963,BOS,1,Fenway Park II
+1963,CHA,1,Comiskey Park
+1963,CHN,1,Wrigley Field
+1963,CIN,1,Crosley Field
+1963,CLE,1,Cleveland Stadium
+1963,DET,1,Tiger Stadium
+1963,HOU,1,Colt Stadium
+1963,KC1,1,Municipal Stadium I
+1963,LAA,1,Dodger Stadium
+1963,LAN,1,Dodger Stadium
+1963,MIN,1,Metropolitan Stadium
+1963,ML1,1,County Stadium
+1963,NYA,1,Yankee Stadium I
+1963,NYN,1,Polo Grounds IV
+1963,PHI,1,Connie Mack Stadium
+1963,PIT,1,Forbes Field
+1963,SFN,1,Candlestick Park
+1963,SLN,1,Sportsman's Park IV
+1963,WS2,1,R.F.K. Stadium
+1964,BAL,1,Memorial Stadium
+1964,BOS,1,Fenway Park II
+1964,CHA,1,Comiskey Park
+1964,CHN,1,Wrigley Field
+1964,CIN,1,Crosley Field
+1964,CLE,1,Cleveland Stadium
+1964,DET,1,Tiger Stadium
+1964,HOU,1,Colt Stadium
+1964,KC1,1,Municipal Stadium I
+1964,LAA,1,Dodger Stadium
+1964,LAN,1,Dodger Stadium
+1964,MIN,1,Metropolitan Stadium
+1964,ML1,1,County Stadium
+1964,NYA,1,Yankee Stadium I
+1964,NYN,1,Shea Stadium
+1964,PHI,1,Connie Mack Stadium
+1964,PIT,1,Forbes Field
+1964,SFN,1,Candlestick Park
+1964,SLN,1,Sportsman's Park IV
+1964,WS2,1,R.F.K. Stadium
+1965,BAL,1,Memorial Stadium
+1965,BOS,1,Fenway Park II
+1965,CAL,1,Dodger Stadium
+1965,CHA,1,Comiskey Park
+1965,CHN,1,Wrigley Field
+1965,CIN,1,Crosley Field
+1965,CLE,1,Cleveland Stadium
+1965,DET,1,Tiger Stadium
+1965,HOU,1,Astrodome
+1965,KC1,1,Municipal Stadium I
+1965,LAN,1,Dodger Stadium
+1965,MIN,1,Metropolitan Stadium
+1965,ML1,1,County Stadium
+1965,NYA,1,Yankee Stadium I
+1965,NYN,1,Shea Stadium
+1965,PHI,1,Connie Mack Stadium
+1965,PIT,1,Forbes Field
+1965,SFN,1,Candlestick Park
+1965,SLN,1,Sportsman's Park IV
+1965,WS2,1,R.F.K. Stadium
+1966,ATL,1,Atlanta-Fulton County Stadium
+1966,BAL,1,Memorial Stadium
+1966,BOS,1,Fenway Park II
+1966,CAL,1,Anaheim Stadium
+1966,CHA,1,Comiskey Park
+1966,CHN,1,Wrigley Field
+1966,CIN,1,Crosley Field
+1966,CLE,1,Cleveland Stadium
+1966,DET,1,Tiger Stadium
+1966,HOU,1,Astrodome
+1966,KC1,1,Municipal Stadium I
+1966,LAN,1,Dodger Stadium
+1966,MIN,1,Metropolitan Stadium
+1966,NYA,1,Yankee Stadium I
+1966,NYN,1,Shea Stadium
+1966,PHI,1,Connie Mack Stadium
+1966,PIT,1,Forbes Field
+1966,SFN,1,Candlestick Park
+1966,SLN,1,Sportsman's Park IV/Busch Stadium II
+1966,SLN,2,Sportsman's Park III
+1966,WS2,1,R.F.K. Stadium
+1967,ATL,1,Atlanta-Fulton County Stadium
+1967,BAL,1,Memorial Stadium
+1967,BOS,1,Fenway Park II
+1967,CAL,1,Anaheim Stadium
+1967,CHA,1,Comiskey Park
+1967,CHN,1,Wrigley Field
+1967,CIN,1,Crosley Field
+1967,CLE,1,Cleveland Stadium
+1967,DET,1,Tiger Stadium
+1967,HOU,1,Astrodome
+1967,KC1,1,Municipal Stadium I
+1967,LAN,1,Dodger Stadium
+1967,MIN,1,Metropolitan Stadium
+1967,NYA,1,Yankee Stadium I
+1967,NYN,1,Shea Stadium
+1967,PHI,1,Connie Mack Stadium
+1967,PIT,1,Forbes Field
+1967,SFN,1,Candlestick Park
+1967,SLN,1,Busch Stadium II
+1967,WS2,1,R.F.K. Stadium
+1968,ATL,1,Atlanta-Fulton County Stadium
+1968,BAL,1,Memorial Stadium
+1968,BOS,1,Fenway Park II
+1968,CAL,1,Anaheim Stadium
+1968,CHA,1,Comiskey Park
+1968,CHA,2,County Stadium
+1968,CHN,1,Wrigley Field
+1968,CIN,1,Crosley Field
+1968,CLE,1,Cleveland Stadium
+1968,DET,1,Tiger Stadium
+1968,HOU,1,Astrodome
+1968,LAN,1,Dodger Stadium
+1968,MIN,1,Metropolitan Stadium
+1968,NYA,1,Yankee Stadium I
+1968,NYN,1,Shea Stadium
+1968,OAK,1,Oakland Coliseum
+1968,PHI,1,Connie Mack Stadium
+1968,PIT,1,Forbes Field
+1968,SFN,1,Candlestick Park
+1968,SLN,1,Busch Stadium II
+1968,WS2,1,R.F.K. Stadium
+1969,ATL,1,Atlanta-Fulton County Stadium
+1969,BAL,1,Memorial Stadium
+1969,BOS,1,Fenway Park II
+1969,CAL,1,Anaheim Stadium
+1969,CHA,1,Comiskey Park
+1969,CHA,2,County Stadium
+1969,CHN,1,Wrigley Field
+1969,CIN,1,Crosley Field
+1969,CLE,1,Cleveland Stadium
+1969,DET,1,Tiger Stadium
+1969,HOU,1,Astrodome
+1969,KCA,1,Municipal Stadium II
+1969,LAN,1,Dodger Stadium
+1969,MIN,1,Metropolitan Stadium
+1969,MON,1,Jarry Park
+1969,NYA,1,Yankee Stadium I
+1969,NYN,1,Shea Stadium
+1969,OAK,1,Oakland Coliseum
+1969,PHI,1,Connie Mack Stadium
+1969,PIT,1,Forbes Field
+1969,SDN,1,Jack Murphy Stadium
+1969,SE1,1,Sicks Stadium
+1969,SFN,1,Candlestick Park
+1969,SLN,1,Busch Stadium II
+1969,WS2,1,R.F.K. Stadium
+1970,ATL,1,Atlanta-Fulton County Stadium
+1970,BAL,1,Memorial Stadium
+1970,BOS,1,Fenway Park II
+1970,CAL,1,Anaheim Stadium
+1970,CHA,1,Comiskey Park
+1970,CHN,1,Wrigley Field
+1970,CIN,1,Crosley Field/Riverfront Stadium
+1970,CIN,2,Crosley Field
+1970,CLE,1,Cleveland Stadium
+1970,DET,1,Tiger Stadium
+1970,HOU,1,Astrodome
+1970,KCA,1,Municipal Stadium II
+1970,LAN,1,Dodger Stadium
+1970,MIN,1,Metropolitan Stadium
+1970,ML4,1,County Stadium
+1970,MON,1,Jarry Park
+1970,NYA,1,Yankee Stadium I
+1970,NYN,1,Shea Stadium
+1970,OAK,1,Oakland Coliseum
+1970,PHI,1,Connie Mack Stadium
+1970,PIT,1,Forbes Field/Three Rivers Stadium
+1970,PIT,2,Three Rivers Stadium
+1970,SDN,1,Jack Murphy Stadium
+1970,SFN,1,Candlestick Park
+1970,SLN,1,Busch Stadium II
+1970,WS2,1,R.F.K. Stadium
+1971,ATL,1,Atlanta-Fulton County Stadium
+1971,BAL,1,Memorial Stadium
+1971,BOS,1,Fenway Park II
+1971,CAL,1,Anaheim Stadium
+1971,CHA,1,Comiskey Park
+1971,CHN,1,Wrigley Field
+1971,CIN,1,Riverfront Stadium
+1971,CLE,1,Cleveland Stadium
+1971,DET,1,Tiger Stadium
+1971,HOU,1,Astrodome
+1971,KCA,1,Municipal Stadium II
+1971,LAN,1,Dodger Stadium
+1971,MIN,1,Metropolitan Stadium
+1971,ML4,1,County Stadium
+1971,MON,1,Jarry Park
+1971,NYA,1,Yankee Stadium I
+1971,NYN,1,Shea Stadium
+1971,OAK,1,Oakland Coliseum
+1971,PHI,1,Veterans Stadium
+1971,PIT,1,Three Rivers Stadium
+1971,SDN,1,Jack Murphy Stadium
+1971,SFN,1,Candlestick Park
+1971,SLN,1,Busch Stadium II
+1971,WS2,1,R.F.K. Stadium
+1972,ATL,1,Atlanta-Fulton County Stadium
+1972,BAL,1,Memorial Stadium
+1972,BOS,1,Fenway Park II
+1972,CAL,1,Anaheim Stadium
+1972,CHA,1,Comiskey Park
+1972,CHN,1,Wrigley Field
+1972,CIN,1,Riverfront Stadium
+1972,CLE,1,Cleveland Stadium
+1972,DET,1,Tiger Stadium
+1972,HOU,1,Astrodome
+1972,KCA,1,Municipal Stadium II
+1972,LAN,1,Dodger Stadium
+1972,MIN,1,Metropolitan Stadium
+1972,ML4,1,County Stadium
+1972,MON,1,Jarry Park
+1972,NYA,1,Yankee Stadium I
+1972,NYN,1,Shea Stadium
+1972,OAK,1,Oakland Coliseum
+1972,PHI,1,Veterans Stadium
+1972,PIT,1,Three Rivers Stadium
+1972,SDN,1,Jack Murphy Stadium
+1972,SFN,1,Candlestick Park
+1972,SLN,1,Busch Stadium II
+1972,TEX,1,Arlington Stadium
+1973,ATL,1,Atlanta-Fulton County Stadium
+1973,BAL,1,Memorial Stadium
+1973,BOS,1,Fenway Park II
+1973,CAL,1,Anaheim Stadium
+1973,CHA,1,Comiskey Park
+1973,CHN,1,Wrigley Field
+1973,CIN,1,Riverfront Stadium
+1973,CLE,1,Cleveland Stadium
+1973,DET,1,Tiger Stadium
+1973,HOU,1,Astrodome
+1973,KCA,1,Royals Stadium
+1973,LAN,1,Dodger Stadium
+1973,MIN,1,Metropolitan Stadium
+1973,ML4,1,County Stadium
+1973,MON,1,Jarry Park
+1973,NYA,1,Yankee Stadium I
+1973,NYN,1,Shea Stadium
+1973,OAK,1,Oakland Coliseum
+1973,PHI,1,Veterans Stadium
+1973,PIT,1,Three Rivers Stadium
+1973,SDN,1,Jack Murphy Stadium
+1973,SFN,1,Candlestick Park
+1973,SLN,1,Busch Stadium II
+1973,TEX,1,Arlington Stadium
+1974,ATL,1,Atlanta-Fulton County Stadium
+1974,BAL,1,Memorial Stadium
+1974,BOS,1,Fenway Park II
+1974,CAL,1,Anaheim Stadium
+1974,CHA,1,Comiskey Park
+1974,CHN,1,Wrigley Field
+1974,CIN,1,Riverfront Stadium
+1974,CLE,1,Cleveland Stadium
+1974,DET,1,Tiger Stadium
+1974,HOU,1,Astrodome
+1974,KCA,1,Royals Stadium
+1974,LAN,1,Dodger Stadium
+1974,MIN,1,Metropolitan Stadium
+1974,ML4,1,County Stadium
+1974,MON,1,Jarry Park
+1974,NYA,1,Shea Stadium
+1974,NYN,1,Shea Stadium
+1974,OAK,1,Oakland Coliseum
+1974,PHI,1,Veterans Stadium
+1974,PIT,1,Three Rivers Stadium
+1974,SDN,1,Jack Murphy Stadium
+1974,SFN,1,Candlestick Park
+1974,SLN,1,Busch Stadium II
+1974,TEX,1,Arlington Stadium
+1975,ATL,1,Atlanta-Fulton County Stadium
+1975,BAL,1,Memorial Stadium
+1975,BOS,1,Fenway Park II
+1975,CAL,1,Anaheim Stadium
+1975,CHA,1,Comiskey Park
+1975,CHN,1,Wrigley Field
+1975,CIN,1,Riverfront Stadium
+1975,CLE,1,Cleveland Stadium
+1975,DET,1,Tiger Stadium
+1975,HOU,1,Astrodome
+1975,KCA,1,Royals Stadium
+1975,LAN,1,Dodger Stadium
+1975,MIN,1,Metropolitan Stadium
+1975,ML4,1,County Stadium
+1975,MON,1,Jarry Park
+1975,NYA,1,Shea Stadium
+1975,NYN,1,Shea Stadium
+1975,OAK,1,Oakland Coliseum
+1975,PHI,1,Veterans Stadium
+1975,PIT,1,Three Rivers Stadium
+1975,SDN,1,Jack Murphy Stadium
+1975,SFN,1,Candlestick Park
+1975,SLN,1,Busch Stadium II
+1975,TEX,1,Arlington Stadium
+1976,ATL,1,Atlanta-Fulton County Stadium
+1976,BAL,1,Memorial Stadium
+1976,BOS,1,Fenway Park II
+1976,CAL,1,Anaheim Stadium
+1976,CHA,1,Comiskey Park
+1976,CHN,1,Wrigley Field
+1976,CIN,1,Riverfront Stadium
+1976,CLE,1,Cleveland Stadium
+1976,DET,1,Tiger Stadium
+1976,HOU,1,Astrodome
+1976,KCA,1,Royals Stadium
+1976,LAN,1,Dodger Stadium
+1976,MIN,1,Metropolitan Stadium
+1976,ML4,1,County Stadium
+1976,MON,1,Jarry Park
+1976,NYA,1,Yankee Stadium II
+1976,NYN,1,Shea Stadium
+1976,OAK,1,Oakland Coliseum
+1976,PHI,1,Veterans Stadium
+1976,PIT,1,Three Rivers Stadium
+1976,SDN,1,Jack Murphy Stadium
+1976,SFN,1,Candlestick Park
+1976,SLN,1,Busch Stadium II
+1976,TEX,1,Arlington Stadium
+1977,ATL,1,Atlanta-Fulton County Stadium
+1977,BAL,1,Memorial Stadium
+1977,BOS,1,Fenway Park II
+1977,CAL,1,Anaheim Stadium
+1977,CHA,1,Comiskey Park
+1977,CHN,1,Wrigley Field
+1977,CIN,1,Riverfront Stadium
+1977,CLE,1,Cleveland Stadium
+1977,DET,1,Tiger Stadium
+1977,HOU,1,Astrodome
+1977,KCA,1,Royals Stadium
+1977,LAN,1,Dodger Stadium
+1977,MIN,1,Metropolitan Stadium
+1977,ML4,1,County Stadium
+1977,MON,1,Stade Olympique
+1977,NYA,1,Yankee Stadium II
+1977,NYN,1,Shea Stadium
+1977,OAK,1,Oakland Coliseum
+1977,PHI,1,Veterans Stadium
+1977,PIT,1,Three Rivers Stadium
+1977,SDN,1,Jack Murphy Stadium
+1977,SEA,1,Kingdome
+1977,SFN,1,Candlestick Park
+1977,SLN,1,Busch Stadium II
+1977,TEX,1,Arlington Stadium
+1977,TOR,1,Exhibition Stadium
+1978,ATL,1,Atlanta-Fulton County Stadium
+1978,BAL,1,Memorial Stadium
+1978,BOS,1,Fenway Park II
+1978,CAL,1,Anaheim Stadium
+1978,CHA,1,Comiskey Park
+1978,CHN,1,Wrigley Field
+1978,CIN,1,Riverfront Stadium
+1978,CLE,1,Cleveland Stadium
+1978,DET,1,Tiger Stadium
+1978,HOU,1,Astrodome
+1978,KCA,1,Royals Stadium
+1978,LAN,1,Dodger Stadium
+1978,MIN,1,Metropolitan Stadium
+1978,ML4,1,County Stadium
+1978,MON,1,Stade Olympique
+1978,NYA,1,Yankee Stadium II
+1978,NYN,1,Shea Stadium
+1978,OAK,1,Oakland Coliseum
+1978,PHI,1,Veterans Stadium
+1978,PIT,1,Three Rivers Stadium
+1978,SDN,1,Jack Murphy Stadium
+1978,SEA,1,Kingdome
+1978,SFN,1,Candlestick Park
+1978,SLN,1,Busch Stadium II
+1978,TEX,1,Arlington Stadium
+1978,TOR,1,Exhibition Stadium
+1979,ATL,1,Atlanta-Fulton County Stadium
+1979,BAL,1,Memorial Stadium
+1979,BOS,1,Fenway Park II
+1979,CAL,1,Anaheim Stadium
+1979,CHA,1,Comiskey Park
+1979,CHN,1,Wrigley Field
+1979,CIN,1,Riverfront Stadium
+1979,CLE,1,Cleveland Stadium
+1979,DET,1,Tiger Stadium
+1979,HOU,1,Astrodome
+1979,KCA,1,Royals Stadium
+1979,LAN,1,Dodger Stadium
+1979,MIN,1,Metropolitan Stadium
+1979,ML4,1,County Stadium
+1979,MON,1,Stade Olympique
+1979,NYA,1,Yankee Stadium II
+1979,NYN,1,Shea Stadium
+1979,OAK,1,Oakland Coliseum
+1979,PHI,1,Veterans Stadium
+1979,PIT,1,Three Rivers Stadium
+1979,SDN,1,Jack Murphy Stadium
+1979,SEA,1,Kingdome
+1979,SFN,1,Candlestick Park
+1979,SLN,1,Busch Stadium II
+1979,TEX,1,Arlington Stadium
+1979,TOR,1,Exhibition Stadium
+1980,ATL,1,Atlanta-Fulton County Stadium
+1980,BAL,1,Memorial Stadium
+1980,BOS,1,Fenway Park II
+1980,CAL,1,Anaheim Stadium
+1980,CHA,1,Comiskey Park
+1980,CHN,1,Wrigley Field
+1980,CIN,1,Riverfront Stadium
+1980,CLE,1,Cleveland Stadium
+1980,DET,1,Tiger Stadium
+1980,HOU,1,Astrodome
+1980,KCA,1,Royals Stadium
+1980,LAN,1,Dodger Stadium
+1980,MIN,1,Metropolitan Stadium
+1980,ML4,1,County Stadium
+1980,MON,1,Stade Olympique
+1980,NYA,1,Yankee Stadium II
+1980,NYN,1,Shea Stadium
+1980,OAK,1,Oakland Coliseum
+1980,PHI,1,Veterans Stadium
+1980,PIT,1,Three Rivers Stadium
+1980,SDN,1,Jack Murphy Stadium
+1980,SEA,1,Kingdome
+1980,SFN,1,Candlestick Park
+1980,SLN,1,Busch Stadium II
+1980,TEX,1,Arlington Stadium
+1980,TOR,1,Exhibition Stadium
+1981,ATL,1,Atlanta-Fulton County Stadium
+1981,BAL,1,Memorial Stadium
+1981,BOS,1,Fenway Park II
+1981,CAL,1,Anaheim Stadium
+1981,CHA,1,Comiskey Park
+1981,CHN,1,Wrigley Field
+1981,CIN,1,Riverfront Stadium
+1981,CLE,1,Cleveland Stadium
+1981,DET,1,Tiger Stadium
+1981,HOU,1,Astrodome
+1981,KCA,1,Royals Stadium
+1981,LAN,1,Dodger Stadium
+1981,MIN,1,Metropolitan Stadium
+1981,ML4,1,County Stadium
+1981,MON,1,Stade Olympique
+1981,NYA,1,Yankee Stadium II
+1981,NYN,1,Shea Stadium
+1981,OAK,1,Oakland Coliseum
+1981,PHI,1,Veterans Stadium
+1981,PIT,1,Three Rivers Stadium
+1981,SDN,1,Jack Murphy Stadium
+1981,SEA,1,Kingdome
+1981,SFN,1,Candlestick Park
+1981,SLN,1,Busch Stadium II
+1981,TEX,1,Arlington Stadium
+1981,TOR,1,Exhibition Stadium
+1982,ATL,1,Atlanta-Fulton County Stadium
+1982,BAL,1,Memorial Stadium
+1982,BOS,1,Fenway Park II
+1982,CAL,1,Anaheim Stadium
+1982,CHA,1,Comiskey Park
+1982,CHN,1,Wrigley Field
+1982,CIN,1,Riverfront Stadium
+1982,CLE,1,Cleveland Stadium
+1982,DET,1,Tiger Stadium
+1982,HOU,1,Astrodome
+1982,KCA,1,Royals Stadium
+1982,LAN,1,Dodger Stadium
+1982,MIN,1,Hubert H Humphrey Metrodome
+1982,ML4,1,County Stadium
+1982,MON,1,Stade Olympique
+1982,NYA,1,Yankee Stadium II
+1982,NYN,1,Shea Stadium
+1982,OAK,1,Oakland Coliseum
+1982,PHI,1,Veterans Stadium
+1982,PIT,1,Three Rivers Stadium
+1982,SDN,1,Jack Murphy Stadium
+1982,SEA,1,Kingdome
+1982,SFN,1,Candlestick Park
+1982,SLN,1,Busch Stadium II
+1982,TEX,1,Arlington Stadium
+1982,TOR,1,Exhibition Stadium
+1983,ATL,1,Atlanta-Fulton County Stadium
+1983,BAL,1,Memorial Stadium
+1983,BOS,1,Fenway Park II
+1983,CAL,1,Anaheim Stadium
+1983,CHA,1,Comiskey Park
+1983,CHN,1,Wrigley Field
+1983,CIN,1,Riverfront Stadium
+1983,CLE,1,Cleveland Stadium
+1983,DET,1,Tiger Stadium
+1983,HOU,1,Astrodome
+1983,KCA,1,Royals Stadium
+1983,LAN,1,Dodger Stadium
+1983,MIN,1,Hubert H Humphrey Metrodome
+1983,ML4,1,County Stadium
+1983,MON,1,Stade Olympique
+1983,NYA,1,Yankee Stadium II
+1983,NYN,1,Shea Stadium
+1983,OAK,1,Oakland Coliseum
+1983,PHI,1,Veterans Stadium
+1983,PIT,1,Three Rivers Stadium
+1983,SDN,1,Jack Murphy Stadium
+1983,SEA,1,Kingdome
+1983,SFN,1,Candlestick Park
+1983,SLN,1,Busch Stadium II
+1983,TEX,1,Arlington Stadium
+1983,TOR,1,Exhibition Stadium
+1984,ATL,1,Atlanta-Fulton County Stadium
+1984,BAL,1,Memorial Stadium
+1984,BOS,1,Fenway Park II
+1984,CAL,1,Anaheim Stadium
+1984,CHA,1,Comiskey Park
+1984,CHN,1,Wrigley Field
+1984,CIN,1,Riverfront Stadium
+1984,CLE,1,Cleveland Stadium
+1984,DET,1,Tiger Stadium
+1984,HOU,1,Astrodome
+1984,KCA,1,Royals Stadium
+1984,LAN,1,Dodger Stadium
+1984,MIN,1,Hubert H Humphrey Metrodome
+1984,ML4,1,County Stadium
+1984,MON,1,Stade Olympique
+1984,NYA,1,Yankee Stadium II
+1984,NYN,1,Shea Stadium
+1984,OAK,1,Oakland Coliseum
+1984,PHI,1,Veterans Stadium
+1984,PIT,1,Three Rivers Stadium
+1984,SDN,1,Jack Murphy Stadium
+1984,SEA,1,Kingdome
+1984,SFN,1,Candlestick Park
+1984,SLN,1,Busch Stadium II
+1984,TEX,1,Arlington Stadium
+1984,TOR,1,Exhibition Stadium
+1985,ATL,1,Atlanta-Fulton County Stadium
+1985,BAL,1,Memorial Stadium
+1985,BOS,1,Fenway Park II
+1985,CAL,1,Anaheim Stadium
+1985,CHA,1,Comiskey Park
+1985,CHN,1,Wrigley Field
+1985,CIN,1,Riverfront Stadium
+1985,CLE,1,Cleveland Stadium
+1985,DET,1,Tiger Stadium
+1985,HOU,1,Astrodome
+1985,KCA,1,Royals Stadium
+1985,LAN,1,Dodger Stadium
+1985,MIN,1,Hubert H Humphrey Metrodome
+1985,ML4,1,County Stadium
+1985,MON,1,Stade Olympique
+1985,NYA,1,Yankee Stadium II
+1985,NYN,1,Shea Stadium
+1985,OAK,1,Oakland Coliseum
+1985,PHI,1,Veterans Stadium
+1985,PIT,1,Three Rivers Stadium
+1985,SDN,1,Jack Murphy Stadium
+1985,SEA,1,Kingdome
+1985,SFN,1,Candlestick Park
+1985,SLN,1,Busch Stadium II
+1985,TEX,1,Arlington Stadium
+1985,TOR,1,Exhibition Stadium
+1986,ATL,1,Atlanta-Fulton County Stadium
+1986,BAL,1,Memorial Stadium
+1986,BOS,1,Fenway Park II
+1986,CAL,1,Anaheim Stadium
+1986,CHA,1,Comiskey Park
+1986,CHN,1,Wrigley Field
+1986,CIN,1,Riverfront Stadium
+1986,CLE,1,Cleveland Stadium
+1986,DET,1,Tiger Stadium
+1986,HOU,1,Astrodome
+1986,KCA,1,Royals Stadium
+1986,LAN,1,Dodger Stadium
+1986,MIN,1,Hubert H Humphrey Metrodome
+1986,ML4,1,County Stadium
+1986,MON,1,Stade Olympique
+1986,NYA,1,Yankee Stadium II
+1986,NYN,1,Shea Stadium
+1986,OAK,1,Oakland Coliseum
+1986,PHI,1,Veterans Stadium
+1986,PIT,1,Three Rivers Stadium
+1986,SDN,1,Jack Murphy Stadium
+1986,SEA,1,Kingdome
+1986,SFN,1,Candlestick Park
+1986,SLN,1,Busch Stadium II
+1986,TEX,1,Arlington Stadium
+1986,TOR,1,Exhibition Stadium
+1987,ATL,1,Atlanta-Fulton County Stadium
+1987,BAL,1,Memorial Stadium
+1987,BOS,1,Fenway Park II
+1987,CAL,1,Anaheim Stadium
+1987,CHA,1,Comiskey Park
+1987,CHN,1,Wrigley Field
+1987,CIN,1,Riverfront Stadium
+1987,CLE,1,Cleveland Stadium
+1987,DET,1,Tiger Stadium
+1987,HOU,1,Astrodome
+1987,KCA,1,Royals Stadium
+1987,LAN,1,Dodger Stadium
+1987,MIN,1,Hubert H Humphrey Metrodome
+1987,ML4,1,County Stadium
+1987,MON,1,Stade Olympique
+1987,NYA,1,Yankee Stadium II
+1987,NYN,1,Shea Stadium
+1987,OAK,1,Oakland Coliseum
+1987,PHI,1,Veterans Stadium
+1987,PIT,1,Three Rivers Stadium
+1987,SDN,1,Jack Murphy Stadium
+1987,SEA,1,Kingdome
+1987,SFN,1,Candlestick Park
+1987,SLN,1,Busch Stadium II
+1987,TEX,1,Arlington Stadium
+1987,TOR,1,Exhibition Stadium
+1988,ATL,1,Atlanta-Fulton County Stadium
+1988,BAL,1,Memorial Stadium
+1988,BOS,1,Fenway Park II
+1988,CAL,1,Anaheim Stadium
+1988,CHA,1,Comiskey Park
+1988,CHN,1,Wrigley Field
+1988,CIN,1,Riverfront Stadium
+1988,CLE,1,Cleveland Stadium
+1988,DET,1,Tiger Stadium
+1988,HOU,1,Astrodome
+1988,KCA,1,Royals Stadium
+1988,LAN,1,Dodger Stadium
+1988,MIN,1,Hubert H Humphrey Metrodome
+1988,ML4,1,County Stadium
+1988,MON,1,Stade Olympique
+1988,NYA,1,Yankee Stadium II
+1988,NYN,1,Shea Stadium
+1988,OAK,1,Oakland Coliseum
+1988,PHI,1,Veterans Stadium
+1988,PIT,1,Three Rivers Stadium
+1988,SDN,1,Jack Murphy Stadium
+1988,SEA,1,Kingdome
+1988,SFN,1,Candlestick Park
+1988,SLN,1,Busch Stadium II
+1988,TEX,1,Arlington Stadium
+1988,TOR,1,Exhibition Stadium
+1989,ATL,1,Atlanta-Fulton County Stadium
+1989,BAL,1,Memorial Stadium
+1989,BOS,1,Fenway Park II
+1989,CAL,1,Anaheim Stadium
+1989,CHA,1,Comiskey Park
+1989,CHN,1,Wrigley Field
+1989,CIN,1,Riverfront Stadium
+1989,CLE,1,Cleveland Stadium
+1989,DET,1,Tiger Stadium
+1989,HOU,1,Astrodome
+1989,KCA,1,Royals Stadium
+1989,LAN,1,Dodger Stadium
+1989,MIN,1,Hubert H Humphrey Metrodome
+1989,ML4,1,County Stadium
+1989,MON,1,Stade Olympique
+1989,NYA,1,Yankee Stadium II
+1989,NYN,1,Shea Stadium
+1989,OAK,1,Oakland Coliseum
+1989,PHI,1,Veterans Stadium
+1989,PIT,1,Three Rivers Stadium
+1989,SDN,1,Jack Murphy Stadium
+1989,SEA,1,Kingdome
+1989,SFN,1,Candlestick Park
+1989,SLN,1,Busch Stadium II
+1989,TEX,1,Arlington Stadium
+1989,TOR,1,Exhibition Stadium /Skydome
+1989,TOR,2,Exhibition Stadium
+1990,ATL,1,Atlanta-Fulton County Stadium
+1990,BAL,1,Memorial Stadium
+1990,BOS,1,Fenway Park II
+1990,CAL,1,Anaheim Stadium
+1990,CHA,1,Comiskey Park
+1990,CHN,1,Wrigley Field
+1990,CIN,1,Riverfront Stadium
+1990,CLE,1,Cleveland Stadium
+1990,DET,1,Tiger Stadium
+1990,HOU,1,Astrodome
+1990,KCA,1,Royals Stadium
+1990,LAN,1,Dodger Stadium
+1990,MIN,1,Hubert H Humphrey Metrodome
+1990,ML4,1,County Stadium
+1990,MON,1,Stade Olympique
+1990,NYA,1,Yankee Stadium II
+1990,NYN,1,Shea Stadium
+1990,OAK,1,Oakland Coliseum
+1990,PHI,1,Veterans Stadium
+1990,PIT,1,Three Rivers Stadium
+1990,SDN,1,Jack Murphy Stadium
+1990,SEA,1,Kingdome
+1990,SFN,1,Candlestick Park
+1990,SLN,1,Busch Stadium II
+1990,TEX,1,Arlington Stadium
+1990,TOR,1,Skydome
+1991,ATL,1,Atlanta-Fulton County Stadium
+1991,BAL,1,Memorial Stadium
+1991,BOS,1,Fenway Park II
+1991,CAL,1,Anaheim Stadium
+1991,CHA,1,Comiskey Park II
+1991,CHN,1,Wrigley Field
+1991,CIN,1,Riverfront Stadium
+1991,CLE,1,Cleveland Stadium
+1991,DET,1,Tiger Stadium
+1991,HOU,1,Astrodome
+1991,KCA,1,Royals Stadium
+1991,LAN,1,Dodger Stadium
+1991,MIN,1,Hubert H Humphrey Metrodome
+1991,ML4,1,County Stadium
+1991,MON,1,Stade Olympique
+1991,NYA,1,Yankee Stadium II
+1991,NYN,1,Shea Stadium
+1991,OAK,1,Oakland Coliseum
+1991,PHI,1,Veterans Stadium
+1991,PIT,1,Three Rivers Stadium
+1991,SDN,1,Jack Murphy Stadium
+1991,SEA,1,Kingdome
+1991,SFN,1,Candlestick Park
+1991,SLN,1,Busch Stadium II
+1991,TEX,1,Arlington Stadium
+1991,TOR,1,Skydome
+1992,ATL,1,Atlanta-Fulton County Stadium
+1992,BAL,1,Oriole Park at Camden Yards
+1992,BOS,1,Fenway Park II
+1992,CAL,1,Anaheim Stadium
+1992,CHA,1,Comiskey Park II
+1992,CHN,1,Wrigley Field
+1992,CIN,1,Riverfront Stadium
+1992,CLE,1,Cleveland Stadium
+1992,DET,1,Tiger Stadium
+1992,HOU,1,Astrodome
+1992,KCA,1,Royals Stadium
+1992,LAN,1,Dodger Stadium
+1992,MIN,1,Hubert H Humphrey Metrodome
+1992,ML4,1,County Stadium
+1992,MON,1,Stade Olympique
+1992,NYA,1,Yankee Stadium II
+1992,NYN,1,Shea Stadium
+1992,OAK,1,Oakland Coliseum
+1992,PHI,1,Veterans Stadium
+1992,PIT,1,Three Rivers Stadium
+1992,SDN,1,Jack Murphy Stadium
+1992,SEA,1,Kingdome
+1992,SFN,1,Candlestick Park
+1992,SLN,1,Busch Stadium II
+1992,TEX,1,Arlington Stadium
+1992,TOR,1,Skydome
+1993,ATL,1,Atlanta-Fulton County Stadium
+1993,BAL,1,Oriole Park at Camden Yards
+1993,BOS,1,Fenway Park II
+1993,CAL,1,Anaheim Stadium
+1993,CHA,1,Comiskey Park II
+1993,CHN,1,Wrigley Field
+1993,CIN,1,Riverfront Stadium
+1993,CLE,1,Cleveland Stadium
+1993,COL,1,Mile High Stadium
+1993,DET,1,Tiger Stadium
+1993,FLO,1,Joe Robbie Stadium
+1993,HOU,1,Astrodome
+1993,KCA,1,Kauffman Stadium
+1993,LAN,1,Dodger Stadium
+1993,MIN,1,Hubert H Humphrey Metrodome
+1993,ML4,1,County Stadium
+1993,MON,1,Stade Olympique
+1993,NYA,1,Yankee Stadium II
+1993,NYN,1,Shea Stadium
+1993,OAK,1,Oakland Coliseum
+1993,PHI,1,Veterans Stadium
+1993,PIT,1,Three Rivers Stadium
+1993,SDN,1,Jack Murphy Stadium
+1993,SEA,1,Kingdome
+1993,SFN,1,Candlestick Park
+1993,SLN,1,Busch Stadium II
+1993,TEX,1,Arlington Stadium
+1993,TOR,1,Skydome
+1994,ATL,1,Atlanta-Fulton County Stadium
+1994,BAL,1,Oriole Park at Camden Yards
+1994,BOS,1,Fenway Park II
+1994,CAL,1,Anaheim Stadium
+1994,CHA,1,Comiskey Park II
+1994,CHN,1,Wrigley Field
+1994,CIN,1,Riverfront Stadium
+1994,CLE,1,Jacobs Field
+1994,COL,1,Mile High Stadium
+1994,DET,1,Tiger Stadium
+1994,FLO,1,Joe Robbie Stadium
+1994,HOU,1,Astrodome
+1994,KCA,1,Kauffman Stadium
+1994,LAN,1,Dodger Stadium
+1994,MIN,1,Hubert H Humphrey Metrodome
+1994,ML4,1,County Stadium
+1994,MON,1,Stade Olympique
+1994,NYA,1,Yankee Stadium II
+1994,NYN,1,Shea Stadium
+1994,OAK,1,Oakland Coliseum
+1994,PHI,1,Veterans Stadium
+1994,PIT,1,Three Rivers Stadium
+1994,SDN,1,Jack Murphy Stadium
+1994,SEA,1,Kingdome
+1994,SFN,1,Candlestick Park
+1994,SLN,1,Busch Stadium II
+1994,TEX,1,The Ballpark at Arlington
+1994,TOR,1,Skydome
+1995,ATL,1,Atlanta-Fulton County Stadium
+1995,BAL,1,Oriole Park at Camden Yards
+1995,BOS,1,Fenway Park II
+1995,CAL,1,Anaheim Stadium
+1995,CHA,1,Comiskey Park II
+1995,CHN,1,Wrigley Field
+1995,CIN,1,Riverfront Stadium
+1995,CLE,1,Jacobs Field
+1995,COL,1,Coors Field
+1995,DET,1,Tiger Stadium
+1995,FLO,1,Joe Robbie Stadium
+1995,HOU,1,Astrodome
+1995,KCA,1,Kauffman Stadium
+1995,LAN,1,Dodger Stadium
+1995,MIN,1,Hubert H Humphrey Metrodome
+1995,ML4,1,County Stadium
+1995,MON,1,Stade Olympique
+1995,NYA,1,Yankee Stadium II
+1995,NYN,1,Shea Stadium
+1995,OAK,1,Oakland Coliseum
+1995,PHI,1,Veterans Stadium
+1995,PIT,1,Three Rivers Stadium
+1995,SDN,1,Jack Murphy Stadium
+1995,SEA,1,Kingdome
+1995,SFN,1,Candlestick Park
+1995,SLN,1,Busch Stadium II
+1995,TEX,1,The Ballpark at Arlington
+1995,TOR,1,Skydome
+1996,ATL,1,Atlanta-Fulton County Stadium
+1996,BAL,1,Oriole Park at Camden Yards
+1996,BOS,1,Fenway Park II
+1996,CAL,1,Anaheim Stadium
+1996,CHA,1,Comiskey Park II
+1996,CHN,1,Wrigley Field
+1996,CIN,1,Riverfront Stadium
+1996,CLE,1,Jacobs Field
+1996,COL,1,Coors Field
+1996,DET,1,Tiger Stadium
+1996,FLO,1,Joe Robbie Stadium
+1996,HOU,1,Astrodome
+1996,KCA,1,Kauffman Stadium
+1996,LAN,1,Dodger Stadium
+1996,MIN,1,Hubert H Humphrey Metrodome
+1996,ML4,1,County Stadium
+1996,MON,1,Stade Olympique
+1996,NYA,1,Yankee Stadium II
+1996,NYN,1,Shea Stadium
+1996,OAK,1,Oakland Coliseum
+1996,OAK,2,Cashman Field
+1996,PHI,1,Veterans Stadium
+1996,PIT,1,Three Rivers Stadium
+1996,SDN,1,Jack Murphy Stadium
+1996,SDN,2,Estadio Monterrey
+1996,SEA,1,Kingdome
+1996,SFN,1,Candlestick Park
+1996,SLN,1,Busch Stadium II
+1996,TEX,1,The Ballpark at Arlington
+1996,TOR,1,Skydome
+1997,ANA,1,Edison International Field
+1997,ATL,1,Turner Field
+1997,BAL,1,Oriole Park at Camden Yards
+1997,BOS,1,Fenway Park II
+1997,CHA,1,Comiskey Park II
+1997,CHN,1,Wrigley Field
+1997,CIN,1,Cinergy Field
+1997,CLE,1,Jacobs Field
+1997,COL,1,Coors Field
+1997,DET,1,Tiger Stadium
+1997,FLO,1,Joe Robbie Stadium
+1997,HOU,1,Astrodome
+1997,KCA,1,Kauffman Stadium
+1997,LAN,1,Dodger Stadium
+1997,MIN,1,Hubert H Humphrey Metrodome
+1997,ML4,1,County Stadium
+1997,MON,1,Stade Olympique
+1997,NYA,1,Yankee Stadium II
+1997,NYN,1,Shea Stadium
+1997,OAK,1,Oakland Coliseum
+1997,PHI,1,Veterans Stadium
+1997,PIT,1,Three Rivers Stadium
+1997,SDN,1,Qualcomm Stadium
+1997,SDN,2,Aloha Stadium
+1997,SEA,1,Kingdome
+1997,SFN,1,3Com Park
+1997,SLN,1,Busch Stadium II
+1997,TEX,1,The Ballpark at Arlington
+1997,TOR,1,Skydome
+1998,ANA,1,Edison International Field
+1998,ARI,1,Bank One Ballpark
+1998,ATL,1,Turner Field
+1998,BAL,1,Oriole Park at Camden Yards
+1998,BOS,1,Fenway Park II
+1998,CHA,1,Comiskey Park II
+1998,CHN,1,Wrigley Field
+1998,CIN,1,Cinergy Field
+1998,CLE,1,Jacobs Field
+1998,COL,1,Coors Field
+1998,DET,1,Tiger Stadium
+1998,FLO,1,Joe Robbie Stadium
+1998,HOU,1,Astrodome
+1998,KCA,1,Kauffman Stadium
+1998,LAN,1,Dodger Stadium
+1998,MIL,1,County Stadium
+1998,MIN,1,Hubert H Humphrey Metrodome
+1998,MON,1,Stade Olympique
+1998,NYA,1,Yankee Stadium II
+1998,NYA,2,Shea Stadium
+1998,NYN,1,Shea Stadium
+1998,OAK,1,Oakland Coliseum
+1998,PHI,1,Veterans Stadium
+1998,PIT,1,Three Rivers Stadium
+1998,SDN,1,Qualcomm Stadium
+1998,SEA,1,Kingdome
+1998,SFN,1,3Com Park
+1998,SLN,1,Busch Stadium II
+1998,TBA,1,Tropicana Field
+1998,TEX,1,The Ballpark at Arlington
+1998,TOR,1,Skydome
+1999,ANA,1,Edison International Field
+1999,ARI,1,Bank One Ballpark
+1999,ATL,1,Turner Field
+1999,BAL,1,Oriole Park at Camden Yards
+1999,BOS,1,Fenway Park II
+1999,CHA,1,Comiskey Park II
+1999,CHN,1,Wrigley Field
+1999,CIN,1,Cinergy Field
+1999,CLE,1,Jacobs Field
+1999,COL,1,Coors Field
+1999,DET,1,Tiger Stadium
+1999,FLO,1,Pro Player Stadium
+1999,HOU,1,Astrodome
+1999,KCA,1,Kauffman Stadium
+1999,LAN,1,Dodger Stadium
+1999,MIL,1,County Stadium
+1999,MIN,1,Hubert H Humphrey Metrodome
+1999,MON,1,Stade Olympique
+1999,NYA,1,Yankee Stadium II
+1999,NYN,1,Shea Stadium
+1999,OAK,1,Oakland Coliseum
+1999,PHI,1,Veterans Stadium
+1999,PIT,1,Three Rivers Stadium
+1999,SDN,1,Qualcomm Stadium
+1999,SDN,2,Estadio Monterrey
+1999,SEA,1,Kingdome / Safeco Field
+1999,SEA,2,Kingdome
+1999,SFN,1,3Com Park
+1999,SLN,1,Busch Stadium II
+1999,TBA,1,Tropicana Field
+1999,TEX,1,The Ballpark at Arlington
+1999,TOR,1,Skydome
+2000,ANA,1,Edison International Field
+2000,ARI,1,Bank One Ballpark
+2000,ATL,1,Turner Field
+2000,BAL,1,Oriole Park at Camden Yards
+2000,BOS,1,Fenway Park II
+2000,CHA,1,Comiskey Park II
+2000,CHN,1,Wrigley Field
+2000,CHN,2,Tokyo Dome
+2000,CIN,1,Cinergy Field
+2000,CLE,1,Jacobs Field
+2000,COL,1,Coors Field
+2000,DET,1,Comerica Park
+2000,FLO,1,Pro Player Stadium
+2000,HOU,1,Enron Field
+2000,KCA,1,Kauffman Stadium
+2000,LAN,1,Dodger Stadium
+2000,MIL,1,County Stadium
+2000,MIN,1,Hubert H Humphrey Metrodome
+2000,MON,1,Stade Olympique
+2000,NYA,1,Yankee Stadium II
+2000,NYN,1,Shea Stadium
+2000,NYN,2,Tokyo Dome
+2000,OAK,1,Oakland Coliseum
+2000,PHI,1,Veterans Stadium
+2000,PIT,1,Three Rivers Stadium
+2000,SDN,1,Qualcomm Stadium
+2000,SEA,1,Safeco Field
+2000,SFN,1,PacBell Park
+2000,SLN,1,Busch Stadium II
+2000,TBA,1,Tropicana Field
+2000,TEX,1,The Ballpark at Arlington
+2000,TOR,1,Skydome
+2001,ANA,1,Edison International Field
+2001,ARI,1,Bank One Ballpark
+2001,ATL,1,Turner Field
+2001,BAL,1,Oriole Park at Camden Yards
+2001,BOS,1,Fenway Park II
+2001,CHA,1,Comiskey Park II
+2001,CHN,1,Wrigley Field
+2001,CIN,1,Cinergy Field
+2001,CLE,1,Jacobs Field
+2001,COL,1,Coors Field
+2001,DET,1,Comerica Park
+2001,FLO,1,Pro Player Stadium
+2001,HOU,1,Enron Field
+2001,KCA,1,Kauffman Stadium
+2001,LAN,1,Dodger Stadium
+2001,MIL,1,Miller Park
+2001,MIN,1,Hubert H Humphrey Metrodome
+2001,MON,1,Stade Olympique
+2001,NYA,1,Yankee Stadium II
+2001,NYN,1,Shea Stadium
+2001,OAK,1,Oakland Coliseum
+2001,PHI,1,Veterans Stadium
+2001,PIT,1,PNC Park
+2001,SDN,1,Qualcomm Stadium
+2001,SEA,1,Safeco Field
+2001,SFN,1,PacBell Park
+2001,SLN,1,Busch Stadium II
+2001,TBA,1,Tropicana Field
+2001,TEX,1,The Ballpark at Arlington
+2001,TOR,1,Skydome
+2001,TOR,2,Estadio Hiram Bithorn
+2002,ANA,1,Edison International Field
+2002,ARI,1,Bank One Ballpark
+2002,ATL,1,Turner Field
+2002,BAL,1,Oriole Park at Camden Yards
+2002,BOS,1,Fenway Park II
+2002,CHA,1,Comiskey Park II
+2002,CHN,1,Wrigley Field
+2002,CIN,1,Cinergy Field
+2002,CLE,1,Jacobs Field
+2002,COL,1,Coors Field
+2002,DET,1,Comerica Park
+2002,FLO,1,Pro Player Stadium
+2002,HOU,1,Minute Maid Park
+2002,KCA,1,Kauffman Stadium
+2002,LAN,1,Dodger Stadium
+2002,MIL,1,Miller Park
+2002,MIN,1,Hubert H Humphrey Metrodome
+2002,MON,1,Stade Olympique
+2002,NYA,1,Yankee Stadium II
+2002,NYN,1,Shea Stadium
+2002,OAK,1,Oakland Coliseum
+2002,PHI,1,Veterans Stadium
+2002,PIT,1,PNC Park
+2002,SDN,1,Qualcomm Stadium
+2002,SEA,1,Safeco Field
+2002,SFN,1,PacBell Park
+2002,SLN,1,Busch Stadium II
+2002,TBA,1,Tropicana Field
+2002,TEX,1,The Ballpark at Arlington
+2002,TOR,1,Skydome
+2003,ANA,1,Edison International Field
+2003,ARI,1,Bank One Ballpark
+2003,ATL,1,Turner Field
+2003,BAL,1,Oriole Park at Camden Yards
+2003,BOS,1,Fenway Park II
+2003,CHA,1,U.S. Cellular Field
+2003,CHN,1,Wrigley Field
+2003,CIN,1,Great American Ball Park
+2003,CLE,1,Jacobs Field
+2003,COL,1,Coors Field
+2003,DET,1,Comerica Park
+2003,FLO,1,Pro Player Stadium
+2003,HOU,1,Minute Maid Park
+2003,KCA,1,Kauffman Stadium
+2003,LAN,1,Dodger Stadium
+2003,MIL,1,Miller Park
+2003,MIN,1,Hubert H Humphrey Metrodome
+2003,MON,1,Stade Olympique/Hiram Bithorn Stadium
+2003,MON,2,Estadio Hiram Bithorn
+2003,NYA,1,Yankee Stadium II
+2003,NYN,1,Shea Stadium
+2003,OAK,1,Oakland Coliseum
+2003,PHI,1,Veterans Stadium
+2003,PIT,1,PNC Park
+2003,SDN,1,Qualcomm Stadium
+2003,SEA,1,Safeco Field
+2003,SFN,1,PacBell Park
+2003,SLN,1,Busch Stadium II
+2003,TBA,1,Tropicana Field
+2003,TEX,1,The Ballpark at Arlington
+2003,TOR,1,Skydome
+2004,ANA,1,Angels Stadium of Anaheim
+2004,ARI,1,Bank One Ballpark
+2004,ATL,1,Turner Field
+2004,BAL,1,Oriole Park at Camden Yards
+2004,BOS,1,Fenway Park II
+2004,CHA,1,U.S. Cellular Field
+2004,CHN,1,Wrigley Field
+2004,CIN,1,Great American Ball Park
+2004,CLE,1,Jacobs Field
+2004,COL,1,Coors Field
+2004,DET,1,Comerica Park
+2004,FLO,1,Pro Player Stadium
+2004,FLO,2,U.S. Cellular Field
+2004,HOU,1,Minute Maid Park
+2004,KCA,1,Kauffman Stadium
+2004,LAN,1,Dodger Stadium
+2004,MIL,1,Miller Park
+2004,MIN,1,Hubert H Humphrey Metrodome
+2004,MON,1,Stade Olympique/Hiram Bithorn Stadium
+2004,MON,2,Estadio Hiram Bithorn
+2004,NYA,1,Yankee Stadium II
+2004,NYN,1,Shea Stadium
+2004,OAK,1,Network Associates Coliseum
+2004,PHI,1,Citizens Bank Park
+2004,PIT,1,PNC Park
+2004,SDN,1,Petco Park
+2004,SEA,1,Safeco Field
+2004,SFN,1,SBC Park
+2004,SLN,1,Busch Stadium II
+2004,TBA,1,Tropicana Field
+2004,TBA,2,Tokyo Dome
+2004,TEX,1,The Ballpark at Arlington
+2004,TOR,1,Skydome
+2005,ARI,1,Bank One Ballpark
+2005,ATL,1,Turner Field
+2005,BAL,1,Oriole Park at Camden Yards
+2005,BOS,1,Fenway Park II
+2005,CHA,1,U.S. Cellular Field
+2005,CHN,1,Wrigley Field
+2005,CIN,1,Great American Ball Park
+2005,CLE,1,Jacobs Field
+2005,COL,1,Coors Field
+2005,DET,1,Comerica Park
+2005,FLO,1,Dolphin Stadium
+2005,HOU,1,Minute Maid Park
+2005,KCA,1,Kauffman Stadium
+2005,LAA,1,Angel Stadium
+2005,LAN,1,Dodger Stadium
+2005,MIL,1,Miller Park
+2005,MIN,1,Hubert H Humphrey Metrodome
+2005,NYA,1,Yankee Stadium II
+2005,NYN,1,Shea Stadium
+2005,OAK,1,McAfee Coliseum
+2005,PHI,1,Citizens Bank Park
+2005,PIT,1,PNC Park
+2005,SDN,1,Petco Park
+2005,SEA,1,Safeco Field
+2005,SFN,1,SBC Park
+2005,SLN,1,Busch Stadium II
+2005,TBA,1,Tropicana Field
+2005,TEX,1,Ameriquest Field
+2005,TOR,1,Rogers Centre
+2005,WAS,1,R.F.K. Stadium
+2006,ARI,1,Chase Field
+2006,ATL,1,Turner Field
+2006,BAL,1,Oriole Park at Camden Yards
+2006,BOS,1,Fenway Park II
+2006,CHA,1,U.S. Cellular Field
+2006,CHN,1,Wrigley Field
+2006,CIN,1,Great American Ball Park
+2006,CLE,1,Jacobs Field
+2006,COL,1,Coors Field
+2006,DET,1,Comerica Park
+2006,FLO,1,Dolphin Stadium
+2006,HOU,1,Minute Maid Park
+2006,KCA,1,Kauffman Stadium
+2006,LAA,1,Angel Stadium
+2006,LAN,1,Dodger Stadium
+2006,MIL,1,Miller Park
+2006,MIN,1,Hubert H Humphrey Metrodome
+2006,NYA,1,Yankee Stadium II
+2006,NYN,1,Shea Stadium
+2006,OAK,1,McAfee Coliseum
+2006,PHI,1,Citizens Bank Park
+2006,PIT,1,PNC Park
+2006,SDN,1,Petco Park
+2006,SEA,1,Safeco Field
+2006,SFN,1,AT&T Park
+2006,SLN,1,Busch Stadium III
+2006,TBA,1,Tropicana Field
+2006,TEX,1,Ameriquest Field
+2006,TOR,1,Rogers Centre
+2006,WAS,1,R.F.K. Stadium
+2007,ARI,1,Chase Field
+2007,ATL,1,Turner Field
+2007,BAL,1,Oriole Park at Camden Yards
+2007,BOS,1,Fenway Park II
+2007,CHA,1,U.S. Cellular Field
+2007,CHN,1,Wrigley Field
+2007,CIN,1,Great American Ball Park
+2007,CLE,1,Jacobs Field
+2007,CLE,2,Miller Park
+2007,COL,1,Coors Field
+2007,DET,1,Comerica Park
+2007,FLO,1,Dolphin Stadium
+2007,HOU,1,Minute Maid Park
+2007,KCA,1,Kauffman Stadium
+2007,LAA,1,Angel Stadium
+2007,LAN,1,Dodger Stadium
+2007,MIL,1,Miller Park
+2007,MIN,1,Hubert H Humphrey Metrodome
+2007,NYA,1,Yankee Stadium II
+2007,NYN,1,Shea Stadium
+2007,OAK,1,McAfee Coliseum
+2007,PHI,1,Citizens Bank Park
+2007,PIT,1,PNC Park
+2007,SDN,1,Petco Park
+2007,SEA,1,Safeco Field
+2007,SFN,1,AT&T Park
+2007,SLN,1,Busch Stadium III
+2007,TBA,1,Tropicana Field
+2007,TBA,2,The Stadium at the ESPN Wide World of Sports
+2007,TEX,1,Rangers Ballpark in Arlington
+2007,TOR,1,Rogers Centre
+2007,WAS,1,R.F.K. Stadium
+2008,ARI,1,Chase Field
+2008,ATL,1,Turner Field
+2008,BAL,1,Oriole Park at Camden Yards
+2008,BOS,1,Fenway Park II
+2008,CHA,1,U.S. Cellular Field
+2008,CHN,1,Wrigley Field
+2008,CIN,1,Great American Ball Park
+2008,CLE,1,Jacobs Field
+2008,COL,1,Coors Field
+2008,DET,1,Comerica Park
+2008,FLO,1,Dolphin Stadium
+2008,HOU,1,Minute Maid Park
+2008,HOU,2,Miller Park
+2008,KCA,1,Kauffman Stadium
+2008,LAA,1,Angel Stadium
+2008,LAN,1,Dodger Stadium
+2008,MIL,1,Miller Park
+2008,MIN,1,Hubert H Humphrey Metrodome
+2008,NYA,1,Yankee Stadium II
+2008,NYN,1,Shea Stadium
+2008,OAK,1,McAfee Coliseum
+2008,OAK,2,Tokyo Dome
+2008,PHI,1,Citizens Bank Park
+2008,PIT,1,PNC Park
+2008,SDN,1,Petco Park
+2008,SEA,1,Safeco Field
+2008,SFN,1,AT&T Park
+2008,SLN,1,Busch Stadium III
+2008,TBA,1,Tropicana Field
+2008,TBA,2,The Stadium at the ESPN Wide World of Sports
+2008,TEX,1,Rangers Ballpark in Arlington
+2008,TOR,1,Rogers Centre
+2008,WAS,1,Nationals Park
+2009,ARI,1,Chase Field
+2009,ATL,1,Turner Field
+2009,BAL,1,Oriole Park at Camden Yards
+2009,BOS,1,Fenway Park II
+2009,CHA,1,U.S. Cellular Field
+2009,CHN,1,Wrigley Field
+2009,CIN,1,Great American Ball Park
+2009,CLE,1,Jacobs Field
+2009,COL,1,Coors Field
+2009,DET,1,Comerica Park
+2009,FLO,1,Dolphin Stadium
+2009,HOU,1,Minute Maid Park
+2009,KCA,1,Kauffman Stadium
+2009,LAA,1,Angel Stadium
+2009,LAN,1,Dodger Stadium
+2009,MIL,1,Miller Park
+2009,MIN,1,Hubert H Humphrey Metrodome
+2009,NYA,1,Yankee Stadium III
+2009,NYN,1,Citi Field
+2009,OAK,1,Oakland-Alameda County Coliseum
+2009,PHI,1,Citizens Bank Park
+2009,PIT,1,PNC Park
+2009,SDN,1,Petco Park
+2009,SEA,1,Safeco Field
+2009,SFN,1,AT&T Park
+2009,SLN,1,Busch Stadium III
+2009,TBA,1,Tropicana Field
+2009,TEX,1,Rangers Ballpark in Arlington
+2009,TOR,1,Rogers Centre
+2009,WAS,1,Nationals Park
+2010,ARI,1,Chase Field
+2010,ATL,1,Turner Field
+2010,BAL,1,Oriole Park at Camden Yards
+2010,BOS,1,Fenway Park II
+2010,CHA,1,U.S. Cellular Field
+2010,CHN,1,Wrigley Field
+2010,CIN,1,Great American Ball Park
+2010,CLE,1,Jacobs Field
+2010,COL,1,Coors Field
+2010,DET,1,Comerica Park
+2010,FLO,1,Dolphin Stadium
+2010,FLO,2,Estadio Hiram Bithorn
+2010,HOU,1,Minute Maid Park
+2010,KCA,1,Kauffman Stadium
+2010,LAA,1,Angel Stadium
+2010,LAN,1,Dodger Stadium
+2010,MIL,1,Miller Park
+2010,MIN,1,Target Field
+2010,NYA,1,Yankee Stadium III
+2010,NYN,1,Citi Field
+2010,OAK,1,Oakland-Alameda County Coliseum
+2010,PHI,1,Citizens Bank Park
+2010,PIT,1,PNC Park
+2010,SDN,1,Petco Park
+2010,SEA,1,Safeco Field
+2010,SFN,1,AT&T Park
+2010,SLN,1,Busch Stadium III
+2010,TBA,1,Tropicana Field
+2010,TEX,1,Rangers Ballpark in Arlington
+2010,TOR,1,Rogers Centre
+2010,WAS,1,Nationals Park
+2011,ARI,1,Chase Field
+2011,ATL,1,Turner Field
+2011,BAL,1,Oriole Park at Camden Yards
+2011,BOS,1,Fenway Park II
+2011,CHA,1,U.S. Cellular Field
+2011,CHN,1,Wrigley Field
+2011,CIN,1,Great American Ball Park
+2011,CLE,1,Jacobs Field
+2011,COL,1,Coors Field
+2011,DET,1,Comerica Park
+2011,FLO,1,Sun Life Stadium
+2011,HOU,1,Minute Maid Park
+2011,KCA,1,Kauffman Stadium
+2011,LAA,1,Angel Stadium
+2011,LAN,1,Dodger Stadium
+2011,MIL,1,Miller Park
+2011,MIN,1,Target Field
+2011,NYA,1,Yankee Stadium III
+2011,NYN,1,Citi Field
+2011,OAK,1,Oakland-Alameda County Coliseum
+2011,PHI,1,Citizens Bank Park
+2011,PIT,1,PNC Park
+2011,SDN,1,Petco Park
+2011,SEA,1,Safeco Field
+2011,SFN,1,AT&T Park
+2011,SLN,1,Busch Stadium III
+2011,TBA,1,Tropicana Field
+2011,TEX,1,Rangers Ballpark in Arlington
+2011,TOR,1,Rogers Centre
+2011,WAS,1,Nationals Park
+2012,ARI,1,Chase Field
+2012,ATL,1,Turner Field
+2012,BAL,1,Oriole Park at Camden Yards
+2012,BOS,1,Fenway Park II
+2012,CHA,1,U.S. Cellular Field
+2012,CHN,1,Wrigley Field
+2012,CIN,1,Great American Ball Park
+2012,CLE,1,Progressive Field
+2012,COL,1,Coors Field
+2012,DET,1,Comerica Park
+2012,HOU,1,Minute Maid Park
+2012,KCA,1,Kauffman Stadium
+2012,LAA,1,Angel Stadium of Anaheim
+2012,LAN,1,Dodger Stadium
+2012,MIA,1,Marlins Park
+2012,MIL,1,Miller Park
+2012,MIN,1,Target Field
+2012,NYA,1,Yankee Stadium III
+2012,NYN,1,Citi Field
+2012,OAK,1,O.co Coliseum
+2012,OAK,2,Tokyo Dome
+2012,PHI,1,Citizens Bank Park
+2012,PIT,1,PNC Park
+2012,SDN,1,Petco Park
+2012,SEA,1,Safeco Field
+2012,SFN,1,AT&T Park
+2012,SLN,1,Busch Stadium III
+2012,TBA,1,Tropicana Field
+2012,TEX,1,Rangers Ballpark in Arlington
+2012,TOR,1,Rogers Centre
+2012,WAS,1,Nationals Park
+2013,ARI,1,Chase Field
+2013,ATL,1,Turner Field
+2013,BAL,1,Oriole Park at Camden Yards
+2013,BOS,1,Fenway Park II
+2013,CHA,1,U.S. Cellular Field
+2013,CHN,1,Wrigley Field
+2013,CIN,1,Great American Ball Park
+2013,CLE,1,Progressive Field
+2013,COL,1,Coors Field
+2013,DET,1,Comerica Park
+2013,HOU,1,Minute Maid Park
+2013,KCA,1,Kauffman Stadium
+2013,LAA,1,Angel Stadium of Anaheim
+2013,LAN,1,Dodger Stadium
+2013,MIA,1,Marlins Park
+2013,MIL,1,Miller Park
+2013,MIN,1,Target Field
+2013,NYA,1,Yankee Stadium III
+2013,NYN,1,Citi Field
+2013,OAK,1,O.co Coliseum
+2013,PHI,1,Citizens Bank Park
+2013,PIT,1,PNC Park
+2013,SDN,1,Petco Park
+2013,SEA,1,Safeco Field
+2013,SFN,1,AT&T Park
+2013,SLN,1,Busch Stadium III
+2013,TBA,1,Tropicana Field
+2013,TEX,1,Rangers Ballpark in Arlington
+2013,TOR,1,Rogers Centre
+2013,WAS,1,Nationals Park
+2014,ARI,1,Chase Field
+2014,ARI,2,Sydney Cricket Ground
+2014,ATL,1,Turner Field
+2014,BAL,1,Oriole Park at Camden Yards
+2014,BOS,1,Fenway Park II
+2014,CHA,1,U.S. Cellular Field
+2014,CHN,1,Wrigley Field
+2014,CIN,1,Great American Ball Park
+2014,CLE,1,Progressive Field
+2014,COL,1,Coors Field
+2014,DET,1,Comerica Park
+2014,HOU,1,Minute Maid Park
+2014,KCA,1,Kauffman Stadium
+2014,LAA,1,Angel Stadium of Anaheim
+2014,LAN,1,Dodger Stadium
+2014,MIA,1,Marlins Park
+2014,MIL,1,Miller Park
+2014,MIN,1,Target Field
+2014,NYA,1,Yankee Stadium III
+2014,NYN,1,Citi Field
+2014,OAK,1,O.co Coliseum
+2014,PHI,1,Citizens Bank Park
+2014,PIT,1,PNC Park
+2014,SDN,1,Petco Park
+2014,SEA,1,Safeco Field
+2014,SFN,1,AT&T Park
+2014,SLN,1,Busch Stadium III
+2014,TBA,1,Tropicana Field
+2014,TEX,1,Globe Life Park in Arlington
+2014,TOR,1,Rogers Centre
+2014,WAS,1,Nationals Park
+2015,ARI,1,Chase Field
+2015,ATL,1,Turner Field
+2015,BAL,1,Oriole Park at Camden Yards
+2015,BOS,1,Fenway Park II
+2015,CHA,1,U.S. Cellular Field
+2015,CHN,1,Wrigley Field
+2015,CIN,1,Great American Ball Park
+2015,CLE,1,Progressive Field
+2015,COL,1,Coors Field
+2015,DET,1,Comerica Park
+2015,HOU,1,Minute Maid Park
+2015,KCA,1,Kauffman Stadium
+2015,LAA,1,Angel Stadium of Anaheim
+2015,LAN,1,Dodger Stadium
+2015,MIA,1,Marlins Park
+2015,MIL,1,Miller Park
+2015,MIN,1,Target Field
+2015,NYA,1,Yankee Stadium III
+2015,NYN,1,Citi Field
+2015,OAK,1,O.co Coliseum
+2015,PHI,1,Citizens Bank Park
+2015,PIT,1,PNC Park
+2015,SDN,1,Petco Park
+2015,SEA,1,Safeco Field
+2015,SFN,1,AT&T Park
+2015,SLN,1,Busch Stadium III
+2015,TBA,1,Tropicana Field
+2015,TEX,1,Globe Life Park in Arlington
+2015,TOR,1,Rogers Centre
+2015,WAS,1,Nationals Park
+2016,ARI,1,Chase Field
+2016,ATL,1,Turner Field
+2016,ATL,2,Fort Bragg Field
+2016,BAL,1,Oriole Park at Camden Yards
+2016,BOS,1,Fenway Park II
+2016,CHA,1,U.S. Cellular Field
+2016,CHN,1,Wrigley Field
+2016,CIN,1,Great American Ball Park
+2016,CLE,1,Progressive Field
+2016,COL,1,Coors Field
+2016,DET,1,Comerica Park
+2016,HOU,1,Minute Maid Park
+2016,KCA,1,Kauffman Stadium
+2016,LAA,1,Angel Stadium of Anaheim
+2016,LAN,1,Dodger Stadium
+2016,MIA,1,Marlins Park
+2016,MIL,1,Miller Park
+2016,MIN,1,Target Field
+2016,NYA,1,Yankee Stadium III
+2016,NYN,1,Citi Field
+2016,OAK,1,O.co Coliseum
+2016,PHI,1,Citizens Bank Park
+2016,PIT,1,PNC Park
+2016,SDN,1,Petco Park
+2016,SEA,1,Safeco Field
+2016,SFN,1,AT&T Park
+2016,SLN,1,Busch Stadium III
+2016,TBA,1,Tropicana Field
+2016,TEX,1,Globe Life Park in Arlington
+2016,TOR,1,Rogers Centre
+2016,WAS,1,Nationals Park
+2017,ARI,1,Chase Field
+2017,ATL,1,SunTrust Park
+2017,BAL,1,Oriole Park at Camden Yards
+2017,BOS,1,Fenway Park II
+2017,CHA,1,Guaranteed Rate Field
+2017,CHN,1,Wrigley Field
+2017,CIN,1,Great American Ball Park
+2017,CLE,1,Progressive Field
+2017,COL,1,Coors Field
+2017,DET,1,Comerica Park
+2017,HOU,1,Minute Maid Park
+2017,HOU,2,Tropicana Field
+2017,KCA,1,Kauffman Stadium
+2017,LAA,1,Angel Stadium of Anaheim
+2017,LAN,1,Dodger Stadium
+2017,MIA,1,Marlins Park
+2017,MIL,1,Miller Park
+2017,MIN,1,Target Field
+2017,NYA,1,Yankee Stadium III
+2017,NYN,1,Citi Field
+2017,OAK,1,O.co Coliseum
+2017,PHI,1,Citizens Bank Park
+2017,PIT,1,PNC Park
+2017,PIT,2,BB&T Ballpark at Bowman Field
+2017,SDN,1,Petco Park
+2017,SEA,1,Safeco Field
+2017,SFN,1,AT&T Park
+2017,SLN,1,Busch Stadium III
+2017,TBA,1,Tropicana Field
+2017,TBA,2,Citi Field
+2017,TEX,1,Globe Life Park in Arlington
+2017,TOR,1,Rogers Centre
+2017,WAS,1,Nationals Park
+2018,ARI,1,Chase Field
+2018,ATL,1,SunTrust Park
+2018,BAL,1,Oriole Park at Camden Yards
+2018,BOS,1,Fenway Park II
+2018,CHA,1,Guaranteed Rate Field
+2018,CHN,1,Wrigley Field
+2018,CIN,1,Great American Ball Park
+2018,CLE,1,Progressive Field
+2018,COL,1,Coors Field
+2018,DET,1,Comerica Park
+2018,HOU,1,Minute Maid Park
+2018,KCA,1,Kauffman Stadium
+2018,LAA,1,Angel Stadium of Anaheim
+2018,LAN,1,Dodger Stadium
+2018,MIA,1,Marlins Park
+2018,MIL,1,Miller Park
+2018,MIN,1,Target Field
+2018,MIN,2,Estadio Hiram Bithorn
+2018,NYA,1,Yankee Stadium III
+2018,NYN,1,Citi Field
+2018,OAK,1,O.co Coliseum
+2018,PHI,1,Citizens Bank Park
+2018,PHI,2,BB&T Ballpark at Bowman Field
+2018,PIT,1,PNC Park
+2018,SDN,1,Petco Park
+2018,SDN,2,Estadio Monterrey
+2018,SEA,1,Safeco Field
+2018,SFN,1,AT&T Park
+2018,SLN,1,Busch Stadium III
+2018,TBA,1,Tropicana Field
+2018,TEX,1,Globe Life Park in Arlington
+2018,TOR,1,Rogers Centre
+2018,WAS,1,Nationals Park
+2019,ARI,1,Chase Field
+2019,ATL,1,SunTrust Park
+2019,BAL,1,Oriole Park at Camden Yards
+2019,BOS,1,Fenway Park II
+2019,BOS,2,London Stadium
+2019,CHA,1,Guaranteed Rate Field
+2019,CHN,1,Wrigley Field
+2019,CIN,1,Great American Ball Park
+2019,CIN,2,Estadio Monterrey
+2019,CLE,1,Progressive Field
+2019,COL,1,Coors Field
+2019,DET,1,Comerica Park
+2019,HOU,1,Minute Maid Park
+2019,KCA,1,Kauffman Stadium
+2019,KCA,2,Charles Schwab Field Omaha
+2019,LAA,1,Angel Stadium of Anaheim
+2019,LAA,2,Estadio Monterrey
+2019,LAN,1,Dodger Stadium
+2019,MIA,1,Marlins Park
+2019,MIL,1,Miller Park
+2019,MIN,1,Target Field
+2019,NYA,1,Yankee Stadium III
+2019,NYN,1,Citi Field
+2019,OAK,1,O.co Coliseum
+2019,OAK,2,Tokyo Dome
+2019,PHI,1,Citizens Bank Park
+2019,PIT,1,PNC Park
+2019,PIT,2,BB&T Ballpark at Bowman Field
+2019,SDN,1,Petco Park
+2019,SEA,1,T-Mobile Park
+2019,SFN,1,Oracle Park
+2019,SLN,1,Busch Stadium III
+2019,TBA,1,Tropicana Field
+2019,TEX,1,Globe Life Park in Arlington
+2019,TOR,1,Rogers Centre
+2019,WAS,1,Nationals Park
+2020,ARI,1,Chase Field
+2020,ATL,1,SunTrust Park
+2020,BAL,1,Oriole Park at Camden Yards
+2020,BOS,1,Fenway Park II
+2020,CHA,1,Guaranteed Rate Field
+2020,CHN,1,Wrigley Field
+2020,CIN,1,Great American Ball Park
+2020,CLE,1,Progressive Field
+2020,COL,1,Coors Field
+2020,DET,1,Comerica Park
+2020,HOU,1,Minute Maid Park
+2020,KCA,1,Kauffman Stadium
+2020,LAA,1,Angel Stadium of Anaheim
+2020,LAN,1,Dodger Stadium
+2020,MIA,1,Marlins Park
+2020,MIL,1,Miller Park
+2020,MIN,1,Target Field
+2020,NYA,1,Yankee Stadium III
+2020,NYN,1,Citi Field
+2020,OAK,1,O.co Coliseum
+2020,PHI,1,Citizens Bank Park
+2020,PIT,1,PNC Park
+2020,SDN,1,Petco Park
+2020,SEA,1,T-Mobile Park
+2020,SFN,1,Oracle Park
+2020,SLN,1,Busch Stadium III
+2020,TBA,1,Tropicana Field
+2020,TEX,1,Globe Life Field
+2020,TOR,1,Sahlen Field
+2020,WAS,1,Nationals Park
+2021,ARI,1,Chase Field
+2021,ATL,1,Truist Park
+2021,BAL,1,Oriole Park at Camden Yards
+2021,BOS,1,Fenway Park II
+2021,CHA,1,Guaranteed Rate Field
+2021,CHA,2,Field of Dreams
+2021,CHN,1,Wrigley Field
+2021,CIN,1,Great American Ball Park
+2021,CLE,1,Progressive Field
+2021,CLE,2,BB&T Ballpark at Bowman Field
+2021,COL,1,Coors Field
+2021,DET,1,Comerica Park
+2021,HOU,1,Minute Maid Park
+2021,KCA,1,Kauffman Stadium
+2021,LAA,1,Angel Stadium of Anaheim
+2021,LAN,1,Dodger Stadium
+2021,MIA,1,loanDepot park
+2021,MIL,1,American Family Field
+2021,MIN,1,Target Field
+2021,NYA,1,Yankee Stadium III
+2021,NYN,1,Citi Field
+2021,OAK,1,O.co Coliseum
+2021,PHI,1,Citizens Bank Park
+2021,PIT,1,PNC Park
+2021,SDN,1,Petco Park
+2021,SEA,1,T-Mobile Park
+2021,SFN,1,Oracle Park
+2021,SLN,1,Busch Stadium III
+2021,TBA,1,Tropicana Field
+2021,TEX,1,Globe Life Field
+2021,TOR,1,Rogers Centre
+2021,TOR,2,Sahlen Field
+2021,TOR,3,TD Ballpark
+2021,WAS,1,Nationals Park
+2022,ARI,1,Chase Field
+2022,ATL,1,Truist Park
+2022,BAL,1,Oriole Park at Camden Yards
+2022,BOS,1,Fenway Park II
+2022,CHA,1,Guaranteed Rate Field
+2022,CHN,1,Wrigley Field
+2022,CIN,1,Great American Ball Park
+2022,CIN,2,Field of Dreams
+2022,CLE,1,Progressive Field
+2022,COL,1,Coors Field
+2022,DET,1,Comerica Park
+2022,HOU,1,Minute Maid Park
+2022,KCA,1,Kauffman Stadium
+2022,LAA,1,Angel Stadium of Anaheim
+2022,LAN,1,Dodger Stadium
+2022,MIA,1,loanDepot park
+2022,MIL,1,American Family Field
+2022,MIN,1,Target Field
+2022,NYA,1,Yankee Stadium III
+2022,NYN,1,Citi Field
+2022,OAK,1,O.co Coliseum
+2022,PHI,1,Citizens Bank Park
+2022,PIT,1,PNC Park
+2022,SDN,1,Petco Park
+2022,SEA,1,T-Mobile Park
+2022,SFN,1,Oracle Park
+2022,SLN,1,Busch Stadium III
+2022,TBA,1,Tropicana Field
+2022,TEX,1,Globe Life Field
+2022,TOR,1,Rogers Centre
+2022,WAS,1,Nationals Park
+2023,ARI,1,Chase Field
+2023,ATL,1,Truist Park
+2023,BAL,1,Oriole Park at Camden Yards
+2023,BOS,1,Fenway Park
+2023,CHA,1,Guaranteed Rate Field
+2023,CHN,1,Wrigley Field
+2023,CIN,1,Great American Ballpark
+2023,CLE,1,Progressive Field
+2023,COL,1,Coors Field
+2023,DET,1,Comerica Park
+2023,HOU,1,Minute Maid Park
+2023,KCA,1,Kauffman Stadium
+2023,LAA,1,Angel Stadium of Anaheim
+2023,LAN,1,Dodger Stadium
+2023,MIA,1,loanDepot park
+2023,MIL,1,American Family Field
+2023,MIN,1,Target Field
+2023,NYA,1,Yankee Stadium II
+2023,NYN,1,Citi Field
+2023,OAK,1,Oakland-Alameda County Coliseum
+2023,PHI,1,Citizens Bank Park
+2023,PIT,1,PNC Park
+2023,SDN,1,PETCO Park
+2023,SDN,2,Alfredo Harp Helú Stadium
+2023,SEA,1,T-Mobile Park
+2023,SFN,1,Oracle Park
+2023,SLN,1,Busch Stadium III
+2023,SLN,2,London Stadium
+2023,TBA,1,Tropicana Field
+2023,TEX,1,Globe Life Field
+2023,TOR,1,Rogers Centre
+2023,WAS,1,Nationals Park
+2023,WAS,2,BB&T Ballpark at Bowman Field
+2024,ARI,1,Chase Field
+2024,ATL,1,Truist Park
+2024,BAL,1,Oriole Park at Camden Yards
+2024,BOS,1,Fenway Park
+2024,CHA,1,Guaranteed Rate Field
+2024,CHN,1,Wrigley Field
+2024,CIN,1,Great American Ballpark
+2024,CLE,1,Progressive Field
+2024,COL,1,Coors Field
+2024,COL,2,Alfredo Harp Helú Stadium
+2024,DET,1,Comerica Park
+2024,DET,2,BB&T Ballpark at Bowman Field
+2024,HOU,1,Minute Maid Park
+2024,KCA,1,Kauffman Stadium
+2024,LAA,1,Angel Stadium of Anaheim
+2024,LAN,1,Dodger Stadium
+2024,LAN,2,Gocheok Sky Dome
+2024,MIA,1,loanDepot park
+2024,MIL,1,American Family Field
+2024,MIN,1,Target Field
+2024,NYA,1,Yankee Stadium II
+2024,NYN,1,Citi Field
+2024,NYN,2,London Stadium
+2024,OAK,1,Oakland-Alameda County Coliseum
+2024,PHI,1,Citizens Bank Park
+2024,PHI,2,London Stadium
+2024,PIT,1,PNC Park
+2024,SDN,1,PETCO Park
+2024,SDN,2,Gocheok Sky Dome
+2024,SEA,1,T-Mobile Park
+2024,SFN,1,Oracle Park
+2024,SLN,1,Busch Stadium III
+2024,SLN,2,Rickwood Field
+2024,TBA,1,Tropicana Field
+2024,TEX,1,Globe Life Field
+2024,TOR,1,Rogers Centre
+2024,WAS,1,Nationals Park
+2025,ARI,1,Chase Field
+2025,ATH,1,Sutter Health Park
+2025,ATL,1,Truist Park
+2025,BAL,1,Oriole Park at Camden Yards
+2025,BOS,1,Fenway Park
+2025,CHA,1,Rate Field
+2025,CHN,1,Wrigley Field
+2025,CHN,2,Tokyo Dome
+2025,CIN,1,Great American Ballpark
+2025,CIN,2,Bristol Motor Speedway
+2025,CLE,1,Progressive Field
+2025,COL,1,Coors Field
+2025,DET,1,Comerica Park
+2025,HOU,1,Daikin Park
+2025,KCA,1,Kauffman Stadium
+2025,LAA,1,Angel Stadium of Anaheim
+2025,LAN,1,Dodger Stadium
+2025,MIA,1,loanDepot park
+2025,MIL,1,American Family Field
+2025,MIN,1,Target Field
+2025,NYA,1,Yankee Stadium II
+2025,NYN,1,Citi Field
+2025,NYN,2,BB&T Ballpark at Bowman Field
+2025,PHI,1,Citizens Bank Park
+2025,PIT,1,PNC Park
+2025,SDN,1,Petco Park
+2025,SEA,1,T-Mobile Park
+2025,SFN,1,Oracle Park
+2025,SLN,1,Busch Stadium III
+2025,TBA,1,Steinbrenner Field
+2025,TEX,1,Globe Life Field
+2025,TOR,1,Rogers Centre
+2025,WAS,1,Nationals Park
