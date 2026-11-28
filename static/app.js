@@ -755,7 +755,10 @@ async function showTeams(year) {
   let html = `<h2>${year} Season</h2>`;
   const keys = Object.keys(groups).sort((a, b) => {
     const [la, da] = a.split('|'), [lb, db] = b.split('|');
-    return la.localeCompare(lb) ||
+    // AL, then NL, then every other league alphabetically (LEAGUE_ORDER in
+    // app.py): the 1924 Eastern Colored League does not belong between them.
+    const rank = (lg) => (lg === 'AL' ? 0 : lg === 'NL' ? 1 : 2);
+    return rank(la) - rank(lb) || la.localeCompare(lb) ||
       (DIV_ORDER[da] ?? 9) - (DIV_ORDER[db] ?? 9) || da.localeCompare(db);
   });
   // one table for the whole season so columns line up across every division

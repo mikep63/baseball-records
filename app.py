@@ -90,6 +90,17 @@ PITCHING_SOURCE = {
 }
 
 
+# The two major leagues first, AL then NL, and every other league after them
+# alphabetically. Plain alphabetical order put the 1924 Eastern Colored League
+# between the AL and the NL. The same order is in static/api-local.js,
+# static/app.js and BaseballKit (leagueRank).
+LEAGUE_ORDER = "CASE {c} WHEN 'AL' THEN 0 WHEN 'NL' THEN 1 ELSE 2 END, {c}"
+
+
+def league_key(lg):
+    return ({"AL": 0, "NL": 1}.get(lg, 2), lg or "")
+
+
 def full_name(p):
     """Display name. 413 players, all from the Negro League records, have no
     first name: plain concatenation makes them NULL in SQL and " Acea" in the
@@ -464,7 +475,7 @@ def api_teams(q, conn):
              CASE WHEN WSWin='Y' THEN 1 ELSE 0 END AS wonWS,
              CASE WHEN LgWin='Y' THEN 1 ELSE 0 END AS wonLg
       FROM Teams WHERE yearID = ?
-      ORDER BY lgID, divID, Rank, W DESC''', (year,)))
+      ORDER BY %s, divID, Rank, W DESC''' % LEAGUE_ORDER.format(c="lgID"), (year,)))
     return {"teams": teams}
 
 
@@ -614,7 +625,7 @@ def api_season_leaders(q, conn):
         by_lg.setdefault(r["lgID"], ([], []))[1].append(r)
 
     leagues = []
-    for lg in sorted(games):
+    for lg in sorted(games, key=league_key):
         rows_b, rows_p = by_lg.get(lg, ([], []))
         bar = max(games[lg] or 0, MIN_SCHEDULE)
         tiles = []
@@ -912,7 +923,7 @@ def api_history(q, conn):
       JOIN People pe ON pe.playerID = r.playerID
       JOIN have ON have.yearID = r.yearID AND have.lgID = r.lgID
       WHERE r.rnk = 1 {nonzero}
-      ORDER BY r.yearID DESC, r.lgID, name""".format(
+      ORDER BY r.yearID DESC, {league_order}, name""".format(league_order=LEAGUE_ORDER.format(c="r.lgID"),
         decided=DECIDED, haslg=has_lg("t"), p=prefix, sums=sum_cols,
         table=table, floor=MIN_SCHEDULE, expr=expr, order=order, qual=qual,
         src=src, nonzero=nonzero)

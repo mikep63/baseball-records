@@ -502,10 +502,17 @@ window.LocalAPI = (function () {
         wonWS: t.WSWin === 'Y' ? 1 : 0, wonLg: t.LgWin === 'Y' ? 1 : 0,
       }))
       .sort((a, b) =>
-        (a.lgID || '').localeCompare(b.lgID || '') ||
+        leagueCompare(a.lgID, b.lgID) ||
         (a.divID || '').localeCompare(b.divID || '') ||
         nz(a.Rank) - nz(b.Rank) || nz(b.W) - nz(a.W));
     return { teams };
+  }
+
+  /* AL, then NL, then every other league alphabetically: LEAGUE_ORDER in
+     app.py. */
+  function leagueCompare(a, b) {
+    const rank = (lg) => (lg === 'AL' ? 0 : lg === 'NL' ? 1 : 2);
+    return rank(a || '') - rank(b || '') || (a || '').localeCompare(b || '');
   }
 
   function apiPostseason(q) {
@@ -739,7 +746,7 @@ window.LocalAPI = (function () {
         name: pe ? fullName(pe) : r.playerID };
     };
 
-    const leagues = Array.from(games.keys()).sort().map((lg) => {
+    const leagues = Array.from(games.keys()).sort(leagueCompare).map((lg) => {
       const rows = byLg.get(lg) || { b: [], p: [] };
       const bar = Math.max(games.get(lg) || 0, MIN_SCHEDULE);
       const tiles = DASHBOARD_STATS.map(([cat, stat]) => {
@@ -890,7 +897,7 @@ window.LocalAPI = (function () {
       yearID: e.yearID, lgID: e.lgID, value: e.value, tied: e.rows.length,
       leaders: e.rows.map(named).sort((x, y) => (x.name < y.name ? -1 : 1)),
     }));
-    out.sort((a, b) => b.yearID - a.yearID || (a.lgID < b.lgID ? -1 : 1));
+    out.sort((a, b) => b.yearID - a.yearID || leagueCompare(a.lgID, b.lgID));
     return { rows: out, stat, cat, start: y0, end: y1 };
   }
 
