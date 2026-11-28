@@ -21,7 +21,7 @@ STATIC = os.path.join(BASE, "static")
 BATTING_SUMS = ["G", "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "CS",
                 "BB", "SO", "IBB", "HBP", "SH", "SF", "GIDP"]
 PITCHING_SUMS = ["W", "L", "G", "GS", "CG", "SHO", "SV", "IPouts", "H", "ER",
-                 "HR", "BB", "SO", "WP", "HBP", "BFP", "GF", "R"]
+                 "HR", "BB", "SO", "WP", "HBP", "BFP", "GF", "R", "BK"]
 
 # name -> (label, kind) kind: count = plain summed column, rate = derived
 # In the order the stat menu lists them, which is the order a player's batting
@@ -234,7 +234,7 @@ def _career_batting(conn, pid):
     seasons = rows_to_dicts(conn.execute('''
       SELECT b.yearID, b.stint, b.teamID, b.lgID, b.G, b.AB, b.R, b.H,
              b."2B" AS D2, b."3B" AS D3, b.HR, b.RBI, b.SB, b.CS, b.BB, b.SO,
-             b.HBP, b.SH, b.SF,
+             b.HBP, b.SH, b.SF, b.IBB, b.GIDP,
              %s AS TB, %s AS AVG, %s AS OBP, %s AS SLG, %s AS OPS
       FROM Batting b WHERE b.playerID = ?
       ORDER BY b.yearID, b.stint''' % (
@@ -245,7 +245,7 @@ def _career_batting(conn, pid):
              SUM(b.R) R, SUM(b.H) H, SUM(b."2B") D2, SUM(b."3B") D3,
              SUM(b.HR) HR, SUM(b.RBI) RBI, SUM(b.SB) SB, SUM(b.CS) CS,
              SUM(b.BB) BB, SUM(b.SO) SO, SUM(b.HBP) HBP, SUM(b.SH) SH,
-             SUM(b.SF) SF
+             SUM(b.SF) SF, SUM(b.IBB) IBB, SUM(b.GIDP) GIDP
       FROM Batting b WHERE b.playerID = ?''', (pid,)).fetchone()
     totals = dict(total) if total and total["G"] else None
     if totals:
@@ -267,7 +267,8 @@ def _career_pitching(conn, pid):
     seasons = rows_to_dicts(conn.execute('''
       SELECT p.yearID, p.stint, p.teamID, p.lgID, p.W, p.L, p.G, p.GS,
              p.CG, p.SHO, p.SV, ROUND(p.IPouts/3.0, 1) AS IP, p.H, p.ER,
-             p.HR, p.BB, p.SO, %s AS ERA, %s AS WHIP
+             p.HR, p.BB, p.SO, p.GF, p.R, p.WP, p.HBP, p.BK, p.BFP,
+             %s AS ERA, %s AS WHIP
       FROM Pitching p WHERE p.playerID = ?
       ORDER BY p.yearID, p.stint''' % (
         pitching_expr("ERA"), pitching_expr("WHIP")), (pid,)))
@@ -275,7 +276,8 @@ def _career_pitching(conn, pid):
       SELECT COUNT(DISTINCT yearID) years, SUM(W) W, SUM(L) L, SUM(G) G,
              SUM(GS) GS, SUM(CG) CG, SUM(SHO) SHO, SUM(SV) SV,
              SUM(IPouts) IPouts, SUM(H) H, SUM(ER) ER, SUM(HR) HR,
-             SUM(BB) BB, SUM(SO) SO
+             SUM(BB) BB, SUM(SO) SO, SUM(GF) GF, SUM(R) R, SUM(WP) WP,
+             SUM(HBP) HBP, SUM(BK) BK, SUM(BFP) BFP
       FROM Pitching WHERE playerID = ?''', (pid,)).fetchone()
     totals = dict(total) if total and total["G"] else None
     if totals:

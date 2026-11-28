@@ -11,9 +11,9 @@ window.LocalAPI = (function () {
   const NUMERIC = {
     people: ['birthYear', 'height', 'weight', 'careerG'],
     batting: ['yearID', 'stint', 'G', 'AB', 'R', 'H', '2B', '3B', 'HR',
-      'RBI', 'SB', 'CS', 'BB', 'SO', 'HBP', 'SH', 'SF'],
+      'RBI', 'SB', 'CS', 'BB', 'SO', 'HBP', 'SH', 'SF', 'IBB', 'GIDP'],
     pitching: ['yearID', 'stint', 'W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV',
-      'IPouts', 'H', 'ER', 'HR', 'BB', 'SO'],
+      'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP'],
     fielding: ['yearID', 'G', 'PO', 'A', 'E', 'DP'],
     teams: ['yearID', 'Rank', 'G', 'W', 'L', 'R', 'RA'],
     awards: ['yearID'],
@@ -314,9 +314,9 @@ window.LocalAPI = (function () {
     }
   }
   const BAT_SUM_COLS = ['G', 'AB', 'R', 'H', '2B', '3B', 'HR', 'RBI', 'SB',
-    'CS', 'BB', 'SO', 'HBP', 'SH', 'SF'];
+    'CS', 'BB', 'SO', 'HBP', 'SH', 'SF', 'IBB', 'GIDP'];
   const PIT_SUM_COLS = ['W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV', 'IPouts',
-    'H', 'ER', 'HR', 'BB', 'SO'];
+    'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP'];
 
   function apiPlayer(pid) {
     const p = IDX.person.get(pid);
@@ -328,7 +328,7 @@ window.LocalAPI = (function () {
       yearID: s.yearID, stint: s.stint, teamID: s.teamID, lgID: s.lgID,
       G: s.G, AB: s.AB, R: s.R, H: s.H, D2: s['2B'], D3: s['3B'], HR: s.HR,
       RBI: s.RBI, SB: s.SB, CS: s.CS, BB: s.BB, SO: s.SO, HBP: s.HBP, SH: s.SH,
-      SF: s.SF,
+      SF: s.SF, IBB: s.IBB, GIDP: s.GIDP,
       TB: batValue('TB', s), AVG: batValue('AVG', s), OBP: batValue('OBP', s),
       SLG: batValue('SLG', s), OPS: batValue('OPS', s),
     }));
@@ -343,6 +343,7 @@ window.LocalAPI = (function () {
         years: years.size, G: acc.G, AB: acc.AB, R: acc.R, H: acc.H,
         D2: acc['2B'], D3: acc['3B'], HR: acc.HR, RBI: acc.RBI, SB: acc.SB,
         CS: acc.CS, BB: acc.BB, SO: acc.SO, HBP: acc.HBP, SH: acc.SH, SF: acc.SF,
+        IBB: acc.IBB, GIDP: acc.GIDP,
         TB: batValue('TB', acc), AVG: batValue('AVG', acc),
         OBP: batValue('OBP', acc), SLG: batValue('SLG', acc),
         OPS: acc.AB > 0 ? batValue('OPS', acc) : null,
@@ -355,7 +356,8 @@ window.LocalAPI = (function () {
       yearID: s.yearID, stint: s.stint, teamID: s.teamID, lgID: s.lgID,
       W: s.W, L: s.L, G: s.G, GS: s.GS, CG: s.CG, SHO: s.SHO, SV: s.SV,
       IP: round1(nz(s.IPouts) / 3.0), H: s.H, ER: s.ER, HR: s.HR,
-      BB: s.BB, SO: s.SO, ERA: pitValue('ERA', s), WHIP: pitValue('WHIP', s),
+      BB: s.BB, SO: s.SO, GF: s.GF, R: s.R, WP: s.WP, HBP: s.HBP, BK: s.BK,
+      BFP: s.BFP, ERA: pitValue('ERA', s), WHIP: pitValue('WHIP', s),
     }));
     let pitchingTotals = null;
     if (pitRows.length) {
@@ -366,6 +368,7 @@ window.LocalAPI = (function () {
         years: years.size, W: acc.W, L: acc.L, G: acc.G, GS: acc.GS,
         CG: acc.CG, SHO: acc.SHO, SV: acc.SV, IPouts: acc.IPouts,
         H: acc.H, ER: acc.ER, HR: acc.HR, BB: acc.BB, SO: acc.SO,
+        GF: acc.GF, R: acc.R, WP: acc.WP, HBP: acc.HBP, BK: acc.BK, BFP: acc.BFP,
         IP: round1(nz(acc.IPouts) / 3.0),
         ERA: pitValue('ERA', acc), WHIP: pitValue('WHIP', acc),
       };

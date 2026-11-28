@@ -136,7 +136,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = 'dd984cee18b7';
+const APP_BUILD = '10f8f73d0756';
 
 /* ---------------------------------------------------------- favorites
 
@@ -420,7 +420,8 @@ async function showPlayer(pid) {
       fmtInt(s.D2), fmtInt(s.D3), fmtInt(s.HR),
       fmtRate3(s.AVG), fmtRate3(s.OBP), fmtRate3(s.SLG), fmtRate3(s.OPS),
       fmtInt(s.SB), fmtInt(s.CS), fmtInt(s.BB), fmtInt(s.SO),
-      fmtInt(s.TB), fmtInt(s.HBP), fmtInt(s.SH), fmtInt(s.SF),
+      fmtInt(s.TB), fmtInt(s.GIDP), fmtInt(s.HBP), fmtInt(s.SH), fmtInt(s.SF),
+      fmtInt(s.IBB),
     ]}));
     const t = d.battingTotals;
     if (t) rows.push({ __totals: true, cells: [
@@ -429,10 +430,11 @@ async function showPlayer(pid) {
       fmtInt(t.D2), fmtInt(t.D3), fmtInt(t.HR),
       fmtRate3(t.AVG), fmtRate3(t.OBP), fmtRate3(t.SLG), fmtRate3(t.OPS),
       fmtInt(t.SB), fmtInt(t.CS), fmtInt(t.BB), fmtInt(t.SO),
-      fmtInt(t.TB), fmtInt(t.HBP), fmtInt(t.SH), fmtInt(t.SF),
+      fmtInt(t.TB), fmtInt(t.GIDP), fmtInt(t.HBP), fmtInt(t.SH), fmtInt(t.SF),
+      fmtInt(t.IBB),
     ]});
     battingHtml += table(
-      ['Year', 'Team', 'Lg', 'G', 'AB', 'R', 'H', 'RBI', '2B', '3B', 'HR', 'AVG', 'OBP', 'SLG', 'OPS', 'SB', 'CS', 'BB', 'SO', 'TB', 'HBP', 'SH', 'SF'],
+      ['Year', 'Team', 'Lg', 'G', 'AB', 'R', 'H', 'RBI', '2B', '3B', 'HR', 'AVG', 'OBP', 'SLG', 'OPS', 'SB', 'CS', 'BB', 'SO', 'TB', 'GIDP', 'HBP', 'SH', 'SF', 'IBB'],
       rows, { txtCols: [0, 1, 2] });
   }
 
@@ -441,18 +443,22 @@ async function showPlayer(pid) {
     const rows = d.pitching.map((s) => ({ cells: [
       yearCell(s.yearID), teamCell(s.teamID, s.yearID), s.lgID || '',
       fmtInt(s.W), fmtInt(s.L), fmt2(s.ERA), fmtInt(s.G), fmtInt(s.GS),
-      fmtInt(s.CG), fmtInt(s.SHO), fmtInt(s.SV), fmtIP(s.IP), fmtInt(s.H),
-      fmtInt(s.ER), fmtInt(s.HR), fmtInt(s.BB), fmtInt(s.SO), fmt2(s.WHIP),
+      fmtInt(s.GF), fmtInt(s.CG), fmtInt(s.SHO), fmtInt(s.SV), fmtIP(s.IP),
+      fmtInt(s.H), fmtInt(s.R), fmtInt(s.ER), fmtInt(s.HR), fmtInt(s.BB),
+      fmtInt(s.SO), fmtInt(s.HBP), fmtInt(s.BK), fmtInt(s.WP), fmtInt(s.BFP),
+      fmt2(s.WHIP),
     ]}));
     const t = d.pitchingTotals;
     if (t) rows.push({ __totals: true, cells: [
       `${t.years} yrs`, '', '',
       fmtInt(t.W), fmtInt(t.L), fmt2(t.ERA), fmtInt(t.G), fmtInt(t.GS),
-      fmtInt(t.CG), fmtInt(t.SHO), fmtInt(t.SV), fmtIP(t.IP), fmtInt(t.H),
-      fmtInt(t.ER), fmtInt(t.HR), fmtInt(t.BB), fmtInt(t.SO), fmt2(t.WHIP),
+      fmtInt(t.GF), fmtInt(t.CG), fmtInt(t.SHO), fmtInt(t.SV), fmtIP(t.IP),
+      fmtInt(t.H), fmtInt(t.R), fmtInt(t.ER), fmtInt(t.HR), fmtInt(t.BB),
+      fmtInt(t.SO), fmtInt(t.HBP), fmtInt(t.BK), fmtInt(t.WP), fmtInt(t.BFP),
+      fmt2(t.WHIP),
     ]});
     pitchingHtml += table(
-      ['Year', 'Team', 'Lg', 'W', 'L', 'ERA', 'G', 'GS', 'CG', 'SHO', 'SV', 'IP', 'H', 'ER', 'HR', 'BB', 'SO', 'WHIP'],
+      ['Year', 'Team', 'Lg', 'W', 'L', 'ERA', 'G', 'GS', 'GF', 'CG', 'SHO', 'SV', 'IP', 'H', 'R', 'ER', 'HR', 'BB', 'SO', 'HBP', 'BK', 'WP', 'BFP', 'WHIP'],
       rows, { txtCols: [0, 1, 2] });
   }
 

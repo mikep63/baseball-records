@@ -109,13 +109,13 @@ def export_data():
 
     bat_cols = ["playerID", "yearID", "stint", "teamID", "lgID", "G", "AB",
                 "R", "H", "2B", "3B", "HR", "RBI", "SB", "CS", "BB", "SO",
-                "HBP", "SH", "SF"]
+                "HBP", "SH", "SF", "IBB", "GIDP"]
     write_csv("batting.csv", bat_cols,
               [[r[c] for c in bat_cols] for r in read_csv("Batting.csv")])
 
     pit_cols = ["playerID", "yearID", "stint", "teamID", "lgID", "W", "L",
                 "G", "GS", "CG", "SHO", "SV", "IPouts", "H", "ER", "HR",
-                "BB", "SO"]
+                "BB", "SO", "GF", "R", "WP", "HBP", "BK", "BFP"]
     write_csv("pitching.csv", pit_cols,
               [[r[c] for c in pit_cols] for r in read_csv("Pitching.csv")])
 
