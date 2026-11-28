@@ -566,9 +566,29 @@ window.LocalAPI = (function () {
     }).sort((x, y) => nz(y.IP) - nz(x.IP));
 
     const t = D.teams.find((r) => r.yearID === year && r.teamID === team);
+    // The franchise the club belongs to, under its current name.
+    const f = t && D.franchises.find((r) => r.franchID === t.franchID);
+    const managers = (IDX.mgrByTeamYear.get(year + '|' + team) || []).map((m) => {
+      const pe = IDX.person.get(m.playerID);
+      return { playerID: m.playerID, name: pe ? fullName(pe) : m.playerID,
+        playerMgr: m.plyrMgr === 'Y' ? 1 : 0, G: m.G, W: m.W, L: m.L };
+    });
+    // Every series the club played that October, told from its side.
+    const postseason = [];
+    for (const s of D.seriespost) {
+      if (s.yearID !== year) continue;
+      const won = s.teamIDwinner === team;
+      if (!won && s.teamIDloser !== team) continue;
+      const opponent = won ? s.teamIDloser : s.teamIDwinner;
+      const o = IDX.teamByYear.get(year + '|' + opponent);
+      postseason.push({ round: s.round, won: won ? 1 : 0, opponent,
+        wins: won ? s.wins : s.losses, losses: won ? s.losses : s.wins,
+        ties: s.ties, opponentName: o ? o.name : null });
+    }
     return {
-      team: t ? { name: t.name, W: t.W, L: t.L, Rank: t.Rank, lgID: t.lgID, divID: t.divID } : null,
-      batters, pitchers,
+      team: t ? { name: t.name, W: t.W, L: t.L, Rank: t.Rank, lgID: t.lgID, divID: t.divID,
+        franchID: t.franchID, franchName: f ? f.name : null } : null,
+      managers, postseason, batters, pitchers,
     };
   }
 

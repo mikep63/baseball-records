@@ -789,7 +789,48 @@ async function showRoster(year, teamID) {
     const div = t.divID ? ' ' + (DIV_NAMES[t.divID] || t.divID) : '';
     html += `<p class="note">${esc((t.lgID || '') + div)} · ${t.W}–${t.L},
       finished #${t.Rank} ·
-      <a class="team-link" href="#teams/${year}">← ${year} season</a></p>`;
+      <a class="team-link" href="#teams/${year}">← ${year} season</a>${
+      t.franchName ? ` · <a class="team-link" href="#franchise/${esc(t.franchID)}">${
+        esc(t.franchName)} franchise →</a>` : ''}</p>`;
+  }
+  /* Who ran the club, in the order they held the job, each opening his own
+     record. A dagger marks a player-manager, as on the franchise page. */
+  const mgrs = d.managers || [];
+  if (mgrs.length) {
+    const pct = (w, l) => (w + l) ? fmtRate3(w / (w + l)) : '—';
+    html += `<h3>${mgrs.length > 1 ? 'Managers' : 'Manager'}</h3>`;
+    html += table(['Manager', 'G', 'W', 'L', 'PCT'],
+      mgrs.map((m) => ({ cells: [
+        playerLink(m.playerID, m.name) +
+          (m.playerMgr ? '<span class="mgr-p" title="player-manager">†</span>' : ''),
+        fmtInt(m.G), fmtInt(m.W), fmtInt(m.L), pct(m.W, m.L)] })),
+      { txtCols: [0] });
+    if (mgrs.some((m) => m.playerMgr)) html += '<p class="note">† Player-manager</p>';
+  }
+  /* The club's October, a series to a row in the order they were played,
+     each opponent opening its own roster. The final is set off as on the
+     season's bracket. */
+  const post = (d.postseason || []).slice().sort((a, b) => {
+    const ia = ROUND_INFO[a.round] || [9, a.round];
+    const ib = ROUND_INFO[b.round] || [9, b.round];
+    return ia[0] - ib[0] || a.round.localeCompare(b.round);
+  });
+  if (post.length) {
+    html += '<h3>Postseason</h3>';
+    html += table(['Round', 'Opponent', 'Result', 'Games'],
+      post.map((s) => {
+        const info = ROUND_INFO[s.round] || [9, s.round];
+        let score = `${s.wins}–${s.losses}`;
+        if (s.ties) score += `, ${s.ties} tie${s.ties > 1 ? 's' : ''}`;
+        return {
+          __totals: info[0] === 4,
+          cells: [esc(info[1]),
+            `<a class="team-link" href="#team/${year}/${esc(s.opponent)}">${
+              esc(s.opponentName || s.opponent)}</a>`,
+            s.won ? 'Won' : 'Lost', score],
+        };
+      }),
+      { txtCols: [0, 1, 2] });
   }
   if (d.batters.length) {
     html += '<h3>Batters</h3>';

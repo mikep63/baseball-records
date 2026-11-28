@@ -521,9 +521,37 @@ def api_roster(q, conn):
       WHERE p.yearID = ? AND p.teamID = ?
       GROUP BY p.playerID
       ORDER BY SUM(p.IPouts) DESC''', (year, team)))
-    trow = conn.execute('SELECT name, W, L, Rank, lgID, divID FROM Teams WHERE yearID=? AND teamID=?',
+    trow = conn.execute('SELECT name, W, L, Rank, lgID, divID, franchID FROM Teams WHERE yearID=? AND teamID=?',
                         (year, team)).fetchone()
-    return {"team": dict(trow) if trow else None,
+    t = dict(trow) if trow else None
+    if t:
+        # The franchise the club belongs to, under its current name: the
+        # 1901 Orioles' page says they became the Yankees, as Lahman files them.
+        f = next((x for x in _franchises(conn) if x["franchID"] == t["franchID"]), None)
+        t["franchName"] = f["name"] if f else None
+    # Who ran the club, in the order they held the job.
+    managers = rows_to_dicts(conn.execute('''
+      SELECT m.playerID, %s AS name,
+             CASE WHEN m.plyrMgr = 'Y' THEN 1 ELSE 0 END AS playerMgr,
+             m.G, m.W, m.L
+      FROM Managers m JOIN People p ON p.playerID = m.playerID
+      WHERE m.yearID = ? AND m.teamID = ? ORDER BY m.inseason''' % full_name("p"),
+                                     (year, team)))
+    # Every series the club played that October, told from its side: the
+    # games are its wins first. Rounds are ranked by whoever displays them.
+    postseason = rows_to_dicts(conn.execute('''
+      SELECT s.round, 1 AS won, s.teamIDloser AS opponent,
+             s.wins, s.losses, s.ties,
+             (SELECT t.name FROM Teams t WHERE t.yearID = s.yearID
+                 AND t.teamID = s.teamIDloser) AS opponentName
+        FROM SeriesPost s WHERE s.yearID = ? AND s.teamIDwinner = ?
+      UNION ALL
+      SELECT s.round, 0, s.teamIDwinner, s.losses, s.wins, s.ties,
+             (SELECT t.name FROM Teams t WHERE t.yearID = s.yearID
+                 AND t.teamID = s.teamIDwinner)
+        FROM SeriesPost s WHERE s.yearID = ? AND s.teamIDloser = ?''',
+                                       (year, team, year, team)))
+    return {"team": t, "managers": managers, "postseason": postseason,
             "batters": batters, "pitchers": pitchers}
 
 
