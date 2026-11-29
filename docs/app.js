@@ -136,7 +136,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '8d2996e3956d';
+const APP_BUILD = '11a5d21c8c35';
 
 /* ---------------------------------------------------------- favorites
 

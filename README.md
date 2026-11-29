@@ -291,7 +291,7 @@ Player and team data from the
 
 The exports in `docs/data/` are **modified** derivatives — column subsets, a
 derived `careerG` column, the reconstructed franchise tables, and inducted
-Hall of Famers only — and are shared under that same licence. No statistic is
+Hall of Famers only — and are shared under that same license. No statistic is
 altered. See [LICENSE](LICENSE) for the full breakdown, and the app's About
 page for acknowledgements of the researchers behind the database.
 
