@@ -97,6 +97,33 @@ PITCHING_SOURCE = {
 LEAGUE_ORDER = "CASE {c} WHEN 'AL' THEN 0 WHEN 'NL' THEN 1 ELSE 2 END, {c}"
 
 
+# The Negro Leagues as one choice on the Leaders tab: the seven leagues
+# Lahman's readme lists as major (via SABR), its three pseudo-leagues of
+# barnstorming clubs (EAS, IND, WES), which it calls major league caliber, and
+# two small 1907-1909 codes it does not name (NAC, INT). Careers crossed these
+# leagues constantly, so a career board needs them together. The same list is
+# in static/api-local.js and BaseballKit (negroLeagues).
+NEGRO_LEAGUES = ("NNL", "ECL", "ANL", "EWL", "NSL", "NN2", "NAL",
+                 "EAS", "IND", "WES", "NAC", "INT")
+LEAGUE_GROUPS = {"NEG": NEGRO_LEAGUES}
+
+
+def line_filter(p, lg=None, franch=None):
+    """SQL and parameters keeping one league's lines (or a group's) and/or one
+    franchise's. Lines, not players: a player traded across leagues or clubs
+    counts only what he did in the one asked about."""
+    sql, params = "", []
+    if lg:
+        codes = LEAGUE_GROUPS.get(lg, (lg,))
+        sql += " AND %s.lgID IN (%s)" % (p, ", ".join("?" * len(codes)))
+        params += list(codes)
+    if franch:
+        sql += (" AND EXISTS (SELECT 1 FROM Teams ft WHERE ft.yearID = {p}.yearID"
+                " AND ft.teamID = {p}.teamID AND ft.franchID = ?)").format(p=p)
+        params.append(franch)
+    return sql, params
+
+
 def league_key(lg):
     return ({"AL": 0, "NL": 1}.get(lg, 2), lg or "")
 
@@ -753,12 +780,14 @@ def api_franchise(fid, conn):
             "seasons": seasons}
 
 
-def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None):
+def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
+             franch=None):
     """Leader query. per_season=True ranks individual seasons; else aggregates the span.
 
-    lg keeps one league's lines only: a season tile names a league's leader,
-    so the board it opens ranks that league, and a player traded across
-    leagues counts only his line in it, as the tile does."""
+    lg keeps one league's lines only (or a group's, see LEAGUE_GROUPS): a
+    season tile names a league's leader, so the board it opens ranks that
+    league, and a player traded across leagues counts only his line in it, as
+    the tile does. franch keeps one franchise's lines, across its moves."""
     if cat == "pitching":
         if stat not in PITCHING_STATS:
             raise ValueError("bad stat")
@@ -801,7 +830,7 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None):
              MIN({p}.teamID) AS teamID, {sums}{lg}
       FROM {table} {p}
       WHERE {p}.yearID BETWEEN ? AND ?{lg_filter}
-      GROUP BY {group}'''.format(lg_filter=(' AND %s.lgID = ?' % prefix) if lg else '',
+      GROUP BY {group}'''.format(lg_filter=line_filter(prefix, lg, franch)[0],
         p=prefix, year_col=('%s.yearID' % prefix) if per_season else 'NULL',
         sums=sum_cols, lg=lg_games, table=table, group=group)
 
@@ -844,7 +873,7 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None):
       WHERE %s IS NOT NULL %s
       ORDER BY value %s, x.playerID
       LIMIT ?''' % (expr, inner, expr, qual, order)
-    params = (y0, y1) + ((lg,) if lg else ()) + (limit,)
+    params = [y0, y1] + line_filter(prefix, lg, franch)[1] + [limit]
     rows = rows_to_dicts(conn.execute(sql, params))
     return rows
 
@@ -864,6 +893,7 @@ def api_history(q, conn):
         y0, y1 = y1, y0
     stat = q.get("stat", ["HR"])[0]
     cat = q.get("cat", ["batting"])[0]
+    lg, franch = _filters(q)
 
     if cat == "pitching":
         if stat not in PITCHING_STATS:
@@ -905,7 +935,7 @@ def api_history(q, conn):
                {sums}
         FROM {table} {p}
         WHERE {p}.yearID BETWEEN ? AND ?
-          AND {p}.lgID IS NOT NULL AND {p}.lgID <> ''
+          AND {p}.lgID IS NOT NULL AND {p}.lgID <> ''{filt}
         GROUP BY {p}.yearID, {p}.lgID, {p}.playerID),
       v AS (
         SELECT agg.*, MAX(sched.g, {floor}) AS bar
@@ -926,7 +956,7 @@ def api_history(q, conn):
       ORDER BY r.yearID DESC, {league_order}, name""".format(league_order=LEAGUE_ORDER.format(c="r.lgID"),
         decided=DECIDED, haslg=has_lg("t"), p=prefix, sums=sum_cols,
         table=table, floor=MIN_SCHEDULE, expr=expr, order=order, qual=qual,
-        src=src, nonzero=nonzero)
+        src=src, nonzero=nonzero, filt=line_filter(prefix, lg, franch)[0])
 
     # playerID travels with the name. The query already had it; without it in
     # the response the one destination a leader board owes a reader — the
@@ -935,7 +965,8 @@ def api_history(q, conn):
         return {"playerID": r["playerID"], "name": r["name"], "teamID": r["teamID"]}
 
     out = []
-    for r in conn.execute(sql, (y0, y1, y0, y1, y0, y1)):
+    params = [y0, y1, y0, y1, y0, y1] + line_filter(prefix, lg, franch)[1]
+    for r in conn.execute(sql, params):
         key = (r["yearID"], r["lgID"])
         if out and (out[-1]["yearID"], out[-1]["lgID"]) == key:
             out[-1]["leaders"].append(leader(r))
@@ -944,7 +975,16 @@ def api_history(q, conn):
             out.append({"yearID": r["yearID"], "lgID": r["lgID"],
                         "value": r["value"], "tied": 1,
                         "leaders": [leader(r)]})
-    return {"rows": out, "stat": stat, "cat": cat, "start": y0, "end": y1}
+    return {"rows": out, "stat": stat, "cat": cat, "start": y0, "end": y1,
+            "lg": lg, "franch": franch}
+
+
+FEW_QUALIFIERS = 10
+
+
+def _filters(q):
+    """The Leaders tab's league and franchise choices, both optional."""
+    return (q.get("lg", [""])[0] or None, q.get("franch", [""])[0] or None)
 
 
 def api_leaders(q, conn):
@@ -952,9 +992,11 @@ def api_leaders(q, conn):
     stat = q.get("stat", ["HR"])[0]
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
-    lg = q.get("lg", [""])[0] or None
-    rows = _leaders(conn, cat, stat, year, year, limit, per_season=True, lg=lg)
-    return {"leaders": rows, "stat": stat, "cat": cat, "year": year, "lg": lg}
+    lg, franch = _filters(q)
+    rows = _leaders(conn, cat, stat, year, year, limit, per_season=True,
+                    lg=lg, franch=franch)
+    return {"leaders": rows, "stat": stat, "cat": cat, "year": year, "lg": lg,
+            "franch": franch}
 
 
 def api_best_seasons(q, conn):
@@ -971,8 +1013,11 @@ def api_best_seasons(q, conn):
     stat = q.get("stat", ["HR"])[0]
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
-    rows = _leaders(conn, cat, stat, y0, y1, limit, per_season=True)
-    return {"leaders": rows, "stat": stat, "cat": cat, "start": y0, "end": y1}
+    lg, franch = _filters(q)
+    rows = _leaders(conn, cat, stat, y0, y1, limit, per_season=True,
+                    lg=lg, franch=franch)
+    return {"leaders": rows, "stat": stat, "cat": cat, "start": y0, "end": y1,
+            "lg": lg, "franch": franch}
 
 
 def api_leaders_range(q, conn):
@@ -983,8 +1028,19 @@ def api_leaders_range(q, conn):
     stat = q.get("stat", ["HR"])[0]
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
-    rows = _leaders(conn, cat, stat, y0, y1, limit, per_season=False)
-    return {"leaders": rows, "stat": stat, "cat": cat, "start": y0, "end": y1}
+    lg, franch = _filters(q)
+    # Rate leaders over a span need a field to rank. Narrowed to one club or
+    # one league, a career board of three qualifiers would crown whoever
+    # happened to stay long enough, so with a filter on, a rate board appears
+    # only when at least 10 players qualify. 128 of 203 franchises lasted
+    # four seasons or fewer and none of them has a 3,000 PA batter.
+    rows = _leaders(conn, cat, stat, y0, y1, max(limit, FEW_QUALIFIERS),
+                    per_season=False, lg=lg, franch=franch)
+    rate = stat in (RATE_PITCHING if cat == "pitching" else RATE_BATTING)
+    few = bool((lg or franch) and rate and len(rows) < FEW_QUALIFIERS)
+    return {"leaders": [] if few else rows[:limit], "stat": stat, "cat": cat,
+            "start": y0, "end": y1, "lg": lg, "franch": franch,
+            "fewQualifiers": few}
 
 
 ROUTES = {

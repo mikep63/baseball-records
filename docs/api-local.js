@@ -610,8 +610,28 @@ window.LocalAPI = (function () {
     };
   }
 
-  /* lg keeps one league's lines only, as a season tile counts them. */
-  function leaders(cat, stat, y0, y1, limit, perSeason, lg) {
+  /* The Negro Leagues as one Leaders choice: NEGRO_LEAGUES in app.py. */
+  const LEAGUE_GROUPS = {
+    NEG: ['NNL', 'ECL', 'ANL', 'EWL', 'NSL', 'NN2', 'NAL', 'EAS', 'IND', 'WES', 'NAC', 'INT'],
+  };
+
+  /* A test for one stat line: in this league (or group) and/or with this
+     franchise. line_filter in app.py. */
+  function lineFilter(lg, franch) {
+    const lgs = lg ? new Set(LEAGUE_GROUPS[lg] || [lg]) : null;
+    return (r) => {
+      if (lgs && !lgs.has(r.lgID)) return false;
+      if (franch) {
+        const t = IDX.teamByYear.get(r.yearID + '|' + r.teamID);
+        if (!t || t.franchID !== franch) return false;
+      }
+      return true;
+    };
+  }
+
+  /* lg keeps one league's lines (or a group's), as a season tile counts them;
+     franch keeps one franchise's. */
+  function leaders(cat, stat, y0, y1, limit, perSeason, lg, franch) {
     const pitching = cat === 'pitching';
     const stats = pitching ? PITCHING_STATS : BATTING_STATS;
     if (!(stat in stats)) throw new Error('bad stat');
@@ -620,11 +640,12 @@ window.LocalAPI = (function () {
     const valueFn = pitching ? pitValue : batValue;
     const isRate = (pitching ? RATE_PITCHING : RATE_BATTING).includes(stat);
     const asc = ASCENDING.includes(stat);
+    const keep = lineFilter(lg, franch);
 
     const agg = new Map();
     for (const r of rows) {
       if (r.yearID < y0 || r.yearID > y1) continue;
-      if (lg && r.lgID !== lg) continue;
+      if (!keep(r)) continue;
       const key = perSeason ? r.playerID + '|' + r.yearID : r.playerID;
       let a = agg.get(key);
       if (!a) {
@@ -845,6 +866,8 @@ window.LocalAPI = (function () {
     const valueFn = pitching ? pitValue : batValue;
     const isRate = (pitching ? RATE_PITCHING : RATE_BATTING).includes(stat);
     const asc = ASCENDING.includes(stat);
+    const lg = q.lg || null, franch = q.franch || null;
+    const keep = lineFilter(lg, franch);
 
     const srcCol = (pitching ? PITCHING_SOURCE : BATTING_SOURCE)[stat];
     const recorded = new Set();   // "year|lg" that kept this column at all
@@ -853,7 +876,10 @@ window.LocalAPI = (function () {
     for (const r of src) {
       if (r.yearID < y0 || r.yearID > y1 || !r.lgID) continue;
       const lgKey = r.yearID + '|' + r.lgID;
+      // Whether a league kept the column is the league's, so it is read
+      // before the filter narrows the lines.
       if (r[srcCol] != null) recorded.add(lgKey);
+      if (!keep(r)) continue;
       const k = lgKey + '|' + r.playerID;
       let a = agg.get(k);
       if (!a) {
@@ -898,15 +924,16 @@ window.LocalAPI = (function () {
       leaders: e.rows.map(named).sort((x, y) => (x.name < y.name ? -1 : 1)),
     }));
     out.sort((a, b) => b.yearID - a.yearID || leagueCompare(a.lgID, b.lgID));
-    return { rows: out, stat, cat, start: y0, end: y1 };
+    return { rows: out, stat, cat, start: y0, end: y1, lg, franch };
   }
 
   function apiLeaders(q) {
     const year = +q.year || 0;
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
-    const lg = q.lg || null;
-    return { leaders: leaders(cat, stat, year, year, limit, true, lg), stat, cat, year, lg };
+    const lg = q.lg || null, franch = q.franch || null;
+    return { leaders: leaders(cat, stat, year, year, limit, true, lg, franch),
+      stat, cat, year, lg, franch };
   }
 
   /* Best individual seasons in a span — one row per player-season. The other
@@ -917,15 +944,26 @@ window.LocalAPI = (function () {
     if (y1 < y0) { const t = y0; y0 = y1; y1 = t; }
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
-    return { leaders: leaders(cat, stat, y0, y1, limit, true), stat, cat, start: y0, end: y1 };
+    const lg = q.lg || null, franch = q.franch || null;
+    return { leaders: leaders(cat, stat, y0, y1, limit, true, lg, franch),
+      stat, cat, start: y0, end: y1, lg, franch };
   }
+
+  const FEW_QUALIFIERS = 10;
 
   function apiLeadersRange(q) {
     let y0 = +q.start || 0, y1 = +q.end || 0;
     if (y1 < y0) { const t = y0; y0 = y1; y1 = t; }
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
-    return { leaders: leaders(cat, stat, y0, y1, limit, false), stat, cat, start: y0, end: y1 };
+    const lg = q.lg || null, franch = q.franch || null;
+    // With a filter on, a rate board over a span needs 10 qualifiers: the
+    // reason is in api_leaders_range in app.py.
+    const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch);
+    const rate = (cat === 'pitching' ? RATE_PITCHING : RATE_BATTING).includes(stat);
+    const few = !!((lg || franch) && rate && rows.length < FEW_QUALIFIERS);
+    return { leaders: few ? [] : rows.slice(0, limit), stat, cat, start: y0, end: y1,
+      lg, franch, fewQualifiers: few };
   }
 
   /* ---------------------------------------------------- dispatch */

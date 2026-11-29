@@ -225,8 +225,10 @@ function route() {
   if (parts[0] === 'franchises') showFranchiseList();
   if (parts[0] === 'favorites') showFavorites();
   if (parts[0] === 'about') showAbout();
-  // #leaders/<year>/<cat>/<stat> — where the season dashboard tiles point
-  if (parts[0] === 'leaders' && parts[1]) openLeaders(+parts[1], parts[2], parts[3], parts[4]);
+  // #leaders/club/<franchID> — a franchise page's "Franchise leaders"
+  if (parts[0] === 'leaders' && parts[1] === 'club') openClubLeaders(parts[2]);
+  // #leaders/<year>/<cat>/<stat>/<lg> — where the season dashboard tiles point
+  else if (parts[0] === 'leaders' && parts[1]) openLeaders(+parts[1], parts[2], parts[3], parts[4]);
   if (parts[0] === 'leaders' && !parts[1]) closeFixedLeaders();
   window.scrollTo(0, 0);
 }
@@ -984,7 +986,8 @@ async function showFranchise(fid) {
         ${fmtInt(f.W)}–${fmtInt(f.L)} (${pct}) ·
         ${f.nameCount} name${f.nameCount > 1 ? 's' : ''}</p>
       <div class="badges">${badges.join('')}</div>
-      <p class="note"><a class="team-link" href="#franchises">← all franchises</a></p>
+      <p class="note"><a class="team-link" href="#franchises">← all franchises</a> ·
+        <a class="team-link" href="#leaders/club/${esc(fid)}">Franchise leaders →</a></p>
     </div>`;
 
   // The ballparks, not the name: the Marlins were branded Florida then Miami
@@ -1153,6 +1156,11 @@ function initLeaders() {
   fillDecades();
   fillStats($('#lead-stat'), 'batting', 'HR');
   initEras();
+  fillLeagues();
+  fillFranchises();
+  // One pick is the whole question, so each runs at once, as an era does.
+  $('#lead-league').addEventListener('change', runLeaders);
+  $('#lead-franch').addEventListener('change', runLeaders);
   $('#lead-cat').addEventListener('change', () =>
     fillStats($('#lead-stat'), $('#lead-cat').value,
       $('#lead-cat').value === 'pitching' ? 'W' : 'HR'));
@@ -1170,6 +1178,83 @@ function initLeaders() {
   });
   syncLeaderControls();
   runLeaders();
+}
+
+/* The League menu: the two majors, the Negro Leagues together and then one
+   by one (careers crossed them, so the group is the one most boards want),
+   and the early majors. Names are Lahman's, from its readme; the two codes it
+   does not name stay codes. NEG is LEAGUE_GROUPS in app.py. */
+const LEAGUE_MENU = [
+  ['', 'All leagues'], ['AL', 'American League'], ['NL', 'National League'],
+  ['Negro Leagues', [
+    ['NEG', 'All Negro Leagues'],
+    ['NNL', 'Negro National League I (1920–1931)'],
+    ['ECL', 'Eastern Colored League (1923–1928)'],
+    ['ANL', 'American Negro League (1929)'],
+    ['EWL', 'East-West League (1932)'],
+    ['NSL', 'Negro Southern League (1932)'],
+    ['NN2', 'Negro National League II (1933–1948)'],
+    ['NAL', 'Negro American League (1937–1948)'],
+    ['EAS', 'Eastern Independent Clubs'],
+    ['IND', 'Independent Clubs'],
+    ['WES', 'Western Independent Clubs'],
+    ['NAC', 'NAC (1907–1908)'],
+    ['INT', 'INT (1909)'],
+  ]],
+  ['Early major leagues', [
+    ['NA', 'National Association (1871–1875)'],
+    ['AA', 'American Association (1882–1891)'],
+    ['UA', 'Union Association (1884)'],
+    ['PL', 'Players League (1890)'],
+    ['FL', 'Federal League (1914–1915)'],
+  ]],
+];
+const LEAGUE_NAMES = Object.fromEntries(LEAGUE_MENU.flatMap((e) =>
+  Array.isArray(e[1]) ? e[1] : [e]));
+
+function fillLeagues() {
+  const opt = ([v, label]) => `<option value="${v}">${esc(label)}</option>`;
+  $('#lead-league').innerHTML = LEAGUE_MENU.map((e) => Array.isArray(e[1])
+    ? `<optgroup label="${esc(e[0])}">${e[1].map(opt).join('')}</optgroup>`
+    : opt(e)).join('');
+}
+
+/* Every franchise, under its current name: the clubs playing today first. */
+async function fillFranchises() {
+  if (!FRANCHISES) FRANCHISES = (await api('franchises')).franchises;
+  const sel = $('#lead-franch');
+  const keep = sel.value;
+  const opt = (f) => `<option value="${esc(f.franchID)}">${esc(f.name)}</option>`;
+  const active = FRANCHISES.filter((f) => f.active === 'Y');
+  const former = FRANCHISES.filter((f) => f.active !== 'Y');
+  sel.innerHTML = '<option value="">All franchises</option>' +
+    `<optgroup label="Active">${active.map(opt).join('')}</optgroup>` +
+    `<optgroup label="Former">${former.map(opt).join('')}</optgroup>`;
+  sel.value = keep;
+}
+
+/* A franchise page's "Franchise leaders": the Leaders tab, with the club
+   chosen and every other setting as the reader left it. */
+async function openClubLeaders(fid) {
+  closeFixedLeaders();
+  await fillFranchises();
+  if (!FRANCHISES.some((f) => f.franchID === fid)) return;
+  $('#lead-franch').value = fid;
+  runLeaders();
+}
+
+/* The query string and the heading suffix for the League and Franchise
+   menus. A tile's board has its own league and no franchise. */
+function leaderFilters() {
+  if (leadSaved) return { qs: leadLeague ? '&lg=' + leadLeague : '', label: '', on: false };
+  const lg = $('#lead-league').value, fr = $('#lead-franch').value;
+  const club = fr && FRANCHISES ? (FRANCHISES.find((f) => f.franchID === fr) || {}).name : '';
+  const names = [club, lg ? LEAGUE_NAMES[lg] : ''].filter(Boolean);
+  return {
+    qs: (lg ? '&lg=' + encodeURIComponent(lg) : '') + (fr ? '&franch=' + encodeURIComponent(fr) : ''),
+    label: names.length ? ' — ' + names.join(', ') : '',
+    on: !!(lg || fr), club: !!fr,
+  };
 }
 
 /* Show only the year pickers the current span needs. */
@@ -1222,7 +1307,7 @@ async function runLeaders() {
   if (mode === 'year') {
     const year = $('#lead-year').value;
     const lg = leadSaved ? leadLeague : '';
-    path = `leaders?year=${year}&stat=${stat}&cat=${cat}&limit=${limit}${lg ? '&lg=' + lg : ''}`;
+    path = `leaders?year=${year}&stat=${stat}&cat=${cat}&limit=${limit}`;
     heading = `${year} ${lg ? lg + ' ' : ''}${label} Leaders`;
     qualNote = 'Rate stats require qualifying playing time (≈3.1 plate appearances or 1 inning pitched per team game).';
   } else if (mode === 'season') {
@@ -1286,14 +1371,26 @@ async function runLeaders() {
       : 'Rate stats require minimum playing time over the span (400 plate appearances or 130 innings pitched per year, capped at 3,000 PA / 1,000 IP).';
   }
 
+  const filt = leaderFilters();
+  path += filt.qs;
+  heading += filt.label;
   note.innerHTML = isRate ? qualNote : '';
   el.innerHTML = '<p class="loading">Crunching…</p>';
   const d = await api(path);
 
   let html = `<h2>${esc(heading)}</h2>`;
+  // Narrowed to a club or a league, a span may have no seasons at all (the
+  // Yankees in the NL), which is a different answer from nobody qualifying.
+  const nothing = filt.on
+    ? `Nothing on record for this ${filt.club ? 'club' : 'league'}${filt.club && $('#lead-league').value ? ' in this league' : ''} in this span.`
+    : null;
+  if (d.fewQualifiers) {
+    el.innerHTML = html + `<p class="note">Too few careers ${filt.club ? 'with this club' : 'in this league'} for rate leaders: fewer than 10 players reach the minimum playing time. Counting stats, Best Seasons and Year by Year still rank every player.</p>`;
+    return;
+  }
   if (mode === 'history') {
     if (!d.rows.length) {
-      el.innerHTML = html + '<p class="note">No qualifying players in this span.</p>';
+      el.innerHTML = html + `<p class="note">${nothing || 'No qualifying players in this span.'}</p>`;
       return;
     }
     // The holder is the link and nothing else is, as on every other board.
@@ -1314,8 +1411,8 @@ async function runLeaders() {
   }
   if (!d.leaders.length) {
     // rate stats in a thin season can leave nobody over the qualifier
-    el.innerHTML = html + `<p class="note">No qualifying players${isRate
-      ? ' — nobody reached the minimum playing time that season.' : '.'}</p>`;
+    el.innerHTML = html + `<p class="note">${isRate || !nothing ? `No qualifying players${isRate
+      ? ' — nobody reached the minimum playing time.' : '.'}` : nothing}</p>`;
     return;
   }
   if (mode === 'season') {
