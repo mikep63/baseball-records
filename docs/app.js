@@ -91,7 +91,8 @@ function fmtIP(v) { return v == null ? '—' : v.toFixed(1); }
 
 function fmtStat(stat, v) {
   if (v == null) return '—';
-  if (['AVG', 'OBP', 'SLG', 'OPS'].includes(stat)) return fmtRate3(v);
+  if (['AVG', 'OBP', 'SLG', 'OPS', 'WPCT', 'FP'].includes(stat)) return fmtRate3(v);
+  if (stat === 'attendance') return Math.round(v).toLocaleString('en-US');
   if (['ERA', 'WHIP'].includes(stat)) return fmt2(v);
   if (stat === 'IP') return fmtIP(v);
   return fmtInt(Math.round(v));
@@ -136,7 +137,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '11a5d21c8c35';
+const APP_BUILD = 'a31c137b1b5e';
 
 /* ---------------------------------------------------------- favorites
 
@@ -228,7 +229,8 @@ function route() {
   // #leaders/club/<franchID> — a franchise page's "Franchise leaders"
   if (parts[0] === 'leaders' && parts[1] === 'club') openClubLeaders(parts[2]);
   // #leaders/<year>/<cat>/<stat>/<lg> — where the season dashboard tiles point
-  else if (parts[0] === 'leaders' && parts[1]) openLeaders(+parts[1], parts[2], parts[3], parts[4]);
+  // (a sixth part, "teams", is a season page's team tile)
+  else if (parts[0] === 'leaders' && parts[1]) openLeaders(+parts[1], parts[2], parts[3], parts[4], parts[5]);
   if (parts[0] === 'leaders' && !parts[1]) closeFixedLeaders();
   window.scrollTo(0, 0);
 }
@@ -246,7 +248,7 @@ let leadSaved = null;
 let leadLeague = '';
 
 function leaderControls() {
-  return { mode: $('#lead-mode').value, year: $('#lead-year').value,
+  return { who: leadWho, mode: $('#lead-mode').value, year: $('#lead-year').value,
            cat: $('#lead-cat').value, stat: $('#lead-stat').value,
            limit: $('#lead-limit').value };
 }
@@ -257,6 +259,7 @@ function closeFixedLeaders() {
   leadSaved = null;
   leadLeague = '';
   $('#tab-leaders').classList.remove('fixed');
+  setWho(s.who);
   $('#lead-mode').value = s.mode;
   $('#lead-year').value = s.year;
   $('#lead-cat').value = s.cat;
@@ -267,15 +270,19 @@ function closeFixedLeaders() {
   runLeaders();
 }
 
-function openLeaders(year, cat, stat, lg) {
+/* who is 'teams' for a season page's team tiles (1.4); otherwise players. */
+function openLeaders(year, cat, stat, lg, who) {
   if (!META || !(year >= META.minYear && year <= META.maxYear)) return;
-  const c = cat === 'pitching' ? 'pitching' : 'batting';
-  const stats = c === 'pitching' ? META.pitchingStats : META.battingStats;
-  const s = stat in stats ? stat : (c === 'pitching' ? 'W' : 'HR');
+  const w = who === 'teams' ? 'teams' : 'players';
+  const cats = categories(w);
+  const c = cats.includes(cat) ? cat : 'batting';
+  const stats = statsFor(w, c);
+  const s = stat in stats ? stat : Object.keys(stats)[0];
   if (!leadSaved) leadSaved = leaderControls();
   $('#tab-leaders').classList.add('fixed');
   leadLeague = /^[A-Z0-9]{2,3}$/.test(lg || '') ? lg : '';
-  $('#lead-fixed').textContent = `Single Year · ${year}${leadLeague ? ' · ' + leadLeague : ''}`;
+  $('#lead-fixed').textContent = `${w === 'teams' ? 'Teams · ' : ''}Single Year · ${year}${leadLeague ? ' · ' + leadLeague : ''}`;
+  setWho(w);
   $('#lead-mode').value = 'year';
   $('#lead-year').value = year;
   $('#lead-limit').value = '50';
@@ -1111,8 +1118,51 @@ function fillYears(sel, selected) {
   sel.innerHTML = opts.join('');
 }
 
+/* Players or Teams (1.4): the Leaders tab ranks either. Teams have their
+   own stat list, with fielding and club groups that players lack. */
+let leadWho = 'players';
+const CATEGORY_LABELS = { batting: 'Batting', pitching: 'Pitching', fielding: 'Fielding', club: 'Club' };
+
+function categories(who) {
+  return who === 'teams' ? Object.keys(META.teamStats) : ['batting', 'pitching'];
+}
+
+function statsFor(who, cat) {
+  if (who === 'teams') return META.teamStats[cat] || META.teamStats.batting;
+  return cat === 'pitching' ? META.pitchingStats : META.battingStats;
+}
+
+/* Light the button and offer that side's categories, keeping the category
+   where both have it. */
+function setWho(who) {
+  leadWho = who === 'teams' ? 'teams' : 'players';
+  Array.from($('#lead-who').children).forEach((c) =>
+    c.classList.toggle('on', c.dataset.who === leadWho));
+  const keep = $('#lead-cat').value;
+  const cats = categories(leadWho);
+  $('#lead-cat').innerHTML = cats.map((c) =>
+    `<option value="${c}">${CATEGORY_LABELS[c]}</option>`).join('');
+  $('#lead-cat').value = cats.includes(keep) ? keep : 'batting';
+  // Career is a franchise's total over the span for teams.
+  $('#lead-mode').querySelector('option[value="career"]').textContent =
+    leadWho === 'teams' ? 'Franchise Totals' : 'Career';
+}
+
+function initWho() {
+  $('#lead-who').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-who]');
+    if (!b || b.dataset.who === leadWho) return;
+    const stat = $('#lead-stat').value;
+    setWho(b.dataset.who);
+    const stats = statsFor(leadWho, $('#lead-cat').value);
+    fillStats($('#lead-stat'), $('#lead-cat').value, stat in stats ? stat : Object.keys(stats)[0]);
+    syncLeaderControls();
+    runLeaders();
+  });
+}
+
 function fillStats(sel, cat, selected) {
-  const stats = cat === 'pitching' ? META.pitchingStats : META.battingStats;
+  const stats = statsFor(leadWho, cat);
   sel.innerHTML = Object.entries(stats).map(([k, label]) =>
     `<option value="${k}"${k === selected ? ' selected' : ''}>${label} (${k})</option>`).join('');
 }
@@ -1154,16 +1204,23 @@ function initLeaders() {
   fillYears($('#lead-start'), 1990);
   fillYears($('#lead-end'), 1999);
   fillDecades();
+  setWho('players');
   fillStats($('#lead-stat'), 'batting', 'HR');
+  initWho();
   initEras();
   fillLeagues();
   fillFranchises();
   // One pick is the whole question, so each runs at once, as an era does.
   $('#lead-league').addEventListener('change', runLeaders);
   $('#lead-franch').addEventListener('change', runLeaders);
-  $('#lead-cat').addEventListener('change', () =>
-    fillStats($('#lead-stat'), $('#lead-cat').value,
-      $('#lead-cat').value === 'pitching' ? 'W' : 'HR'));
+  // A new category opens on its headline stat: home runs, wins, or for a
+  // team's pitching ERA, its fielding percentage, its wins.
+  $('#lead-cat').addEventListener('change', () => {
+    const cat = $('#lead-cat').value;
+    const first = leadWho === 'teams' ? (cat === 'batting' ? 'HR' : Object.keys(statsFor('teams', cat))[0])
+      : (cat === 'pitching' ? 'W' : 'HR');
+    fillStats($('#lead-stat'), cat, first);
+  });
   $('#lead-mode').addEventListener('change', () => {
     syncLeaderControls();
     runLeaders();
@@ -1300,15 +1357,17 @@ async function runLeaders() {
   const limit = $('#lead-limit').value;
   const el = $('#lead-results');
   const note = $('#lead-note');
-  const label = (cat === 'pitching' ? META.pitchingStats : META.battingStats)[stat];
-  const isRate = META.rateStats.includes(stat);
+  const teams = leadWho === 'teams';
+  const label = statsFor(leadWho, cat)[stat];
+  const isRate = teams ? META.teamRateStats.includes(stat) : META.rateStats.includes(stat);
+  const T = teams ? 'Team ' : '';
 
   let path, heading, qualNote;
   if (mode === 'year') {
     const year = $('#lead-year').value;
     const lg = leadSaved ? leadLeague : '';
     path = `leaders?year=${year}&stat=${stat}&cat=${cat}&limit=${limit}`;
-    heading = `${year} ${lg ? lg + ' ' : ''}${label} Leaders`;
+    heading = `${year} ${lg ? lg + ' ' : ''}${T}${label} Leaders`;
     qualNote = 'Rate stats require qualifying playing time (≈3.1 plate appearances or 1 inning pitched per team game).';
   } else if (mode === 'season') {
     let start, end, suffix;
@@ -1328,7 +1387,7 @@ async function runLeaders() {
         : ` (${LEAD_ERAS.find((x) => x.id === leadEra).label})`;
     }
     path = `best_seasons?start=${start}&end=${end}&stat=${stat}&cat=${cat}&limit=${limit}`;
-    heading = `Best Seasons: ${label}${suffix}`;
+    heading = `Best ${T}Seasons: ${label}${suffix}`;
     qualNote = 'Rate stats require qualifying playing time in that season (≈3.1 plate appearances or 1 inning pitched per game the player\'s league played).';
   } else if (mode === 'history') {
     const r = leadEra === 'custom'
@@ -1340,13 +1399,13 @@ async function runLeaders() {
       return;
     }
     path = `history?start=${r.start}&end=${r.end}&stat=${stat}&cat=${cat}`;
-    heading = `Year by Year: ${label}`;
+    heading = `Year by Year: ${T}${label}`;
     qualNote = 'Rate stats require qualifying playing time in that season (≈3.1 plate appearances or 1 inning pitched per game the league scheduled).';
   } else if (mode === 'decade') {
     const d = +$('#lead-decade').value;
     const s = decadeSpan(d);
     path = `leaders_range?start=${s.start}&end=${s.end}&stat=${stat}&cat=${cat}&limit=${limit}`;
-    heading = `${label} Leaders, ${decadeLabel(d)}`;
+    heading = teams ? `${label} by Franchise, ${decadeLabel(d)}` : `${label} Leaders, ${decadeLabel(d)}`;
     qualNote = 'Rate stats require minimum playing time over the span (400 plate appearances or 130 innings pitched per year, capped at 3,000 PA / 1,000 IP).';
   } else if (mode === 'range') {
     const start = $('#lead-start').value, end = $('#lead-end').value;
@@ -1356,7 +1415,7 @@ async function runLeaders() {
       return;
     }
     path = `leaders_range?start=${start}&end=${end}&stat=${stat}&cat=${cat}&limit=${limit}`;
-    heading = `${label} Leaders, ${start}–${end}`;
+    heading = teams ? `${label} by Franchise, ${start}–${end}` : `${label} Leaders, ${start}–${end}`;
     qualNote = 'Rate stats require minimum playing time over the span (400 plate appearances or 130 innings pitched per year, capped at 3,000 PA / 1,000 IP).';
   } else {
     // A cutoff, so the counting stats are not decided by whoever played most
@@ -1365,20 +1424,38 @@ async function runLeaders() {
     const suffix = leadEra === 'all' ? ''
       : ` (${LEAD_ERAS.find((x) => x.id === leadEra).label})`;
     path = `leaders_range?start=${r.start}&end=${r.end}&stat=${stat}&cat=${cat}&limit=${limit}`;
-    heading = `Career ${label} Leaders${suffix}`;
+    heading = teams ? `${label} by Franchise${leadEra === 'all' ? ', All Seasons' : suffix}` : `Career ${label} Leaders${suffix}`;
     qualNote = leadEra === 'all'
       ? 'Rate stats require a full career of playing time (3,000 plate appearances or 1,000 innings pitched).'
       : 'Rate stats require minimum playing time over the span (400 plate appearances or 130 innings pitched per year, capped at 3,000 PA / 1,000 IP).';
   }
 
+  const spanTotal = ['decade', 'range', 'career'].includes(mode);
+  if (teams) {
+    path += '&who=teams';
+    qualNote = spanTotal
+      ? 'Rates count a franchise with at least 40 games decided (wins plus losses) in the span.'
+      : 'Rates count a team only in a season of at least 40 games decided (wins plus losses), the floor the player boards use for short league seasons.';
+  }
   const filt = leaderFilters();
   path += filt.qs;
   heading += filt.label;
   note.innerHTML = isRate ? qualNote : '';
+  // Lahman's team records have no putouts or assists, so fielding
+  // percentage can't be totaled over a span.
+  if (teams && spanTotal && META.teamSeasonOnly.includes(stat)) {
+    note.innerHTML = '';
+    el.innerHTML = `<h2>${esc(heading)}</h2><p class="note">${esc(label)} is ranked season by season only: Lahman's team records have no putouts or assists to total over a span. Try Season, Single Year or Year by Year.</p>`;
+    return;
+  }
   el.innerHTML = '<p class="loading">Crunching…</p>';
   const d = await api(path);
 
   let html = `<h2>${esc(heading)}</h2>`;
+  if (teams) {
+    el.innerHTML = html + teamBoard(mode, d, label, stat, filt);
+    return;
+  }
   // Narrowed to a club or a league, a span may have no seasons at all (the
   // Yankees in the NL), which is a different answer from nobody qualifying.
   const nothing = filt.on
@@ -1451,6 +1528,53 @@ async function runLeaders() {
     }
   }
   el.innerHTML = html;
+}
+
+/* A team board (1.4). A season row is the club that year, opening its season
+   page; a span row is the franchise under its current name, opening its
+   history, with how many seasons it played in the span. */
+function teamSeasonLink(yearID, teamID, name, withYear) {
+  return `<a class="team-link" href="#team/${yearID}/${esc(teamID)}">${withYear ? yearID + ' ' : ''}${esc(name)}</a>`;
+}
+
+function teamBoard(mode, d, label, stat, filt) {
+  const nothing = filt.on
+    ? `Nothing on record for this ${filt.club ? 'club' : 'league'}${filt.club && $('#lead-league').value ? ' in this league' : ''} in this span.`
+    : `No teams on record for this span.`;
+  if (mode === 'history') {
+    if (!d.rows.length) return `<p class="note">${nothing}</p>`;
+    return table(['Year', 'Lg', 'Team', label],
+      d.rows.map((r) => ({ cells: [
+        r.yearID,
+        esc(r.lgID),
+        r.tied > 2 ? `<span class="tile-tied">${r.tied} tied</span>`
+          : r.leaders.map((t) => teamSeasonLink(r.yearID, t.teamID, t.name, false)).join(' / '),
+        `<strong>${fmtStat(stat, r.value)}</strong>`] })),
+      { txtCols: [0, 1, 2] }) + `<p class="note">${d.rows.length} league-seasons, ${d.start}–${d.end}.</p>`;
+  }
+  if (!d.leaders.length) return `<p class="note">${nothing}</p>`;
+  if (mode === 'season' || mode === 'year') {
+    return table(['#', 'Team', 'Lg', label],
+      d.leaders.map((r, i) => ({ cells: [
+        `<span class="rank-num">${i + 1}</span>`,
+        teamSeasonLink(r.yearID, r.teamID, r.name, mode === 'season'),
+        esc(r.lgID),
+        `<strong>${fmtStat(stat, r.value)}</strong>`] })),
+      { txtCols: [1, 2] });
+  }
+  let html = table(['#', 'Franchise', 'Seasons', 'Span', label],
+    d.leaders.map((r, i) => ({ cells: [
+      `<span class="rank-num">${i + 1}</span>`,
+      `<a class="team-link" href="#franchise/${esc(r.franchID)}">${esc(r.name)}</a>`,
+      fmtInt(r.nyears),
+      r.firstYear === r.lastYear ? `${r.firstYear}` : `${r.firstYear}–${r.lastYear}`,
+      `<strong>${fmtStat(stat, r.value)}</strong>`] })),
+    { txtCols: [1, 3] });
+  if (d.unrecorded) {
+    html += `<p class="note">${d.unrecorded} franchise${d.unrecorded > 1 ? 's are' : ' is'} left out:
+      Lahman doesn't have this figure for every one of ${d.unrecorded > 1 ? 'their' : 'its'} seasons in this span, so a total would run short.</p>`;
+  }
+  return html;
 }
 
 /* ---------------------------------------------------------- about tab */

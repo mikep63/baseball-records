@@ -108,6 +108,98 @@ NEGRO_LEAGUES = ("NNL", "ECL", "ANL", "EWL", "NSL", "NN2", "NAL",
 LEAGUE_GROUPS = {"NEG": NEGRO_LEAGUES}
 
 
+# ---------------------------------------------------------------- team stats
+# Team boards (1.4) rank Lahman's Teams table as published. Its totals differ
+# from the sum of the players' lines in a few dozen cases (three home run
+# totals, 55 stolen base totals, mostly before 1925), and a team board is
+# about the club's own line. Four groups, in menu order. The keys are Teams
+# columns, except the rates, which are computed from them.
+TEAM_STATS = {
+    "batting": {
+        "R": "Runs", "H": "Hits", "2B": "Doubles", "3B": "Triples",
+        "HR": "Home Runs", "AVG": "Batting Average", "OBP": "On-Base %",
+        "SLG": "Slugging %", "SB": "Stolen Bases", "CS": "Caught Stealing",
+        "BB": "Walks", "SO": "Strikeouts", "HBP": "Hit by Pitch",
+        "SF": "Sacrifice Flies",
+    },
+    "pitching": {
+        "ERA": "ERA", "RA": "Runs Allowed", "ER": "Earned Runs",
+        "CG": "Complete Games", "SHO": "Shutouts", "SV": "Saves",
+        "IP": "Innings Pitched", "HA": "Hits Allowed",
+        "HRA": "Home Runs Allowed", "BBA": "Walks Allowed",
+        "SOA": "Strikeouts",
+    },
+    "fielding": {"FP": "Fielding %", "E": "Errors", "DP": "Double Plays"},
+    "club": {"W": "Wins", "WPCT": "Winning %", "attendance": "Attendance"},
+}
+TEAM_RATES = {"AVG", "OBP", "SLG", "ERA", "FP", "WPCT"}
+TEAM_ASCENDING = {"ERA"}
+# Lahman's Teams table has no putouts or assists, so fielding percentage
+# can't be totaled over a span. It is ranked season by season only.
+TEAM_SEASON_ONLY = {"FP"}
+# The column that has to be recorded for a team's figure to count. A NULL is
+# a count nobody kept (stolen bases in 141 team seasons, caught stealing in
+# over a thousand), never a zero.
+TEAM_SOURCE = {"AVG": "H", "OBP": "H", "SLG": "H", "ERA": "ER", "IP": "IPouts",
+               "WPCT": "W"}
+# Every column a team board reads, summed over a span.
+TEAM_SUMS = ["W", "L", "R", "AB", "H", "2B", "3B", "HR", "BB", "SO", "SB",
+             "CS", "HBP", "SF", "RA", "ER", "CG", "SHO", "SV", "IPouts", "HA",
+             "HRA", "BBA", "SOA", "E", "DP", "attendance"]
+
+
+def team_source(stat):
+    return TEAM_SOURCE.get(stat, stat)
+
+
+def team_expr(stat, p="t"):
+    """A team stat over one season's columns or a span's sums. The rates read
+    a missing part as zero, as the player rates do. The counts stay NULL
+    where nobody recorded them."""
+    n = lambda col: 'COALESCE(%s."%s",0)' % (p, col)
+    if stat == "AVG":
+        return 'CASE WHEN %s > 0 THEN %s*1.0/%s END' % (n("AB"), n("H"), n("AB"))
+    if stat == "SLG":
+        tb = '(%s + %s + 2*%s + 3*%s)' % (n("H"), n("2B"), n("3B"), n("HR"))
+        return 'CASE WHEN %s > 0 THEN %s*1.0/%s END' % (n("AB"), tb, n("AB"))
+    if stat == "OBP":
+        num = '(%s + %s + %s)' % (n("H"), n("BB"), n("HBP"))
+        den = '(%s + %s + %s + %s)' % (n("AB"), n("BB"), n("HBP"), n("SF"))
+        return 'CASE WHEN %s > 0 THEN %s*1.0/%s END' % (den, num, den)
+    if stat == "ERA":
+        return 'CASE WHEN %s > 0 THEN 9.0*%s/(%s/3.0) END' % (
+            n("IPouts"), n("ER"), n("IPouts"))
+    if stat == "IP":
+        return '(%s."IPouts"/3.0)' % p
+    if stat == "WPCT":
+        return 'CASE WHEN %s + %s > 0 THEN %s*1.0/(%s + %s) END' % (
+            n("W"), n("L"), n("W"), n("W"), n("L"))
+    if stat == "FP":
+        return '%s."FP"' % p
+    if stat in TEAM_SUMS:
+        return '%s."%s"' % (p, stat)
+    raise ValueError(stat)
+
+
+def team_cat(cat, stat):
+    if cat not in TEAM_STATS or stat not in TEAM_STATS[cat]:
+        raise ValueError("bad stat")
+
+
+def team_filter(p, lg=None, franch=None):
+    """The League and Franchise menus on a team board: the seasons a club
+    played in that league, and one franchise across its moves."""
+    sql, params = "", []
+    if lg:
+        codes = LEAGUE_GROUPS.get(lg, (lg,))
+        sql += " AND %s.lgID IN (%s)" % (p, ", ".join("?" * len(codes)))
+        params += list(codes)
+    if franch:
+        sql += " AND %s.franchID = ?" % p
+        params.append(franch)
+    return sql, params
+
+
 def line_filter(p, lg=None, franch=None):
     """SQL and parameters keeping one league's lines (or a group's) and/or one
     franchise's. Lines, not players: a player traded across leagues or clubs
@@ -198,6 +290,8 @@ def api_meta(q, conn):
         "minYear": yr["lo"], "maxYear": yr["hi"],
         "battingStats": BATTING_STATS, "pitchingStats": PITCHING_STATS,
         "rateStats": sorted(RATE_BATTING | RATE_PITCHING),
+        "teamStats": TEAM_STATS, "teamRateStats": sorted(TEAM_RATES),
+        "teamSeasonOnly": sorted(TEAM_SEASON_ONLY),
     }
 
 
@@ -894,6 +988,10 @@ def api_history(q, conn):
     stat = q.get("stat", ["HR"])[0]
     cat = q.get("cat", ["batting"])[0]
     lg, franch = _filters(q)
+    if _is_teams(q):
+        return {"rows": _team_history(conn, cat, stat, y0, y1, lg, franch),
+                "stat": stat, "cat": cat, "start": y0, "end": y1, "lg": lg,
+                "franch": franch, "who": "teams"}
 
     if cat == "pitching":
         if stat not in PITCHING_STATS:
@@ -993,6 +1091,11 @@ def api_leaders(q, conn):
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
     lg, franch = _filters(q)
+    if _is_teams(q):
+        return {"leaders": _team_seasons(conn, cat, stat, year, year, limit,
+                                         lg, franch),
+                "stat": stat, "cat": cat, "year": year, "lg": lg,
+                "franch": franch, "who": "teams"}
     rows = _leaders(conn, cat, stat, year, year, limit, per_season=True,
                     lg=lg, franch=franch)
     return {"leaders": rows, "stat": stat, "cat": cat, "year": year, "lg": lg,
@@ -1014,6 +1117,11 @@ def api_best_seasons(q, conn):
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
     lg, franch = _filters(q)
+    if _is_teams(q):
+        return {"leaders": _team_seasons(conn, cat, stat, y0, y1, limit,
+                                         lg, franch),
+                "stat": stat, "cat": cat, "start": y0, "end": y1, "lg": lg,
+                "franch": franch, "who": "teams"}
     rows = _leaders(conn, cat, stat, y0, y1, limit, per_season=True,
                     lg=lg, franch=franch)
     return {"leaders": rows, "stat": stat, "cat": cat, "start": y0, "end": y1,
@@ -1029,6 +1137,14 @@ def api_leaders_range(q, conn):
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
     lg, franch = _filters(q)
+    if _is_teams(q):
+        # Every franchise qualifies, so a team board is never "too few".
+        rows, unrecorded = _team_spans(conn, cat, stat, y0, y1, limit, lg,
+                                       franch)
+        return {"leaders": rows, "stat": stat, "cat": cat, "start": y0,
+                "end": y1, "lg": lg, "franch": franch, "who": "teams",
+                "unrecorded": unrecorded,
+                "seasonOnly": stat in TEAM_SEASON_ONLY}
     # Rate leaders over a span need a field to rank. Narrowed to one club or
     # one league, a career board of three qualifiers would crown whoever
     # happened to stay long enough, so with a filter on, a rate board appears
@@ -1041,6 +1157,105 @@ def api_leaders_range(q, conn):
     return {"leaders": [] if few else rows[:limit], "stat": stat, "cat": cat,
             "start": y0, "end": y1, "lg": lg, "franch": franch,
             "fewQualifiers": few}
+
+
+# ---------------------------------------------------------------- team boards
+def _team_seasons(conn, cat, stat, y0, y1, limit, lg=None, franch=None):
+    """Team seasons ranked, best first. A rate needs a season of at least
+    MIN_SCHEDULE decided games, the floor the player boards use: the 1910
+    Kansas City Royal Giants went 4-2 and hit .405, which doesn't make them
+    the best-hitting team there ever was."""
+    team_cat(cat, stat)
+    order = "ASC" if stat in TEAM_ASCENDING else "DESC"
+    expr = team_expr(stat, "t")
+    qual = (" AND %s >= %d" % (DECIDED, MIN_SCHEDULE)) if stat in TEAM_RATES else ""
+    filt, fparams = team_filter("t", lg, franch)
+    sql = """
+      SELECT t.yearID, t.teamID, t.franchID, t.lgID, t.name, %s AS value
+      FROM Teams t
+      WHERE t.yearID BETWEEN ? AND ? AND t."%s" IS NOT NULL
+        AND %s IS NOT NULL%s%s
+      ORDER BY value %s, t.yearID, t.teamID
+      LIMIT ?""" % (expr, team_source(stat), expr, qual, filt, order)
+    return rows_to_dicts(conn.execute(sql, [y0, y1] + fparams + [limit]))
+
+
+def _team_spans(conn, cat, stat, y0, y1, limit, lg=None, franch=None):
+    """Franchises ranked by their total over the span, under their current
+    names. A total counts only when every season in it recorded the stat,
+    the rule for a player's career figure. So a franchise with a gap is left
+    out and counted in `unrecorded`, not ranked on part of its record."""
+    team_cat(cat, stat)
+    if stat in TEAM_SEASON_ONLY:
+        return [], 0
+    order = "ASC" if stat in TEAM_ASCENDING else "DESC"
+    src = team_source(stat)
+    sums = ", ".join('SUM(t."{c}") AS "{c}"'.format(c=c) for c in TEAM_SUMS)
+    filt, fparams = team_filter("t", lg, franch)
+    inner = """
+      SELECT t.franchID, COUNT(*) AS nyears, MIN(t.yearID) AS firstYear,
+             MAX(t.yearID) AS lastYear, COUNT(t."{src}") AS have,
+             SUM({decided}) AS games, {sums}
+      FROM Teams t WHERE t.yearID BETWEEN ? AND ?{filt}
+      GROUP BY t.franchID""".format(src=src, decided=DECIDED, sums=sums,
+                                    filt=filt)
+    expr = team_expr(stat, "x")
+    qual = (" AND x.games >= %d" % MIN_SCHEDULE) if stat in TEAM_RATES else ""
+    params = [y0, y1] + fparams
+    rows = rows_to_dicts(conn.execute("""
+      SELECT x.franchID, x.nyears, x.firstYear, x.lastYear, %s AS value
+      FROM (%s) x
+      WHERE x.have = x.nyears AND %s IS NOT NULL%s
+      ORDER BY value %s, x.franchID
+      LIMIT ?""" % (expr, inner, expr, qual, order), params + [limit]))
+    unrecorded = conn.execute(
+        "SELECT COUNT(*) FROM (%s) x WHERE x.have > 0 AND x.have < x.nyears"
+        % inner, params).fetchone()[0]
+    names = {f["franchID"]: franchises.summary(f)["name"]
+             for f in _franchises(conn)}
+    for r in rows:
+        r["name"] = names.get(r["franchID"], r["franchID"])
+    return rows, unrecorded
+
+
+def _team_history(conn, cat, stat, y0, y1, lg=None, franch=None):
+    """Each league's leading team, every year, newest first. A shared lead
+    stays shared, as on the player boards."""
+    team_cat(cat, stat)
+    order = "ASC" if stat in TEAM_ASCENDING else "DESC"
+    expr = team_expr(stat, "t")
+    qual = (" AND %s >= %d" % (DECIDED, MIN_SCHEDULE)) if stat in TEAM_RATES else ""
+    nonzero = "" if stat in TEAM_ASCENDING else "AND r.value > 0"
+    filt, fparams = team_filter("t", lg, franch)
+    sql = """
+      WITH ranked AS (
+        SELECT t.yearID, t.lgID, t.teamID, t.franchID, t.name,
+               ROUND(%s, 9) AS value,
+               RANK() OVER (PARTITION BY t.yearID, t.lgID
+                            ORDER BY ROUND(%s, 9) %s) AS rnk
+        FROM Teams t
+        WHERE t.yearID BETWEEN ? AND ? AND %s AND t."%s" IS NOT NULL
+          AND %s IS NOT NULL%s%s)
+      SELECT r.yearID, r.lgID, r.teamID, r.franchID, r.name, r.value
+      FROM ranked r WHERE r.rnk = 1 %s
+      ORDER BY r.yearID DESC, %s, r.name""" % (
+        expr, expr, order, has_lg("t"), team_source(stat), expr, qual, filt,
+        nonzero, LEAGUE_ORDER.format(c="r.lgID"))
+    out = []
+    for r in conn.execute(sql, [y0, y1] + fparams):
+        leader = {"teamID": r["teamID"], "franchID": r["franchID"],
+                  "name": r["name"]}
+        if out and (out[-1]["yearID"], out[-1]["lgID"]) == (r["yearID"], r["lgID"]):
+            out[-1]["leaders"].append(leader)
+            out[-1]["tied"] += 1
+        else:
+            out.append({"yearID": r["yearID"], "lgID": r["lgID"],
+                        "value": r["value"], "tied": 1, "leaders": [leader]})
+    return out
+
+
+def _is_teams(q):
+    return q.get("who", [""])[0] == "teams"
 
 
 ROUTES = {

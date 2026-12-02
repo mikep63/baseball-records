@@ -124,9 +124,12 @@ def export_data():
     write_csv("fielding.csv", fld_cols,
               [[r[c] for c in fld_cols] for r in read_csv("Fielding.csv")])
 
+    # The batting, pitching and fielding columns feed the team boards (1.4).
     team_cols = ["yearID", "lgID", "divID", "teamID", "franchID", "name",
                  "Rank", "G", "W", "L", "R", "RA", "WSWin", "LgWin",
-                 "attendance"]
+                 "attendance", "AB", "H", "2B", "3B", "HR", "BB", "SO", "SB",
+                 "CS", "HBP", "SF", "ER", "CG", "SHO", "SV", "IPouts", "HA",
+                 "HRA", "BBA", "SOA", "E", "DP", "FP"]
     team_rows = list(read_csv("Teams.csv"))
     write_csv("teams.csv", team_cols,
               [[r[c] for c in team_cols] for r in team_rows])

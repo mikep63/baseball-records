@@ -16,7 +16,9 @@ window.LocalAPI = (function () {
       'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP',
       'SH', 'SF'],
     fielding: ['yearID', 'G', 'PO', 'A', 'E', 'DP'],
-    teams: ['yearID', 'Rank', 'G', 'W', 'L', 'R', 'RA', 'attendance'],
+    teams: ['yearID', 'Rank', 'G', 'W', 'L', 'R', 'RA', 'attendance',
+      'AB', 'H', '2B', '3B', 'HR', 'BB', 'SO', 'SB', 'CS', 'HBP', 'SF', 'ER',
+      'CG', 'SHO', 'SV', 'IPouts', 'HA', 'HRA', 'BBA', 'SOA', 'E', 'DP', 'FP'],
     awards: ['yearID'],
     allstar: ['yearID'],
     hof: ['yearid'],
@@ -57,6 +59,31 @@ window.LocalAPI = (function () {
     W: 'W', L: 'L', G: 'G', GS: 'GS', CG: 'CG', SHO: 'SHO', SV: 'SV',
     SO: 'SO', BB: 'BB', IP: 'IPouts', ERA: 'ER', WHIP: 'H',
   };
+
+  /* Team boards (1.4), over Lahman's Teams table as published. TEAM_STATS and
+     the rules below are in app.py, which says why. */
+  const TEAM_STATS = {
+    batting: {
+      R: 'Runs', H: 'Hits', '2B': 'Doubles', '3B': 'Triples', HR: 'Home Runs',
+      AVG: 'Batting Average', OBP: 'On-Base %', SLG: 'Slugging %',
+      SB: 'Stolen Bases', CS: 'Caught Stealing', BB: 'Walks', SO: 'Strikeouts',
+      HBP: 'Hit by Pitch', SF: 'Sacrifice Flies',
+    },
+    pitching: {
+      ERA: 'ERA', RA: 'Runs Allowed', ER: 'Earned Runs', CG: 'Complete Games',
+      SHO: 'Shutouts', SV: 'Saves', IP: 'Innings Pitched', HA: 'Hits Allowed',
+      HRA: 'Home Runs Allowed', BBA: 'Walks Allowed', SOA: 'Strikeouts',
+    },
+    fielding: { FP: 'Fielding %', E: 'Errors', DP: 'Double Plays' },
+    club: { W: 'Wins', WPCT: 'Winning %', attendance: 'Attendance' },
+  };
+  const TEAM_RATES = ['AVG', 'OBP', 'SLG', 'ERA', 'FP', 'WPCT'];
+  const TEAM_ASCENDING = ['ERA'];
+  const TEAM_SEASON_ONLY = ['FP'];
+  const TEAM_SOURCE = { AVG: 'H', OBP: 'H', SLG: 'H', ERA: 'ER', IP: 'IPouts', WPCT: 'W' };
+  const TEAM_SUMS = ['W', 'L', 'R', 'AB', 'H', '2B', '3B', 'HR', 'BB', 'SO', 'SB',
+    'CS', 'HBP', 'SF', 'RA', 'ER', 'CG', 'SHO', 'SV', 'IPouts', 'HA', 'HRA',
+    'BBA', 'SOA', 'E', 'DP', 'attendance'];
 
   const RATE_BATTING = ['AVG', 'OBP', 'SLG', 'OPS'];
   const RATE_PITCHING = ['ERA', 'WHIP'];
@@ -257,6 +284,8 @@ window.LocalAPI = (function () {
       minYear: IDX.minYear, maxYear: IDX.maxYear,
       battingStats: BATTING_STATS, pitchingStats: PITCHING_STATS,
       rateStats: RATE_BATTING.concat(RATE_PITCHING).sort(),
+      teamStats: TEAM_STATS, teamRateStats: TEAM_RATES.slice().sort(),
+      teamSeasonOnly: TEAM_SEASON_ONLY.slice(),
     };
   }
 
@@ -858,6 +887,11 @@ window.LocalAPI = (function () {
     let y0 = +q.start || 0, y1 = +q.end || 0;
     if (y1 < y0) { const t = y0; y0 = y1; y1 = t; }
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
+    if (q.who === 'teams') {
+      const lg = q.lg || null, franch = q.franch || null;
+      return { rows: teamHistory(cat, stat, y0, y1, lg, franch), stat, cat,
+        start: y0, end: y1, lg, franch, who: 'teams' };
+    }
     const pitching = cat === 'pitching';
     const stats = pitching ? PITCHING_STATS : BATTING_STATS;
     if (!(stat in stats)) throw new Error('bad stat');
@@ -927,11 +961,154 @@ window.LocalAPI = (function () {
     return { rows: out, stat, cat, start: y0, end: y1, lg, franch };
   }
 
+  /* ---------------------------------------------------- team boards */
+  /* team_expr in app.py: the rates read a missing part as zero, the counts
+     stay null where nobody recorded them. */
+  function teamValue(stat, s) {
+    const ab = nz(s.AB), h = nz(s.H);
+    switch (stat) {
+      case 'AVG': return ab > 0 ? h / ab : null;
+      case 'SLG': {
+        const tb = h + nz(s['2B']) + 2 * nz(s['3B']) + 3 * nz(s.HR);
+        return ab > 0 ? tb / ab : null;
+      }
+      case 'OBP': {
+        const den = ab + nz(s.BB) + nz(s.HBP) + nz(s.SF);
+        return den > 0 ? (h + nz(s.BB) + nz(s.HBP)) / den : null;
+      }
+      case 'ERA': {
+        const ipo = nz(s.IPouts);
+        return ipo > 0 ? 9.0 * nz(s.ER) / (ipo / 3.0) : null;
+      }
+      case 'IP': return s.IPouts == null ? null : s.IPouts / 3.0;
+      case 'WPCT': {
+        const g = nz(s.W) + nz(s.L);
+        return g > 0 ? nz(s.W) / g : null;
+      }
+      default: return s[stat] == null ? null : s[stat];
+    }
+  }
+
+  function teamCheck(cat, stat) {
+    if (!(cat in TEAM_STATS) || !(stat in TEAM_STATS[cat])) throw new Error('bad stat');
+  }
+
+  const teamSource = (stat) => TEAM_SOURCE[stat] || stat;
+  const decidedOf = (t) => nz(t.W) + nz(t.L);
+
+  /* team_filter in app.py: the seasons a club played in that league, and one
+     franchise across its moves. */
+  function teamFilter(lg, franch) {
+    const lgs = lg ? new Set(LEAGUE_GROUPS[lg] || [lg]) : null;
+    return (t) => (!lgs || lgs.has(t.lgID)) && (!franch || t.franchID === franch);
+  }
+
+  /* _team_seasons in app.py. A rate needs a season of MIN_SCHEDULE decided
+     games, the player boards' floor. */
+  function teamSeasons(cat, stat, y0, y1, limit, lg, franch) {
+    teamCheck(cat, stat);
+    const asc = TEAM_ASCENDING.includes(stat);
+    const rate = TEAM_RATES.includes(stat);
+    const src = teamSource(stat);
+    const keep = teamFilter(lg, franch);
+    const out = [];
+    for (const t of D.teams) {
+      if (t.yearID < y0 || t.yearID > y1 || t[src] == null || !keep(t)) continue;
+      if (rate && decidedOf(t) < MIN_SCHEDULE) continue;
+      const value = teamValue(stat, t);
+      if (value == null) continue;
+      out.push({ yearID: t.yearID, teamID: t.teamID, franchID: t.franchID,
+        lgID: t.lgID, name: t.name, value });
+    }
+    out.sort((a, b) => (asc ? a.value - b.value : b.value - a.value)
+      || a.yearID - b.yearID || (a.teamID < b.teamID ? -1 : a.teamID > b.teamID ? 1 : 0));
+    return out.slice(0, limit);
+  }
+
+  /* _team_spans in app.py: franchise totals over the span, counted only when
+     every season in it recorded the stat. */
+  function teamSpans(cat, stat, y0, y1, limit, lg, franch) {
+    teamCheck(cat, stat);
+    if (TEAM_SEASON_ONLY.includes(stat)) return { rows: [], unrecorded: 0 };
+    const asc = TEAM_ASCENDING.includes(stat);
+    const rate = TEAM_RATES.includes(stat);
+    const src = teamSource(stat);
+    const keep = teamFilter(lg, franch);
+    const agg = new Map();
+    for (const t of D.teams) {
+      if (t.yearID < y0 || t.yearID > y1 || !keep(t)) continue;
+      let a = agg.get(t.franchID);
+      if (!a) {
+        a = { franchID: t.franchID, nyears: 0, have: 0, games: 0,
+          firstYear: t.yearID, lastYear: t.yearID };
+        for (const c of TEAM_SUMS) a[c] = null;
+        agg.set(t.franchID, a);
+      }
+      a.nyears++;
+      if (t[src] != null) a.have++;
+      a.games += decidedOf(t);
+      if (t.yearID < a.firstYear) a.firstYear = t.yearID;
+      if (t.yearID > a.lastYear) a.lastYear = t.yearID;
+      // SUM() in SQL: null only when every season is null
+      for (const c of TEAM_SUMS) if (t[c] != null) a[c] = nz(a[c]) + t[c];
+    }
+    const names = new Map(D.franchises.map((f) => [f.franchID, f.name]));
+    const out = [];
+    let unrecorded = 0;
+    for (const a of agg.values()) {
+      if (a.have > 0 && a.have < a.nyears) unrecorded++;
+      if (a.have !== a.nyears) continue;
+      if (rate && a.games < MIN_SCHEDULE) continue;
+      const value = teamValue(stat, a);
+      if (value == null) continue;
+      out.push({ franchID: a.franchID, nyears: a.nyears, firstYear: a.firstYear,
+        lastYear: a.lastYear, value, name: names.get(a.franchID) || a.franchID });
+    }
+    out.sort((a, b) => (asc ? a.value - b.value : b.value - a.value)
+      || (a.franchID < b.franchID ? -1 : a.franchID > b.franchID ? 1 : 0));
+    return { rows: out.slice(0, limit), unrecorded };
+  }
+
+  /* _team_history in app.py: each league's leading team, every year. */
+  function teamHistory(cat, stat, y0, y1, lg, franch) {
+    teamCheck(cat, stat);
+    const asc = TEAM_ASCENDING.includes(stat);
+    const rate = TEAM_RATES.includes(stat);
+    const src = teamSource(stat);
+    const keep = teamFilter(lg, franch);
+    const best = new Map();
+    for (const t of D.teams) {
+      if (t.yearID < y0 || t.yearID > y1 || !t.lgID || t[src] == null || !keep(t)) continue;
+      if (rate && decidedOf(t) < MIN_SCHEDULE) continue;
+      let v = teamValue(stat, t);
+      if (v == null) continue;
+      v = Math.round(v * 1e9) / 1e9;
+      const k = t.yearID + '|' + t.lgID;
+      const e = best.get(k);
+      if (!e || (asc ? v < e.value : v > e.value)) {
+        best.set(k, { yearID: t.yearID, lgID: t.lgID, value: v, rows: [t] });
+      } else if (v === e.value) e.rows.push(t);
+    }
+    const out = Array.from(best.values())
+      .filter((e) => asc || e.value > 0)
+      .map((e) => ({
+        yearID: e.yearID, lgID: e.lgID, value: e.value, tied: e.rows.length,
+        leaders: e.rows.map((t) => ({ teamID: t.teamID, franchID: t.franchID, name: t.name }))
+          .sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0)),
+      }));
+    out.sort((a, b) => b.yearID - a.yearID || leagueCompare(a.lgID, b.lgID));
+    return out;
+  }
+
   function apiLeaders(q) {
     const year = +q.year || 0;
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
     const lg = q.lg || null, franch = q.franch || null;
+    if (q.who === 'teams') {
+      return { leaders: teamSeasons(cat, stat, year, year, limit, lg, franch),
+        stat, cat, year, lg, franch, who: 'teams' };
+    }
     return { leaders: leaders(cat, stat, year, year, limit, true, lg, franch),
       stat, cat, year, lg, franch };
   }
@@ -945,6 +1122,10 @@ window.LocalAPI = (function () {
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
     const lg = q.lg || null, franch = q.franch || null;
+    if (q.who === 'teams') {
+      return { leaders: teamSeasons(cat, stat, y0, y1, limit, lg, franch),
+        stat, cat, start: y0, end: y1, lg, franch, who: 'teams' };
+    }
     return { leaders: leaders(cat, stat, y0, y1, limit, true, lg, franch),
       stat, cat, start: y0, end: y1, lg, franch };
   }
@@ -957,6 +1138,13 @@ window.LocalAPI = (function () {
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
     const lg = q.lg || null, franch = q.franch || null;
+    if (q.who === 'teams') {
+      // every franchise qualifies, so a team board is never "too few"
+      const r = teamSpans(cat, stat, y0, y1, limit, lg, franch);
+      return { leaders: r.rows, stat, cat, start: y0, end: y1, lg, franch,
+        who: 'teams', unrecorded: r.unrecorded,
+        seasonOnly: TEAM_SEASON_ONLY.includes(stat) };
+    }
     // With a filter on, a rate board over a span needs 10 qualifiers: the
     // reason is in api_leaders_range in app.py.
     const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch);
