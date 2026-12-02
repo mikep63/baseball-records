@@ -911,15 +911,20 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
     # below. A player traded across leagues mid-season has no single league,
     # so he is held to the longest schedule he appeared in — exact for the
     # overwhelming majority, conservative for the rare crossover.
-    lg_games = ""
+    #
+    # The schedules are joined once rather than looked up line by line: a
+    # subquery per line made the all-time batting average board take half a
+    # second (1.4). A league with no clubs that year joins nothing, as the
+    # lookup found nothing, and falls back to the year's longest schedule.
+    lg_games, schedules = "", ""
     if is_rate and per_season:
-        lg_games = ''',
-             MAX(COALESCE(
-               (SELECT MAX(%s) FROM Teams t
-                 WHERE t.yearID = {p}.yearID AND t.lgID = {p}.lgID),
-               (SELECT MAX(%s) FROM Teams t
-                 WHERE t.yearID = {p}.yearID))) AS lgGames'''.format(p=prefix) \
-            % (DECIDED, DECIDED)
+        lg_games = ",\n             MAX(COALESCE(lgs.g, yrs.g)) AS lgGames"
+        schedules = """
+      LEFT JOIN (SELECT yearID, lgID, MAX({d}) AS g FROM Teams t
+                 GROUP BY yearID, lgID) lgs
+        ON lgs.yearID = {p}.yearID AND lgs.lgID = {p}.lgID
+      LEFT JOIN (SELECT yearID, MAX({d}) AS g FROM Teams t GROUP BY yearID) yrs
+        ON yrs.yearID = {p}.yearID""".format(d=DECIDED, p=prefix)
 
     inner = '''
       SELECT {p}.playerID AS playerID, {year_col} AS yearID,
@@ -927,11 +932,12 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
              MIN({p}.yearID) AS firstYear, MAX({p}.yearID) AS lastYear,
              COUNT(DISTINCT {p}.teamID) AS nteams,
              MIN({p}.teamID) AS teamID, {sums}{lg}
-      FROM {table} {p}
+      FROM {table} {p}{schedules}
       WHERE {p}.yearID BETWEEN ? AND ?{lg_filter}
       GROUP BY {group}'''.format(lg_filter=line_filter(prefix, lg, franch)[0],
         p=prefix, year_col=('%s.yearID' % prefix) if per_season else 'NULL',
-        sums=sum_cols, lg=lg_games, table=table, group=group)
+        sums=sum_cols, lg=lg_games, table=table, group=group,
+        schedules=schedules)
 
     # Qualifiers for rate stats (min playing time). Single seasons follow the
     # official rule — 3.1 PA (or 1 IP) per game the player's league played.
@@ -1020,8 +1026,11 @@ def api_history(q, conn):
     # everyone COALESCEs to nothing and ties. Only for stats where more is
     # better — a 0.00 earned run average is a real result.
     nonzero = "" if stat in ASCENDING else "AND r.value > 0"
+    # Only the columns the stat and its qualifier read: summing all fifteen
+    # for 122,000 player-seasons doubled the time of every board (1.4).
+    needed = [c for c in sums if '"%s"' % c in expr + qual]
     sum_cols = ", ".join('SUM({p}."{c}") AS "{c}"'.format(p=prefix, c=c)
-                         for c in sums)
+                         for c in needed)
 
     sql = """
       WITH sched AS (
