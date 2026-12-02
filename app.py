@@ -127,7 +127,7 @@ TEAM_STATS = {
         "CG": "Complete Games", "SHO": "Shutouts", "SV": "Saves",
         "IP": "Innings Pitched", "HA": "Hits Allowed",
         "HRA": "Home Runs Allowed", "BBA": "Walks Allowed",
-        "SOA": "Strikeouts",
+        "SOA": "Pitching Strikeouts",
     },
     "fielding": {"FP": "Fielding %", "E": "Errors", "DP": "Double Plays"},
     "club": {"W": "Wins", "WPCT": "Winning %", "attendance": "Attendance"},

@@ -72,7 +72,7 @@ window.LocalAPI = (function () {
     pitching: {
       ERA: 'ERA', RA: 'Runs Allowed', ER: 'Earned Runs', CG: 'Complete Games',
       SHO: 'Shutouts', SV: 'Saves', IP: 'Innings Pitched', HA: 'Hits Allowed',
-      HRA: 'Home Runs Allowed', BBA: 'Walks Allowed', SOA: 'Strikeouts',
+      HRA: 'Home Runs Allowed', BBA: 'Walks Allowed', SOA: 'Pitching Strikeouts',
     },
     fielding: { FP: 'Fielding %', E: 'Errors', DP: 'Double Plays' },
     club: { W: 'Wins', WPCT: 'Winning %', attendance: 'Attendance' },
