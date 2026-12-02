@@ -137,7 +137,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = 'a31c137b1b5e';
+const APP_BUILD = '0f49ec59278a';
 
 /* ---------------------------------------------------------- favorites
 
@@ -743,9 +743,25 @@ async function showSeasonDashboard(year) {
         <div class="tile-who">${who}${team}</div>
       </div>`;
     }).join('');
+    // The league's leading clubs (1.4), each tile opening that year's team
+    // board in its league.
+    const teamTiles = (lg.teamTiles || []).map((t) => {
+      let who;
+      if (!t.leaders.length) {
+        who = `<span class="tile-none">${t.recorded === false ? 'not recorded' : 'no qualifier'}</span>`;
+      } else if (t.tied > 2) who = `<span class="tile-tied">${t.tied} tied</span>`;
+      else who = t.leaders.map((c) => `<a class="team-link" href="#team/${year}/${esc(c.teamID)}">${esc(c.name)}</a>`).join(' / ');
+      return `<div class="tile">
+        <a class="tile-stat" href="#leaders/${year}/${t.cat}/${esc(t.stat)}/${esc(lg.lgID)}/teams">${esc(t.label)}</a>
+        <div class="tile-value">${t.value == null ? '—' : fmtStat(t.stat, t.value)}</div>
+        <div class="tile-who">${who}</div>
+      </div>`;
+    }).join('');
     return `<div class="dashboard-lg"><h3>${esc(lg.lgID)} leaders
       <span class="note">${lg.games}-game schedule</span></h3>
-      <div class="tile-grid">${tiles}</div></div>`;
+      <div class="tile-grid">${tiles}</div>${teamTiles ? `
+      <h4 class="team-tiles">${esc(lg.lgID)} team leaders</h4>
+      <div class="tile-grid">${teamTiles}</div>` : ''}</div>`;
   }).join('');
 }
 
@@ -810,6 +826,18 @@ async function showRoster(year, teamID) {
       <a class="team-link" href="#teams/${year}">← ${year} season</a>${
       t.franchName ? ` · <a class="team-link" href="#franchise/${esc(t.franchID)}">${
         esc(t.franchName)} franchise →</a>` : ''}</p>`;
+  }
+  /* The club's own line (1.4), with where it ranked in its league: fewer is
+     better for runs allowed, ERA and errors. */
+  const ts = d.teamStats || [];
+  if (t && ts.length) {
+    const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th'
+      : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+    html += '<h3>Team</h3>';
+    html += table(['Stat', 'Total', `${esc(t.lgID || 'League')} rank`],
+      ts.map((x) => ({ cells: [esc(x.label), fmtStat(x.stat, x.value),
+        `${x.tied ? 'T-' : ''}${ord(x.rank)} of ${x.of}`] })),
+      { txtCols: [0, 2] });
   }
   /* Who ran the club, in the order they held the job, each opening his own
      record. A dagger marks a player-manager, as on the franchise page. */

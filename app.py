@@ -686,6 +686,8 @@ def api_roster(q, conn):
                                        (year, team, year, team)))
     return {"team": t, "managers": managers, "postseason": postseason,
             "parks": _season_parks(conn).get((year, team), []),
+            "teamStats": _team_ranks(_team_year(conn, year, ROSTER_TEAM_STATS),
+                                     team),
             "batters": batters, "pitchers": pitchers}
 
 
@@ -745,6 +747,7 @@ def api_season_leaders(q, conn):
     for r in pit:
         by_lg.setdefault(r["lgID"], ([], []))[1].append(r)
 
+    clubs = _team_year(conn, year, TEAM_TILES)
     leagues = []
     for lg in sorted(games, key=league_key):
         rows_b, rows_p = by_lg.get(lg, ([], []))
@@ -786,7 +789,9 @@ def api_season_leaders(q, conn):
                              "teamID": r["teamID"]} for r in who[:3]],
                 "tied": len(who),
             })
-        leagues.append({"lgID": lg, "games": games[lg], "tiles": tiles})
+        leagues.append({"lgID": lg, "games": games[lg], "tiles": tiles,
+                        "teamTiles": _team_tiles([c for c in clubs
+                                                  if c["lgID"] == lg])})
     return {"year": year, "leagues": leagues}
 
 
@@ -1256,6 +1261,95 @@ def _team_history(conn, cat, stat, y0, y1, lg=None, franch=None):
 
 def _is_teams(q):
     return q.get("who", [""])[0] == "teams"
+
+
+# A season page's team tiles (1.4): each league's leading club in four stats,
+# each opening that year's team board in its league.
+TEAM_TILES = [("batting", "R"), ("batting", "HR"), ("batting", "SB"),
+              ("pitching", "ERA")]
+# A club's season page (1.4) gives these with the club's rank in its league:
+# "264 home runs, 1st in AL".
+ROSTER_TEAM_STATS = [("batting", "R"), ("batting", "H"), ("batting", "HR"),
+                     ("batting", "SB"), ("batting", "AVG"), ("batting", "OBP"),
+                     ("batting", "SLG"), ("pitching", "RA"), ("pitching", "ERA"),
+                     ("pitching", "SV"), ("pitching", "SOA"), ("fielding", "E"),
+                     ("fielding", "DP"), ("fielding", "FP")]
+# Within one league and one year every club played the same schedule, so
+# fewer is better for these when ranking a club against its league. The
+# boards rank the counts most first, as the player boards do: across years a
+# short season (2020's 60 games) would otherwise win every "fewest".
+TEAM_LOWER_BETTER = {"ERA", "RA", "ER", "HA", "HRA", "BBA", "E"}
+
+
+def _team_year(conn, year, stats):
+    """Every club in a year with a league, and its value for each stat: None
+    where the source column was not recorded."""
+    cols = ", ".join('%s AS "v_%s", t."%s" AS "s_%s"'
+                     % (team_expr(s, "t"), s, team_source(s), s) for _, s in stats)
+    rows = conn.execute("""
+      SELECT t.teamID, t.lgID, t.name, %s AS games, %s
+      FROM Teams t WHERE t.yearID = ? AND %s""" % (DECIDED, cols, has_lg("t")),
+                        (year,)).fetchall()
+    out = []
+    for r in rows:
+        values = {s: (r["v_" + s] if r["s_" + s] is not None else None)
+                  for _, s in stats}
+        out.append({"teamID": r["teamID"], "lgID": r["lgID"], "name": r["name"],
+                    "games": r["games"], "values": values,
+                    "recorded": {s: r["s_" + s] is not None for _, s in stats}})
+    return out
+
+
+def _team_tiles(clubs):
+    """One league's team tiles from its clubs, as _dashboard_top does for
+    players: ties kept, a rate needs the 40-game floor, a lead of zero is no
+    lead, and a stat nobody in the league kept says so."""
+    tiles = []
+    for cat, stat in TEAM_TILES:
+        asc = stat in TEAM_ASCENDING
+        best, who = None, []
+        for c in clubs:
+            v = c["values"][stat]
+            if v is None or (stat in TEAM_RATES and c["games"] < MIN_SCHEDULE):
+                continue
+            v = round(v, 9)
+            if best is None or (v < best if asc else v > best):
+                best, who = v, [c]
+            elif v == best:
+                who.append(c)
+        recorded = any(c["recorded"][stat] for c in clubs)
+        if not recorded or (best == 0 and not asc):
+            best, who = None, []
+        who = sorted(who, key=lambda c: c["name"])
+        tiles.append({"cat": cat, "stat": stat, "label": TEAM_STATS[cat][stat],
+                      "value": best, "recorded": recorded, "tied": len(who),
+                      "leaders": [{"teamID": c["teamID"], "name": c["name"]}
+                                  for c in who[:3]]})
+    return tiles
+
+
+def _team_ranks(clubs, team):
+    """The club's figures with its rank among its league's clubs that year.
+    `tied` when another club has the same figure."""
+    me = next((c for c in clubs if c["teamID"] == team), None)
+    if not me:
+        return []
+    league = [c for c in clubs if c["lgID"] == me["lgID"]]
+    out = []
+    for cat, stat in ROSTER_TEAM_STATS:
+        mine = me["values"][stat]
+        if mine is None:
+            continue
+        mine = round(mine, 9)
+        lower = stat in TEAM_LOWER_BETTER
+        others = [round(c["values"][stat], 9) for c in league
+                  if c is not me and c["values"][stat] is not None]
+        better = sum(1 for v in others if (v < mine if lower else v > mine))
+        out.append({"cat": cat, "stat": stat, "label": TEAM_STATS[cat][stat],
+                    "value": mine, "rank": better + 1,
+                    "tied": any(v == mine for v in others),
+                    "of": len(others) + 1})
+    return out
 
 
 ROUTES = {

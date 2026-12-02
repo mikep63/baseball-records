@@ -635,6 +635,7 @@ window.LocalAPI = (function () {
         attendance: t.attendance } : null,
       managers, postseason,
       parks: IDX.parksByTeamYear.get(year + '|' + team) || [],
+      teamStats: teamRanks(teamYear(year, ROSTER_TEAM_STATS), team),
       batters, pitchers,
     };
   }
@@ -827,7 +828,8 @@ window.LocalAPI = (function () {
         return { cat, stat, label, value, recorded,
           leaders: winners.slice(0, 3).map(named), tied: winners.length };
       });
-      return { lgID: lg, games: games.get(lg), tiles };
+      return { lgID: lg, games: games.get(lg), tiles,
+        teamTiles: teamTiles(teamYear(year, TEAM_TILES).filter((c) => c.lgID === lg)) };
     });
     return { year, leagues };
   }
@@ -1097,6 +1099,68 @@ window.LocalAPI = (function () {
           .sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0)),
       }));
     out.sort((a, b) => b.yearID - a.yearID || leagueCompare(a.lgID, b.lgID));
+    return out;
+  }
+
+  /* A season page's team tiles and a club's ranks in its league (1.4):
+     TEAM_TILES, ROSTER_TEAM_STATS, _team_year, _team_tiles and _team_ranks in
+     app.py, which says why. */
+  const TEAM_TILES = [['batting', 'R'], ['batting', 'HR'], ['batting', 'SB'], ['pitching', 'ERA']];
+  const ROSTER_TEAM_STATS = [['batting', 'R'], ['batting', 'H'], ['batting', 'HR'],
+    ['batting', 'SB'], ['batting', 'AVG'], ['batting', 'OBP'], ['batting', 'SLG'],
+    ['pitching', 'RA'], ['pitching', 'ERA'], ['pitching', 'SV'], ['pitching', 'SOA'],
+    ['fielding', 'E'], ['fielding', 'DP'], ['fielding', 'FP']];
+  const TEAM_LOWER_BETTER = ['ERA', 'RA', 'ER', 'HA', 'HRA', 'BBA', 'E'];
+  const round9 = (v) => Math.round(v * 1e9) / 1e9;
+
+  function teamYear(year, stats) {
+    const out = [];
+    for (const t of D.teams) {
+      if (t.yearID !== year || !t.lgID) continue;
+      const values = {}, recorded = {};
+      for (const [, st] of stats) {
+        recorded[st] = t[teamSource(st)] != null;
+        values[st] = recorded[st] ? teamValue(st, t) : null;
+      }
+      out.push({ teamID: t.teamID, lgID: t.lgID, name: t.name, games: decidedOf(t), values, recorded });
+    }
+    return out;
+  }
+
+  function teamTiles(clubs) {
+    return TEAM_TILES.map(([cat, stat]) => {
+      const asc = TEAM_ASCENDING.includes(stat);
+      let best = null, who = [];
+      for (const c of clubs) {
+        let v = c.values[stat];
+        if (v == null || (TEAM_RATES.includes(stat) && c.games < MIN_SCHEDULE)) continue;
+        v = round9(v);
+        if (best == null || (asc ? v < best : v > best)) { best = v; who = [c]; }
+        else if (v === best) who.push(c);
+      }
+      const recorded = clubs.some((c) => c.recorded[stat]);
+      if (!recorded || (best === 0 && !asc)) { best = null; who = []; }
+      who.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      return { cat, stat, label: TEAM_STATS[cat][stat], value: best, recorded,
+        tied: who.length, leaders: who.slice(0, 3).map((c) => ({ teamID: c.teamID, name: c.name })) };
+    });
+  }
+
+  function teamRanks(clubs, team) {
+    const me = clubs.find((c) => c.teamID === team);
+    if (!me) return [];
+    const league = clubs.filter((c) => c.lgID === me.lgID);
+    const out = [];
+    for (const [cat, stat] of ROSTER_TEAM_STATS) {
+      if (me.values[stat] == null) continue;
+      const mine = round9(me.values[stat]);
+      const lower = TEAM_LOWER_BETTER.includes(stat);
+      const others = league.filter((c) => c !== me && c.values[stat] != null)
+        .map((c) => round9(c.values[stat]));
+      const better = others.filter((v) => (lower ? v < mine : v > mine)).length;
+      out.push({ cat, stat, label: TEAM_STATS[cat][stat], value: mine, rank: better + 1,
+        tied: others.some((v) => v === mine), of: others.length + 1 });
+    }
     return out;
   }
 
