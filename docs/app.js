@@ -123,6 +123,21 @@ function table(headers, rows, opts = {}) {
   return `<div class="table-wrap"><table${cls}><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
 }
 
+/* Every page answers asynchronously, so a slower answer to an older request
+   can arrive after a newer page has started (1.4). Opening a club's season
+   from a link drew that season's roster with the latest season's standings
+   above it, because start-up had begun loading the latest season first. A
+   page claims the containers it fills before it waits; when its answer
+   arrives it draws only if no later page has claimed any of them since.
+   Search has its own check, on the text in the box. */
+const CLAIMS = new WeakMap();
+let claimSeq = 0;
+function claim(...els) {
+  const t = ++claimSeq;
+  els.forEach((e) => CLAIMS.set(e, t));
+  return () => els.every((e) => CLAIMS.get(e) === t);
+}
+
 async function api(path) {
   if (window.LocalAPI) return window.LocalAPI.handle(path); // serverless build
   const res = await fetch('/api/' + path);
@@ -137,7 +152,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '7ae5a0e9506f';
+const APP_BUILD = 'e79d950f2b19';
 
 /* ---------------------------------------------------------- favorites
 
@@ -378,7 +393,9 @@ async function showPlayer(pid) {
   const el = $('#player-detail');
   $('#player-results').innerHTML = '';
   el.innerHTML = '<p class="loading">Loading player…</p>';
+  const mine = claim(el);
   const d = await api('player/' + encodeURIComponent(pid));
+  if (!mine()) return;
   if (d.error) { el.innerHTML = `<p class="note">${esc(d.error)}</p>`; return; }
   const b = d.bio;
   const name = `${b.nameFirst || ''} ${b.nameLast || ''}`.trim();
@@ -680,7 +697,9 @@ const ROUND_INFO = {
 
 async function showPostseason(year) {
   const el = $('#postseason');
+  const mine = claim(el);
   const d = await api('postseason?year=' + year);
+  if (!mine()) return;
   if (!d.series.length) {
     el.innerHTML = `<h3>Postseason</h3><p class="note">No postseason series recorded for ${year}.</p>`;
     return;
@@ -725,7 +744,9 @@ function showSeason(year) {
    top 10/25/50. */
 async function showSeasonDashboard(year) {
   const el = $('#season-dashboard');
+  const mine = claim(el);
   const d = await api('season_leaders?year=' + year);
+  if (!mine()) return;
   if (!d.leagues.length) { el.innerHTML = ''; return; }
   el.innerHTML = d.leagues.map((lg) => {
     const tiles = lg.tiles.map((t) => {
@@ -767,10 +788,12 @@ async function showSeasonDashboard(year) {
 
 async function showTeams(year) {
   const el = $('#team-list');
+  const mine = claim(el, $('#team-roster'));
   el.innerHTML = '<p class="loading">Loading…</p>';
   $('#postseason').innerHTML = '';
   showSeasonDashboard(year);
   const d = await api('teams?year=' + year);
+  if (!mine()) return;
   if (!d.teams.length) { el.innerHTML = '<p class="note">No teams for ' + year + '.</p>'; return; }
   const groups = {};
   d.teams.forEach((t) => {
@@ -812,8 +835,10 @@ async function showRoster(year, teamID) {
   $('#postseason').innerHTML = '';
   $('#season-dashboard').innerHTML = '';
   const el = $('#team-roster');
+  const mine = claim(el, $('#team-list'), $('#postseason'), $('#season-dashboard'));
   el.innerHTML = '<p class="loading">Loading roster…</p>';
   const d = await api(`roster?year=${year}&team=${encodeURIComponent(teamID)}`);
+  if (!mine()) return;
   const t = d.team;
   /* Starred only when the season is on file: without the team row there is no
      name to keep, and an id alone would draw a row saying "NYA". */
@@ -928,11 +953,12 @@ function initFranchises() {
 
 async function showFranchiseList() {
   $('#franch-detail').innerHTML = '';
+  const mine = claim($('#franch-list'), $('#franch-detail'));
   if (!FRANCHISES) {
     $('#franch-list').innerHTML = '<p class="loading">Loading franchises…</p>';
     FRANCHISES = (await api('franchises')).franchises;
   }
-  renderFranchiseList();
+  if (mine()) renderFranchiseList();
 }
 
 /* The listing carries relocations but not renames: moving city changes what
@@ -1001,8 +1027,10 @@ function ballparks(parks) {
 async function showFranchise(fid) {
   $('#franch-list').innerHTML = '';
   const el = $('#franch-detail');
+  const mine = claim(el, $('#franch-list'));
   el.innerHTML = '<p class="loading">Loading franchise…</p>';
   const d = await api('franchise/' + encodeURIComponent(fid));
+  if (!mine()) return;
   if (d.error) { el.innerHTML = `<p class="note">${esc(d.error)}</p>`; return; }
   const f = d.franchise;
   const span = f.firstYear === f.lastYear ? `${f.firstYear}`
@@ -1477,7 +1505,9 @@ async function runLeaders() {
     return;
   }
   el.innerHTML = '<p class="loading">Crunching…</p>';
+  const mine = claim(el);
   const d = await api(path);
+  if (!mine()) return;
 
   let html = `<h2>${esc(heading)}</h2>`;
   if (teams) {
