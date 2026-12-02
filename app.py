@@ -614,6 +614,11 @@ def api_postseason(q, conn):
 
 
 def api_roster(q, conn):
+    """A club's season. The batting table leaves out pitchers who did nothing
+    on offense (1.4): Lahman's Batting lists every pitcher who appeared, and
+    a reliever with 71 games and no plate appearance, run or steal is not a
+    hitter. A pitcher who batted or ran stays, and a position player always
+    does, an empty line included."""
     year = int(q.get("year", ["0"])[0])
     team = q.get("team", [""])[0]
     batters = rows_to_dicts(conn.execute('''
@@ -642,6 +647,11 @@ def api_roster(q, conn):
       FROM Batting b JOIN People pe ON pe.playerID = b.playerID
       WHERE b.yearID = ? AND b.teamID = ?
       GROUP BY b.playerID
+      HAVING NOT (COALESCE(POS, '') = 'P'
+        AND SUM(COALESCE(b.AB,0) + COALESCE(b.BB,0) + COALESCE(b.HBP,0)
+                + COALESCE(b.SH,0) + COALESCE(b.SF,0)) = 0
+        AND SUM(COALESCE(b.R,0)) = 0 AND SUM(COALESCE(b.SB,0)) = 0
+        AND SUM(COALESCE(b.CS,0)) = 0)
       ORDER BY SUM(b.AB) DESC, SUM(b.G) DESC''', (year, team)))
     pitchers = rows_to_dicts(conn.execute('''
       SELECT p.playerID, TRIM(COALESCE(pe.nameFirst,'') || ' ' || COALESCE(pe.nameLast,'')) AS name,

@@ -588,8 +588,14 @@ window.LocalAPI = (function () {
         AVG: a.AB > 0 ? a.H / a.AB : null,
         OBP: batValue('OBP', a), SLG: batValue('SLG', a),
         OPS: a.AB > 0 ? batValue('OPS', a) : null,
+        idle: paOf(a) === 0 && !nz(a.R) && !nz(a.SB) && !nz(a.CS),
       };
-    }).sort((x, y) => nz(y.AB) - nz(x.AB) || nz(y.G) - nz(x.G));
+    })
+      // Pitchers who did nothing on offense are left out (1.4): the HAVING
+      // in api_roster says why.
+      .filter((r) => !(r.POS === 'P' && r.idle))
+      .map(({ idle, ...r }) => r)
+      .sort((x, y) => nz(y.AB) - nz(x.AB) || nz(y.G) - nz(x.G));
 
     const pAgg = new Map();
     for (const p of D.pitching) {
