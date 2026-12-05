@@ -152,7 +152,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '7a8bb3c1e285';
+const APP_BUILD = '8b067e8d331c';
 
 /* ---------------------------------------------------------- favorites
 
@@ -1394,8 +1394,10 @@ function syncLeaderControls() {
     const b = $('#lead-era').querySelector(`[data-era="${id}"]`);
     if (b) b.style.display = takesCustom ? '' : 'none';
   }
-  // Year by Year shows one leader per league-season, so a count has no meaning
-  $('#lead-limit-wrap').style.display = mode === 'history' ? 'none' : '';
+  // Year by Year shows one leader per league-season, so a count has no
+  // meaning; nor does one season's teams, which are listed in full (1.4.1)
+  $('#lead-limit-wrap').style.display =
+    mode === 'history' || (mode === 'year' && leadWho === 'teams') ? 'none' : '';
   $('#lead-decade-wrap').style.display = oneDecade ? '' : 'none';
   $('#lead-start-wrap').style.display = pair ? '' : 'none';
   $('#lead-end-wrap').style.display = pair ? '' : 'none';
@@ -1422,7 +1424,9 @@ async function runLeaders() {
   if (mode === 'year') {
     const year = $('#lead-year').value;
     const lg = leadSaved ? leadLeague : '';
-    path = `leaders?year=${year}&stat=${stat}&cat=${cat}&limit=${limit}`;
+    // One season's teams fit on one board: never more than 38 took the field
+    // in a year (1932, the Negro leagues included), so all of them are listed.
+    path = `leaders?year=${year}&stat=${stat}&cat=${cat}&limit=${teams ? 50 : limit}`;
     heading = `${year} ${lg ? lg + ' ' : ''}${T}${label} Leaders`;
     qualNote = 'Rate stats require qualifying playing time (≈3.1 plate appearances or 1 inning pitched per team game).';
   } else if (mode === 'season') {
