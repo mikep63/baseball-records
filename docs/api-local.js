@@ -175,11 +175,14 @@ window.LocalAPI = (function () {
     IDX.postByTeamYear = new Map();
     // and the games each club played that October: POST_GAMES in app.py
     IDX.postGames = new Map();
+    // and in the World Series alone, for its boards
+    IDX.wsGames = new Map();
     for (const s of D.seriespost) {
       const g = nz(s.wins) + nz(s.losses) + nz(s.ties);
       for (const tid of [s.teamIDwinner, s.teamIDloser]) {
         const k = s.yearID + '|' + tid;
         IDX.postGames.set(k, (IDX.postGames.get(k) || 0) + g);
+        if (s.round === WS_ROUND) IDX.wsGames.set(k, (IDX.wsGames.get(k) || 0) + g);
       }
     }
     for (const s of D.seriespost) {
@@ -722,6 +725,12 @@ window.LocalAPI = (function () {
   const POST_MIN_GAMES = 5;
   const POST_PA_PER_YEAR = 25, POST_PA_CAP = 100;
   const POST_IP_PER_YEAR = 10, POST_IP_CAP = 40;
+  /* World Series boards: Lahman's "WS" rounds only, with a sweep's four
+     games as the floor and half the postseason's span bar (see app.py). */
+  const WS_ROUND = 'WS';
+  const WS_MIN_GAMES = 4;
+  const WS_PA_PER_YEAR = 10, WS_PA_CAP = 50;
+  const WS_IP_PER_YEAR = 5, WS_IP_CAP = 25;
 
   function postGames(a) {
     let g = 0;
@@ -729,7 +738,14 @@ window.LocalAPI = (function () {
     return Math.max(g, POST_MIN_GAMES);
   }
 
-  function leaders(cat, stat, y0, y1, limit, perSeason, lg, franch, post) {
+  function wsGames(a) {
+    let g = 0;
+    a.teams.forEach((t) => { g = Math.max(g, IDX.wsGames.get(a.yearID + '|' + t) || 0); });
+    return Math.max(g, WS_MIN_GAMES);
+  }
+
+  function leaders(cat, stat, y0, y1, limit, perSeason, lg, franch, post, ws) {
+    ws = !!(post && ws);
     const pitching = cat === 'pitching';
     const stats = pitching ? PITCHING_STATS : BATTING_STATS;
     if (!(stat in stats)) throw new Error('bad stat');
@@ -744,6 +760,7 @@ window.LocalAPI = (function () {
     const agg = new Map();
     for (const r of rows) {
       if (r.yearID < y0 || r.yearID > y1) continue;
+      if (ws && r.round !== WS_ROUND) continue;
       if (!keep(r)) continue;
       const key = perSeason ? r.playerID + '|' + r.yearID : r.playerID;
       let a = agg.get(key);
@@ -760,11 +777,13 @@ window.LocalAPI = (function () {
     }
 
     const nyears = y1 - y0 + 1;
-    const minPA = post ? Math.min(POST_PA_CAP, POST_PA_PER_YEAR * nyears)
+    const minPA = ws ? Math.min(WS_PA_CAP, WS_PA_PER_YEAR * nyears)
+      : post ? Math.min(POST_PA_CAP, POST_PA_PER_YEAR * nyears)
       : Math.min(3000, 400 * nyears);
-    const minIP = post ? Math.min(POST_IP_CAP, POST_IP_PER_YEAR * nyears)
+    const minIP = ws ? Math.min(WS_IP_CAP, WS_IP_PER_YEAR * nyears)
+      : post ? Math.min(POST_IP_CAP, POST_IP_PER_YEAR * nyears)
       : Math.min(1000, 130 * nyears);
-    const games = post ? postGames : leagueGames;
+    const games = ws ? wsGames : post ? postGames : leagueGames;
     const out = [];
     for (const a of agg.values()) {
       const value = valueFn(stat, a);
@@ -1251,9 +1270,9 @@ window.LocalAPI = (function () {
       return { leaders: teamSeasons(cat, stat, year, year, limit, lg, franch),
         stat, cat, year, lg, franch, who: 'teams' };
     }
-    const post = q.post === '1';
-    return { leaders: leaders(cat, stat, year, year, limit, true, lg, franch, post),
-      stat, cat, year, lg, franch, post };
+    const post = q.post === '1' || q.post === 'ws', ws = q.post === 'ws';
+    return { leaders: leaders(cat, stat, year, year, limit, true, lg, franch, post, ws),
+      stat, cat, year, lg, franch, post, ws };
   }
 
   /* Best individual seasons in a span — one row per player-season. The other
@@ -1269,9 +1288,9 @@ window.LocalAPI = (function () {
       return { leaders: teamSeasons(cat, stat, y0, y1, limit, lg, franch),
         stat, cat, start: y0, end: y1, lg, franch, who: 'teams' };
     }
-    const post = q.post === '1';
-    return { leaders: leaders(cat, stat, y0, y1, limit, true, lg, franch, post),
-      stat, cat, start: y0, end: y1, lg, franch, post };
+    const post = q.post === '1' || q.post === 'ws', ws = q.post === 'ws';
+    return { leaders: leaders(cat, stat, y0, y1, limit, true, lg, franch, post, ws),
+      stat, cat, start: y0, end: y1, lg, franch, post, ws };
   }
 
   const FEW_QUALIFIERS = 10;
@@ -1291,12 +1310,12 @@ window.LocalAPI = (function () {
     }
     // With a filter on, a rate board over a span needs 10 qualifiers: the
     // reason is in api_leaders_range in app.py.
-    const post = q.post === '1';
-    const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch, post);
+    const post = q.post === '1' || q.post === 'ws', ws = q.post === 'ws';
+    const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch, post, ws);
     const rate = (cat === 'pitching' ? RATE_PITCHING : RATE_BATTING).includes(stat);
     const few = !!((lg || franch) && rate && rows.length < FEW_QUALIFIERS);
     return { leaders: few ? [] : rows.slice(0, limit), stat, cat, start: y0, end: y1,
-      lg, franch, fewQualifiers: few, post };
+      lg, franch, fewQualifiers: few, post, ws };
   }
 
   /* ---------------------------------------------------- dispatch */

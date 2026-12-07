@@ -89,11 +89,16 @@ ROUND_ORDER = ("CASE WHEN {c} LIKE '%WC%' THEN 1"
 # played -- since a postseason has no schedule to measure against.
 POST_GAMES = """(SELECT yearID, teamID, SUM(g) AS g FROM (
         SELECT yearID, teamIDwinner AS teamID,
-               wins + losses + COALESCE(ties, 0) AS g FROM SeriesPost
+               wins + losses + COALESCE(ties, 0) AS g FROM SeriesPost{w}
         UNION ALL
         SELECT yearID, teamIDloser, wins + losses + COALESCE(ties, 0)
-          FROM SeriesPost)
+          FROM SeriesPost{w})
       GROUP BY yearID, teamID)"""
+
+
+def post_games(ws=False):
+    """POST_GAMES, or on a World Series board the games of that one series."""
+    return POST_GAMES.format(w=" WHERE round = 'WS'" if ws else "")
 
 # Floors that bar as MIN_SCHEDULE floors the regular season's. A club out
 # after one wild card game sets a bar of four plate appearances, where a
@@ -105,6 +110,17 @@ POST_MIN_GAMES = 5
 # little October there is: 25 PA or 10 IP a year, capped at 100 PA / 40 IP.
 POST_PA_PER_YEAR, POST_PA_CAP = 25, 100
 POST_IP_PER_YEAR, POST_IP_CAP = 10, 40
+
+# World Series boards (1.5): Lahman's "WS" rounds only, 1884-1890's NL-AA
+# series included as Lahman counts them; the Negro League World Series
+# ("NWS") is its own round and stays on the all-postseason boards. One
+# series a year, so a sweep's four games is the floor, and the span bar is
+# half the postseason's: 10 PA or 5 IP a year, capped at 50 PA / 25 IP,
+# which keeps Pepper Martin (.418 in 60 PA) on the career average board.
+WS_ROUND = "WS"
+WS_MIN_GAMES = 4
+WS_PA_PER_YEAR, WS_PA_CAP = 10, 50
+WS_IP_PER_YEAR, WS_IP_CAP = 5, 25
 
 
 # The column that must actually have been recorded for a stat to mean anything
@@ -938,7 +954,7 @@ def api_franchise(fid, conn):
 
 
 def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
-             franch=None, post=False):
+             franch=None, post=False, ws=False):
     """Leader query. per_season=True ranks individual seasons; else aggregates the span.
 
     lg keeps one league's lines only (or a group's, see LEAGUE_GROUPS): a
@@ -946,7 +962,8 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
     league, and a player traded across leagues counts only his line in it, as
     the tile does. franch keeps one franchise's lines, across its moves.
 
-    post ranks postseason lines (1.5); per_season is then one October."""
+    post ranks postseason lines (1.5); per_season is then one October.
+    ws, with post, keeps the World Series lines only."""
     if cat == "pitching":
         if stat not in PITCHING_STATS:
             raise ValueError("bad stat")
@@ -982,7 +999,7 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
         lg_games = ",\n             MAX(pg.g) AS lgGames"
         schedules = """
       LEFT JOIN {g} pg ON pg.yearID = {p}.yearID AND pg.teamID = {p}.teamID""".format(
-            g=POST_GAMES, p=prefix)
+            g=post_games(ws), p=prefix)
     elif is_rate and per_season:
         lg_games = ",\n             MAX(COALESCE(lgs.g, yrs.g)) AS lgGames"
         schedules = """
@@ -999,8 +1016,9 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
              COUNT(DISTINCT {p}.teamID) AS nteams,
              MIN({p}.teamID) AS teamID, {sums}{lg}
       FROM {table} {p}{schedules}
-      WHERE {p}.yearID BETWEEN ? AND ?{lg_filter}
+      WHERE {p}.yearID BETWEEN ? AND ?{ws}{lg_filter}
       GROUP BY {group}'''.format(lg_filter=line_filter(prefix, lg, franch)[0],
+        ws=(" AND %s.round = '%s'" % (prefix, WS_ROUND)) if post and ws else "",
         p=prefix, year_col=('%s.yearID' % prefix) if per_season else 'NULL',
         sums=sum_cols, lg=lg_games, table=table, group=group,
         schedules=schedules)
@@ -1018,7 +1036,9 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
     # The recognised Negro major leagues all played 40+, so the floor leaves
     # them on the real rule and only bites the fragments.
     qual = ""
-    bar = 'MAX(x.lgGames, %d)' % (POST_MIN_GAMES if post else MIN_SCHEDULE)
+    ws = post and ws
+    bar = 'MAX(x.lgGames, %d)' % (WS_MIN_GAMES if ws else
+                                  POST_MIN_GAMES if post else MIN_SCHEDULE)
     years = y1 - y0 + 1
     if is_rate:
         if cat == "batting":
@@ -1028,14 +1048,16 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
                 qual = 'AND %s >= 3.1 * %s' % (pa, bar)
             else:
                 # not the official rule: a span-length heuristic of our own
-                min_pa = (min(POST_PA_CAP, POST_PA_PER_YEAR * years) if post
+                min_pa = (min(WS_PA_CAP, WS_PA_PER_YEAR * years) if ws
+                          else min(POST_PA_CAP, POST_PA_PER_YEAR * years) if post
                           else min(3000, 400 * years))
                 qual = 'AND %s >= %d' % (pa, min_pa)
         else:
             if per_season:
                 qual = 'AND COALESCE(x."IPouts",0)/3.0 >= %s' % bar
             else:
-                min_ip = (min(POST_IP_CAP, POST_IP_PER_YEAR * years) if post
+                min_ip = (min(WS_IP_CAP, WS_IP_PER_YEAR * years) if ws
+                          else min(POST_IP_CAP, POST_IP_PER_YEAR * years) if post
                           else min(1000, 130 * years))
                 qual = 'AND COALESCE(x."IPouts",0)/3.0 >= %d' % min_ip
 
@@ -1177,8 +1199,13 @@ def _filters(q):
 
 
 def _is_post(q):
-    """A postseason board (1.5): players only, so a team board ignores it."""
-    return q.get("post", [""])[0] == "1"
+    """A postseason board (1.5): players only, so a team board ignores it.
+    post=1 is every round, post=ws the World Series alone."""
+    return q.get("post", [""])[0] in ("1", "ws")
+
+
+def _is_ws(q):
+    return q.get("post", [""])[0] == "ws"
 
 
 def api_leaders(q, conn):
@@ -1193,9 +1220,9 @@ def api_leaders(q, conn):
                 "stat": stat, "cat": cat, "year": year, "lg": lg,
                 "franch": franch, "who": "teams"}
     rows = _leaders(conn, cat, stat, year, year, limit, per_season=True,
-                    lg=lg, franch=franch, post=_is_post(q))
+                    lg=lg, franch=franch, post=_is_post(q), ws=_is_ws(q))
     return {"leaders": rows, "stat": stat, "cat": cat, "year": year, "lg": lg,
-            "franch": franch, "post": _is_post(q)}
+            "franch": franch, "post": _is_post(q), "ws": _is_ws(q)}
 
 
 def api_best_seasons(q, conn):
@@ -1219,9 +1246,9 @@ def api_best_seasons(q, conn):
                 "stat": stat, "cat": cat, "start": y0, "end": y1, "lg": lg,
                 "franch": franch, "who": "teams"}
     rows = _leaders(conn, cat, stat, y0, y1, limit, per_season=True,
-                    lg=lg, franch=franch, post=_is_post(q))
+                    lg=lg, franch=franch, post=_is_post(q), ws=_is_ws(q))
     return {"leaders": rows, "stat": stat, "cat": cat, "start": y0, "end": y1,
-            "lg": lg, "franch": franch, "post": _is_post(q)}
+            "lg": lg, "franch": franch, "post": _is_post(q), "ws": _is_ws(q)}
 
 
 def api_leaders_range(q, conn):
@@ -1247,12 +1274,12 @@ def api_leaders_range(q, conn):
     # only when at least 10 players qualify. 128 of 203 franchises lasted
     # four seasons or fewer and none of them has a 3,000 PA batter.
     rows = _leaders(conn, cat, stat, y0, y1, max(limit, FEW_QUALIFIERS),
-                    per_season=False, lg=lg, franch=franch, post=_is_post(q))
+                    per_season=False, lg=lg, franch=franch, post=_is_post(q), ws=_is_ws(q))
     rate = stat in (RATE_PITCHING if cat == "pitching" else RATE_BATTING)
     few = bool((lg or franch) and rate and len(rows) < FEW_QUALIFIERS)
     return {"leaders": [] if few else rows[:limit], "stat": stat, "cat": cat,
             "start": y0, "end": y1, "lg": lg, "franch": franch,
-            "fewQualifiers": few, "post": _is_post(q)}
+            "fewQualifiers": few, "post": _is_post(q), "ws": _is_ws(q)}
 
 
 # ---------------------------------------------------------------- team boards

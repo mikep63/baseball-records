@@ -1209,6 +1209,8 @@ function setWho(who) {
     leadWho === 'teams' ? 'Franchise Totals' : 'Career';
   const history = $('#lead-mode').querySelector('option[value="history"]');
   history.hidden = history.disabled = leadWho === 'post';
+  // Every round or the World Series alone, on the postseason side only.
+  $('#lead-round-wrap').style.display = leadWho === 'post' ? '' : 'none';
   if (leadWho === 'post' && $('#lead-mode').value === 'history') $('#lead-mode').value = 'season';
 }
 
@@ -1277,6 +1279,7 @@ function initLeaders() {
   // One pick is the whole question, so each runs at once, as an era does.
   $('#lead-league').addEventListener('change', runLeaders);
   $('#lead-franch').addEventListener('change', runLeaders);
+  $('#lead-round').addEventListener('change', runLeaders);
   // A new category opens on its headline stat: home runs, wins, or for a
   // team's pitching ERA, its fielding percentage, its wins.
   $('#lead-cat').addEventListener('change', () => {
@@ -1501,19 +1504,28 @@ async function runLeaders() {
 
   const spanTotal = ['decade', 'range', 'career'].includes(mode);
   if (post) {
-    // The same questions over a player's Octobers (1.5). The bars are in
-    // app.py; a postseason has no schedule, so a single one is measured
-    // against the games his club played.
-    path += '&post=1';
-    heading = mode === 'year' ? `${$('#lead-year').value} Postseason ${label} Leaders`
-      : mode === 'season' ? heading.replace('Best Seasons', 'Best Postseasons')
-      : mode === 'career' ? heading.replace('Career ', 'Career Postseason ')
-      : 'Postseason ' + heading;
-    qualNote = !spanTotal
-      ? 'Rate stats require qualifying playing time that postseason (≈3.1 plate appearances or 1 inning pitched per game his club played, counting at least five games).'
-      : mode === 'career' && leadEra === 'all'
-        ? 'Rate stats require 100 postseason plate appearances or 40 postseason innings pitched.'
-        : 'Rate stats require minimum postseason playing time over the span (25 plate appearances or 10 innings pitched per year, capped at 100 PA / 40 IP).';
+    // The same questions over a player's Octobers (1.5), every round or the
+    // World Series alone. The bars are in app.py; a postseason has no
+    // schedule, so a single one is measured against the games his club
+    // played.
+    const ws = $('#lead-round').value === 'ws';
+    const P = ws ? 'World Series' : 'Postseason';
+    path += ws ? '&post=ws' : '&post=1';
+    heading = mode === 'year' ? `${$('#lead-year').value} ${P} ${label} Leaders`
+      : mode === 'season' ? heading.replace('Best Seasons', ws ? 'Best World Series' : 'Best Postseasons')
+      : mode === 'career' ? heading.replace('Career ', `Career ${P} `)
+      : P + ' ' + heading;
+    qualNote = ws
+      ? (!spanTotal
+        ? 'Rate stats require qualifying playing time in that World Series (≈3.1 plate appearances or 1 inning pitched per game of the Series, counting at least four games).'
+        : mode === 'career' && leadEra === 'all'
+          ? 'Rate stats require 50 World Series plate appearances or 25 World Series innings pitched.'
+          : 'Rate stats require minimum World Series playing time over the span (10 plate appearances or 5 innings pitched per year, capped at 50 PA / 25 IP).')
+      : !spanTotal
+        ? 'Rate stats require qualifying playing time that postseason (≈3.1 plate appearances or 1 inning pitched per game his club played, counting at least five games).'
+        : mode === 'career' && leadEra === 'all'
+          ? 'Rate stats require 100 postseason plate appearances or 40 postseason innings pitched.'
+          : 'Rate stats require minimum postseason playing time over the span (25 plate appearances or 10 innings pitched per year, capped at 100 PA / 40 IP).';
   }
   if (teams) {
     path += '&who=teams';
@@ -1548,7 +1560,7 @@ async function runLeaders() {
     ? `Nothing on record for this ${filt.club ? 'club' : 'league'}${filt.club && $('#lead-league').value ? ' in this league' : ''} in this span.`
     : null;
   if (d.fewQualifiers) {
-    el.innerHTML = html + `<p class="note">Too few careers ${filt.club ? 'with this club' : 'in this league'} for rate leaders: fewer than 10 players reach the minimum playing time. Counting stats${post ? ' and Best Postseasons' : ', Best Seasons and Year by Year'} still rank every player.</p>`;
+    el.innerHTML = html + `<p class="note">Too few careers ${filt.club ? 'with this club' : 'in this league'} for rate leaders: fewer than 10 players reach the minimum playing time. Counting stats${post ? ($('#lead-round').value === 'ws' ? ' and Best World Series' : ' and Best Postseasons') : ', Best Seasons and Year by Year'} still rank every player.</p>`;
     return;
   }
   if (mode === 'history') {
