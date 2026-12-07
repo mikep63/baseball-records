@@ -71,6 +71,41 @@ MIN_SCHEDULE = 40
 # batting title — Billy Goodman in 1950 and Rod Carew in 1969 both lose theirs.
 DECIDED = "COALESCE(t.W,0) + COALESCE(t.L,0)"
 
+# ---------------------------------------------------------------- postseason
+# 1.5: Lahman's BattingPost and PitchingPost, one line per player per series.
+# A player's postseason is the sum of its series, as a traded season is the
+# sum of its stints, so "1977" on a postseason board is every series that
+# October.
+#
+# Rounds in the order they are played, wild card to final, so a player's
+# series read like the bracket. The front ends name them (ROUND_INFO in
+# app.js, Baseball.round in the app); this only orders them.
+ROUND_ORDER = ("CASE WHEN {c} LIKE '%WC%' THEN 1"
+               " WHEN {c} LIKE '%DS%' OR {c} LIKE '%DIV' OR {c} LIKE 'NLP%' THEN 2"
+               " WHEN {c} IN ('WS', 'NWS') THEN 4 ELSE 3 END")
+
+# Games each club played that October, from its series. The single-postseason
+# qualifier is the official rule's shape -- 3.1 PA or 1 IP per game the club
+# played -- since a postseason has no schedule to measure against.
+POST_GAMES = """(SELECT yearID, teamID, SUM(g) AS g FROM (
+        SELECT yearID, teamIDwinner AS teamID,
+               wins + losses + COALESCE(ties, 0) AS g FROM SeriesPost
+        UNION ALL
+        SELECT yearID, teamIDloser, wins + losses + COALESCE(ties, 0)
+          FROM SeriesPost)
+      GROUP BY yearID, teamID)"""
+
+# Floors that bar as MIN_SCHEDULE floors the regular season's. A club out
+# after one wild card game sets a bar of four plate appearances, where a
+# 4-for-4 night would lead the batting board; five games keeps a sweep's
+# regulars (about 16 PA) and drops the one-game cameos.
+POST_MIN_GAMES = 5
+
+# Over a span, our own bar as for regular-season careers, scaled to how
+# little October there is: 25 PA or 10 IP a year, capped at 100 PA / 40 IP.
+POST_PA_PER_YEAR, POST_PA_CAP = 25, 100
+POST_IP_PER_YEAR, POST_IP_CAP = 10, 40
+
 
 # The column that must actually have been recorded for a stat to mean anything
 # in a given league-season. Stolen bases went unrecorded in 22 league-seasons
@@ -363,23 +398,33 @@ def api_search(q, conn):
     return {"players": out}
 
 
-def _career_batting(conn, pid):
+def _lines(table, p, post):
+    """The table, the column splitting a year, and the order: regular-season
+    lines split by stint, postseason ones (1.5) by series."""
+    if post:
+        return (table + "Post", "%s.round" % p,
+                "%s.yearID, %s, %s.round" % (p, ROUND_ORDER.format(c=p + ".round"), p))
+    return table, "%s.stint" % p, "%s.yearID, %s.stint" % (p, p)
+
+
+def _career_batting(conn, pid, post=False):
+    table, split, order = _lines("Batting", "b", post)
     seasons = rows_to_dicts(conn.execute('''
-      SELECT b.yearID, b.stint, b.teamID, b.lgID, b.G, b.AB, b.R, b.H,
+      SELECT b.yearID, %s, b.teamID, b.lgID, b.G, b.AB, b.R, b.H,
              b."2B" AS D2, b."3B" AS D3, b.HR, b.RBI, b.SB, b.CS, b.BB, b.SO,
              b.HBP, b.SH, b.SF, b.IBB, b.GIDP,
              %s AS TB, %s AS AVG, %s AS OBP, %s AS SLG, %s AS OPS
-      FROM Batting b WHERE b.playerID = ?
-      ORDER BY b.yearID, b.stint''' % (
-        batting_expr("TB"), batting_expr("AVG"), batting_expr("OBP"),
-        batting_expr("SLG"), batting_expr("OPS")), (pid,)))
+      FROM %s b WHERE b.playerID = ?
+      ORDER BY %s''' % (
+        split, batting_expr("TB"), batting_expr("AVG"), batting_expr("OBP"),
+        batting_expr("SLG"), batting_expr("OPS"), table, order), (pid,)))
     total = conn.execute('''
       SELECT COUNT(DISTINCT b.yearID) AS years, SUM(b.G) G, SUM(b.AB) AB,
              SUM(b.R) R, SUM(b.H) H, SUM(b."2B") D2, SUM(b."3B") D3,
              SUM(b.HR) HR, SUM(b.RBI) RBI, SUM(b.SB) SB, SUM(b.CS) CS,
              SUM(b.BB) BB, SUM(b.SO) SO, SUM(b.HBP) HBP, SUM(b.SH) SH,
              SUM(b.SF) SF, SUM(b.IBB) IBB, SUM(b.GIDP) GIDP
-      FROM Batting b WHERE b.playerID = ?''', (pid,)).fetchone()
+      FROM %s b WHERE b.playerID = ?''' % table, (pid,)).fetchone()
     totals = dict(total) if total and total["G"] else None
     if totals:
         ab = totals["AB"] or 0
@@ -410,15 +455,17 @@ OPP_AVG = ('CASE WHEN %s THEN p.H*1.0/%s END'
               + " AND %s > 0" % OPP_AB, OPP_AB))
 
 
-def _career_pitching(conn, pid):
+def _career_pitching(conn, pid, post=False):
+    table, split, order = _lines("Pitching", "p", post)
     seasons = rows_to_dicts(conn.execute('''
-      SELECT p.yearID, p.stint, p.teamID, p.lgID, p.W, p.L, p.G, p.GS,
+      SELECT p.yearID, %s, p.teamID, p.lgID, p.W, p.L, p.G, p.GS,
              p.CG, p.SHO, p.SV, ROUND(p.IPouts/3.0, 1) AS IP, p.H, p.ER,
              p.HR, p.BB, p.SO, p.GF, p.R, p.WP, p.HBP, p.BK, p.BFP,
              %s AS ERA, %s AS WHIP, %s AS OppAVG
-      FROM Pitching p WHERE p.playerID = ?
-      ORDER BY p.yearID, p.stint''' % (
-        pitching_expr("ERA"), pitching_expr("WHIP"), OPP_AVG), (pid,)))
+      FROM %s p WHERE p.playerID = ?
+      ORDER BY %s''' % (
+        split, pitching_expr("ERA"), pitching_expr("WHIP"), OPP_AVG, table,
+        order), (pid,)))
     total = conn.execute('''
       SELECT COUNT(DISTINCT yearID) years, SUM(W) W, SUM(L) L, SUM(G) G,
              SUM(GS) GS, SUM(CG) CG, SUM(SHO) SHO, SUM(SV) SV,
@@ -427,8 +474,8 @@ def _career_pitching(conn, pid):
              SUM(HBP) HBP, SUM(BK) BK, SUM(BFP) BFP,
              SUM(SH) SH, SUM(SF) SF,
              SUM(CASE WHEN %s THEN 1 ELSE 0 END) AS oppGaps
-      FROM Pitching WHERE playerID = ?''' % " OR ".join(
-          "%s IS NULL" % c for c in OPP_AVG_PARTS), (pid,)).fetchone()
+      FROM %s WHERE playerID = ?''' % (" OR ".join(
+          "%s IS NULL" % c for c in OPP_AVG_PARTS), table), (pid,)).fetchone()
     totals = dict(total) if total and total["G"] else None
     if totals:
         ipo = totals["IPouts"] or 0
@@ -572,9 +619,9 @@ def api_player(pid, conn):
     hof = conn.execute('''
       SELECT yearid, votedBy, category FROM HallOfFame
       WHERE playerID = ? AND inducted = 'Y' ''', (pid,)).fetchone()
-    post_b = conn.execute('''
-      SELECT SUM(G) G, SUM(AB) AB, SUM(H) H, SUM(HR) HR, SUM(RBI) RBI
-      FROM BattingPost WHERE playerID = ?''', (pid,)).fetchone()
+    # His Octobers (1.5): one line per series, and the postseason career.
+    post_batting, post_batting_tot = _career_batting(conn, pid, post=True)
+    post_pitching, post_pitching_tot = _career_pitching(conn, pid, post=True)
     managing, managing_tot = _managing(conn, pid)
     return {
         "bio": bio,
@@ -584,7 +631,8 @@ def api_player(pid, conn):
         "managing": managing, "managingTotals": managing_tot,
         "awards": awards, "allstar": allstar,
         "hof": dict(hof) if hof else None,
-        "postBatting": dict(post_b) if post_b and post_b["G"] else None,
+        "postBatting": post_batting, "postBattingTotals": post_batting_tot,
+        "postPitching": post_pitching, "postPitchingTotals": post_pitching_tot,
     }
 
 
@@ -890,23 +938,25 @@ def api_franchise(fid, conn):
 
 
 def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
-             franch=None):
+             franch=None, post=False):
     """Leader query. per_season=True ranks individual seasons; else aggregates the span.
 
     lg keeps one league's lines only (or a group's, see LEAGUE_GROUPS): a
     season tile names a league's leader, so the board it opens ranks that
     league, and a player traded across leagues counts only his line in it, as
-    the tile does. franch keeps one franchise's lines, across its moves."""
+    the tile does. franch keeps one franchise's lines, across its moves.
+
+    post ranks postseason lines (1.5); per_season is then one October."""
     if cat == "pitching":
         if stat not in PITCHING_STATS:
             raise ValueError("bad stat")
-        table, prefix = "Pitching", "p"
+        table, prefix = ("PitchingPost" if post else "Pitching"), "p"
         expr_fn, sums = pitching_expr, PITCHING_SUMS
         is_rate = stat in RATE_PITCHING
     else:
         if stat not in BATTING_STATS:
             raise ValueError("bad stat")
-        table, prefix = "Batting", "b"
+        table, prefix = ("BattingPost" if post else "Batting"), "b"
         expr_fn, sums = batting_expr, BATTING_SUMS
         is_rate = stat in RATE_BATTING
     order = "ASC" if stat in ASCENDING else "DESC"
@@ -927,7 +977,13 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
     # second (1.4). A league with no clubs that year joins nothing, as the
     # lookup found nothing, and falls back to the year's longest schedule.
     lg_games, schedules = "", ""
-    if is_rate and per_season:
+    if is_rate and per_season and post:
+        # The games his club played that October, from its series.
+        lg_games = ",\n             MAX(pg.g) AS lgGames"
+        schedules = """
+      LEFT JOIN {g} pg ON pg.yearID = {p}.yearID AND pg.teamID = {p}.teamID""".format(
+            g=POST_GAMES, p=prefix)
+    elif is_rate and per_season:
         lg_games = ",\n             MAX(COALESCE(lgs.g, yrs.g)) AS lgGames"
         schedules = """
       LEFT JOIN (SELECT yearID, lgID, MAX({d}) AS g FROM Teams t
@@ -962,7 +1018,8 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
     # The recognised Negro major leagues all played 40+, so the floor leaves
     # them on the real rule and only bites the fragments.
     qual = ""
-    bar = 'MAX(x.lgGames, %d)' % MIN_SCHEDULE
+    bar = 'MAX(x.lgGames, %d)' % (POST_MIN_GAMES if post else MIN_SCHEDULE)
+    years = y1 - y0 + 1
     if is_rate:
         if cat == "batting":
             pa = ('(COALESCE(x."AB",0)+COALESCE(x."BB",0)+COALESCE(x."HBP",0)'
@@ -971,14 +1028,24 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
                 qual = 'AND %s >= 3.1 * %s' % (pa, bar)
             else:
                 # not the official rule: a span-length heuristic of our own
-                min_pa = min(3000, 400 * (y1 - y0 + 1))
+                min_pa = (min(POST_PA_CAP, POST_PA_PER_YEAR * years) if post
+                          else min(3000, 400 * years))
                 qual = 'AND %s >= %d' % (pa, min_pa)
         else:
             if per_season:
                 qual = 'AND COALESCE(x."IPouts",0)/3.0 >= %s' % bar
             else:
-                min_ip = min(1000, 130 * (y1 - y0 + 1))
+                min_ip = (min(POST_IP_CAP, POST_IP_PER_YEAR * years) if post
+                          else min(1000, 130 * years))
                 qual = 'AND COALESCE(x."IPouts",0)/3.0 >= %d' % min_ip
+
+    # A postseason is short enough that values tie in heaps -- a 0.00 ERA in
+    # dozens of Octobers -- so there the larger body of work ranks first.
+    tiebreak = ""
+    if post:
+        tiebreak = ('COALESCE(x."IPouts",0) DESC, ' if cat == "pitching" else
+                    '(COALESCE(x."AB",0)+COALESCE(x."BB",0)+COALESCE(x."HBP",0)'
+                    '+COALESCE(x."SH",0)+COALESCE(x."SF",0)) DESC, ')
 
     expr = expr_fn(stat, "x")
     sql = '''
@@ -986,8 +1053,8 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
       FROM (%s) x
       JOIN People pe ON pe.playerID = x.playerID
       WHERE %s IS NOT NULL %s
-      ORDER BY value %s, x.playerID
-      LIMIT ?''' % (expr, inner, expr, qual, order)
+      ORDER BY value %s, %sx.playerID
+      LIMIT ?''' % (expr, inner, expr, qual, order, tiebreak)
     params = [y0, y1] + line_filter(prefix, lg, franch)[1] + [limit]
     rows = rows_to_dicts(conn.execute(sql, params))
     return rows
@@ -1109,6 +1176,11 @@ def _filters(q):
     return (q.get("lg", [""])[0] or None, q.get("franch", [""])[0] or None)
 
 
+def _is_post(q):
+    """A postseason board (1.5): players only, so a team board ignores it."""
+    return q.get("post", [""])[0] == "1"
+
+
 def api_leaders(q, conn):
     year = int(q.get("year", ["0"])[0])
     stat = q.get("stat", ["HR"])[0]
@@ -1121,9 +1193,9 @@ def api_leaders(q, conn):
                 "stat": stat, "cat": cat, "year": year, "lg": lg,
                 "franch": franch, "who": "teams"}
     rows = _leaders(conn, cat, stat, year, year, limit, per_season=True,
-                    lg=lg, franch=franch)
+                    lg=lg, franch=franch, post=_is_post(q))
     return {"leaders": rows, "stat": stat, "cat": cat, "year": year, "lg": lg,
-            "franch": franch}
+            "franch": franch, "post": _is_post(q)}
 
 
 def api_best_seasons(q, conn):
@@ -1147,9 +1219,9 @@ def api_best_seasons(q, conn):
                 "stat": stat, "cat": cat, "start": y0, "end": y1, "lg": lg,
                 "franch": franch, "who": "teams"}
     rows = _leaders(conn, cat, stat, y0, y1, limit, per_season=True,
-                    lg=lg, franch=franch)
+                    lg=lg, franch=franch, post=_is_post(q))
     return {"leaders": rows, "stat": stat, "cat": cat, "start": y0, "end": y1,
-            "lg": lg, "franch": franch}
+            "lg": lg, "franch": franch, "post": _is_post(q)}
 
 
 def api_leaders_range(q, conn):
@@ -1175,12 +1247,12 @@ def api_leaders_range(q, conn):
     # only when at least 10 players qualify. 128 of 203 franchises lasted
     # four seasons or fewer and none of them has a 3,000 PA batter.
     rows = _leaders(conn, cat, stat, y0, y1, max(limit, FEW_QUALIFIERS),
-                    per_season=False, lg=lg, franch=franch)
+                    per_season=False, lg=lg, franch=franch, post=_is_post(q))
     rate = stat in (RATE_PITCHING if cat == "pitching" else RATE_BATTING)
     few = bool((lg or franch) and rate and len(rows) < FEW_QUALIFIERS)
     return {"leaders": [] if few else rows[:limit], "stat": stat, "cat": cat,
             "start": y0, "end": y1, "lg": lg, "franch": franch,
-            "fewQualifiers": few}
+            "fewQualifiers": few, "post": _is_post(q)}
 
 
 # ---------------------------------------------------------------- team boards

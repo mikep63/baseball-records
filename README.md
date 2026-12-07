@@ -277,8 +277,9 @@ fails silently when it drifts, and would foreclose the features below.
 
 Tables the app doesn't read yet: `AwardsManagers` (manager honours — the
 managers themselves are now on each franchise page), `AwardsSharePlayers` (vote shares — "finished 2nd
-in MVP voting" is data already on disk), `PitchingPost` and `FieldingPost`
-(`BattingPost` is used, its siblings are not), `CollegePlaying` + `Schools`,
+in MVP voting" is data already on disk), `FieldingPost` (`BattingPost` and
+`PitchingPost` are used since 1.5: player pages and postseason leaders),
+`CollegePlaying` + `Schools`,
 `HomeGames`, and `FieldingOF`/`FieldingOFsplit` (the LF/CF/RF breakdown behind
 the generic OF position).
 

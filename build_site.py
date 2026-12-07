@@ -120,6 +120,15 @@ def export_data():
     write_csv("pitching.csv", pit_cols,
               [[r[c] for c in pit_cols] for r in read_csv("Pitching.csv")])
 
+    # Postseason (1.5): one line per player per series, so `round` takes the
+    # place of `stint`, and the columns are otherwise the regular season's.
+    bat_post_cols = ["playerID", "yearID", "round"] + bat_cols[3:]
+    write_csv("battingpost.csv", bat_post_cols,
+              [[r[c] for c in bat_post_cols] for r in read_csv("BattingPost.csv")])
+    pit_post_cols = ["playerID", "yearID", "round"] + pit_cols[3:]
+    write_csv("pitchingpost.csv", pit_post_cols,
+              [[r[c] for c in pit_post_cols] for r in read_csv("PitchingPost.csv")])
+
     fld_cols = ["playerID", "yearID", "teamID", "POS", "G", "PO", "A", "E", "DP"]
     write_csv("fielding.csv", fld_cols,
               [[r[c] for c in fld_cols] for r in read_csv("Fielding.csv")])
@@ -168,6 +177,7 @@ def export_data():
               [[r[c] for c in sp_cols] for r in read_csv("SeriesPost.csv")])
 
 DATA_FILES = ["people.csv", "batting.csv", "pitching.csv", "fielding.csv",
+              "battingpost.csv", "pitchingpost.csv",
               "teams.csv", "awards.csv", "allstar.csv", "hof.csv",
               "seriespost.csv", "franchises.csv", "franchise_eras.csv",
               "managers.csv", "franchise_parks.csv", "team_parks.csv"]

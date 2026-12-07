@@ -4,7 +4,8 @@
 'use strict';
 
 window.LocalAPI = (function () {
-  const FILES = ['people', 'batting', 'pitching', 'fielding', 'teams',
+  const FILES = ['people', 'batting', 'pitching', 'battingpost', 'pitchingpost',
+    'fielding', 'teams',
     'awards', 'allstar', 'hof', 'seriespost', 'franchises', 'franchise_eras', 'managers',
     'franchise_parks', 'team_parks'];
   // numeric columns per file (everything else stays a string)
@@ -13,6 +14,12 @@ window.LocalAPI = (function () {
     batting: ['yearID', 'stint', 'G', 'AB', 'R', 'H', '2B', '3B', 'HR',
       'RBI', 'SB', 'CS', 'BB', 'SO', 'HBP', 'SH', 'SF', 'IBB', 'GIDP'],
     pitching: ['yearID', 'stint', 'W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV',
+      'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP',
+      'SH', 'SF'],
+    // Postseason (1.5): one line per series, `round` in place of `stint`.
+    battingpost: ['yearID', 'G', 'AB', 'R', 'H', '2B', '3B', 'HR',
+      'RBI', 'SB', 'CS', 'BB', 'SO', 'HBP', 'SH', 'SF', 'IBB', 'GIDP'],
+    pitchingpost: ['yearID', 'W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV',
       'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP',
       'SH', 'SF'],
     fielding: ['yearID', 'G', 'PO', 'A', 'E', 'DP'],
@@ -158,12 +165,23 @@ window.LocalAPI = (function () {
     IDX.batByPlayer = groupBy(D.batting, 'playerID');
     IDX.pitByPlayer = groupBy(D.pitching, 'playerID');
     IDX.fldByPlayer = groupBy(D.fielding, 'playerID');
+    IDX.batPostByPlayer = groupBy(D.battingpost, 'playerID');
+    IDX.pitPostByPlayer = groupBy(D.pitchingpost, 'playerID');
     IDX.teamsByFranch = groupBy(D.teams, 'franchID');
     IDX.erasByFranch = groupBy(D.franchise_eras || [], 'franchID');
     IDX.parksByFranch = groupBy(D.franchise_parks || [], 'franchID');
     // who ran each club that year, in the order they held the job
     // every series a club played that October, for the franchise page
     IDX.postByTeamYear = new Map();
+    // and the games each club played that October: POST_GAMES in app.py
+    IDX.postGames = new Map();
+    for (const s of D.seriespost) {
+      const g = nz(s.wins) + nz(s.losses) + nz(s.ties);
+      for (const tid of [s.teamIDwinner, s.teamIDloser]) {
+        const k = s.yearID + '|' + tid;
+        IDX.postGames.set(k, (IDX.postGames.get(k) || 0) + g);
+      }
+    }
     for (const s of D.seriespost) {
       for (const [tid, won] of [[s.teamIDwinner, 1], [s.teamIDloser, 0]]) {
         if (!tid) continue;
@@ -368,14 +386,28 @@ window.LocalAPI = (function () {
   const PIT_SUM_COLS = ['W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV', 'IPouts',
     'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP'];
 
-  function apiPlayer(pid) {
-    const p = IDX.person.get(pid);
-    if (!p) return { error: 'player not found' };
+  /* Rounds in the order they are played, wild card to final, so a player's
+     series read like the bracket: ROUND_ORDER in app.py. */
+  function roundOrder(r) {
+    if (r.includes('WC')) return 1;
+    if (r.includes('DS') || r.endsWith('DIV') || r.startsWith('NLP')) return 2;
+    if (r === 'WS' || r === 'NWS') return 4;
+    return 3;
+  }
 
-    const batRows = (IDX.batByPlayer.get(pid) || []).slice()
-      .sort((a, b) => a.yearID - b.yearID || a.stint - b.stint);
+  /* Regular-season lines in stint order; postseason ones (1.5) by series. */
+  function byLine(post) {
+    if (!post) return (a, b) => a.yearID - b.yearID || a.stint - b.stint;
+    return (a, b) => a.yearID - b.yearID || roundOrder(a.round) - roundOrder(b.round)
+      || (a.round < b.round ? -1 : a.round > b.round ? 1 : 0);
+  }
+
+  function careerBatting(pid, post) {
+    const batRows = ((post ? IDX.batPostByPlayer : IDX.batByPlayer).get(pid) || [])
+      .slice().sort(byLine(post));
     const batting = batRows.map((s) => ({
-      yearID: s.yearID, stint: s.stint, teamID: s.teamID, lgID: s.lgID,
+      yearID: s.yearID, [post ? 'round' : 'stint']: post ? s.round : s.stint,
+      teamID: s.teamID, lgID: s.lgID,
       G: s.G, AB: s.AB, R: s.R, H: s.H, D2: s['2B'], D3: s['3B'], HR: s.HR,
       RBI: s.RBI, SB: s.SB, CS: s.CS, BB: s.BB, SO: s.SO, HBP: s.HBP, SH: s.SH,
       SF: s.SF, IBB: s.IBB, GIDP: s.GIDP,
@@ -399,11 +431,15 @@ window.LocalAPI = (function () {
         OPS: acc.AB > 0 ? batValue('OPS', acc) : null,
       };
     }
+    return [batting, battingTotals];
+  }
 
-    const pitRows = (IDX.pitByPlayer.get(pid) || []).slice()
-      .sort((a, b) => a.yearID - b.yearID || a.stint - b.stint);
+  function careerPitching(pid, post) {
+    const pitRows = ((post ? IDX.pitPostByPlayer : IDX.pitByPlayer).get(pid) || [])
+      .slice().sort(byLine(post));
     const pitching = pitRows.map((s) => ({
-      yearID: s.yearID, stint: s.stint, teamID: s.teamID, lgID: s.lgID,
+      yearID: s.yearID, [post ? 'round' : 'stint']: post ? s.round : s.stint,
+      teamID: s.teamID, lgID: s.lgID,
       W: s.W, L: s.L, G: s.G, GS: s.GS, CG: s.CG, SHO: s.SHO, SV: s.SV,
       IP: round1(nz(s.IPouts) / 3.0), H: s.H, ER: s.ER, HR: s.HR,
       BB: s.BB, SO: s.SO, GF: s.GF, R: s.R, WP: s.WP, HBP: s.HBP, BK: s.BK,
@@ -425,6 +461,18 @@ window.LocalAPI = (function () {
         OppAVG: oppAvg(pitRows),
       };
     }
+    return [pitching, pitchingTotals];
+  }
+
+  function apiPlayer(pid) {
+    const p = IDX.person.get(pid);
+    if (!p) return { error: 'player not found' };
+
+    const [batting, battingTotals] = careerBatting(pid, false);
+    const [pitching, pitchingTotals] = careerPitching(pid, false);
+    // His Octobers (1.5): one line per series, and the postseason career.
+    const [postBatting, postBattingTotals] = careerBatting(pid, true);
+    const [postPitching, postPitchingTotals] = careerPitching(pid, true);
 
     const posAgg = new Map();
     for (const f of (IDX.fldByPlayer.get(pid) || [])) {
@@ -473,7 +521,7 @@ window.LocalAPI = (function () {
       batting, battingTotals, pitching, pitchingTotals,
       fielding, positions, managing, managingTotals, awards, allstar,
       hof: hofRow ? { yearid: hofRow.yearid, votedBy: hofRow.votedBy, category: hofRow.category } : null,
-      postBatting: null,
+      postBatting, postBattingTotals, postPitching, postPitchingTotals,
     };
   }
 
@@ -667,11 +715,26 @@ window.LocalAPI = (function () {
 
   /* lg keeps one league's lines (or a group's), as a season tile counts them;
      franch keeps one franchise's. */
-  function leaders(cat, stat, y0, y1, limit, perSeason, lg, franch) {
+  /* Postseason boards (1.5): the bars are in app.py, which says why. A
+     single postseason is held to 3.1 PA or 1 IP per game his club played
+     that October, floored at five games; a span to 25 PA or 10 IP a year,
+     capped at 100 PA / 40 IP. */
+  const POST_MIN_GAMES = 5;
+  const POST_PA_PER_YEAR = 25, POST_PA_CAP = 100;
+  const POST_IP_PER_YEAR = 10, POST_IP_CAP = 40;
+
+  function postGames(a) {
+    let g = 0;
+    a.teams.forEach((t) => { g = Math.max(g, IDX.postGames.get(a.yearID + '|' + t) || 0); });
+    return Math.max(g, POST_MIN_GAMES);
+  }
+
+  function leaders(cat, stat, y0, y1, limit, perSeason, lg, franch, post) {
     const pitching = cat === 'pitching';
     const stats = pitching ? PITCHING_STATS : BATTING_STATS;
     if (!(stat in stats)) throw new Error('bad stat');
-    const rows = pitching ? D.pitching : D.batting;
+    const rows = post ? (pitching ? D.pitchingpost : D.battingpost)
+      : (pitching ? D.pitching : D.batting);
     const sumCols = pitching ? PIT_SUM_COLS : BAT_SUM_COLS;
     const valueFn = pitching ? pitValue : batValue;
     const isRate = (pitching ? RATE_PITCHING : RATE_BATTING).includes(stat);
@@ -697,25 +760,34 @@ window.LocalAPI = (function () {
     }
 
     const nyears = y1 - y0 + 1;
-    const minPA = Math.min(3000, 400 * nyears);
-    const minIP = Math.min(1000, 130 * nyears);
+    const minPA = post ? Math.min(POST_PA_CAP, POST_PA_PER_YEAR * nyears)
+      : Math.min(3000, 400 * nyears);
+    const minIP = post ? Math.min(POST_IP_CAP, POST_IP_PER_YEAR * nyears)
+      : Math.min(1000, 130 * nyears);
+    const games = post ? postGames : leagueGames;
     const out = [];
     for (const a of agg.values()) {
       const value = valueFn(stat, a);
       if (value == null) continue;
       if (isRate) {
         if (!pitching) {
-          const need = perSeason ? 3.1 * leagueGames(a) : minPA;
+          const need = perSeason ? 3.1 * games(a) : minPA;
           if (paOf(a) < need) continue;
         } else {
-          const need = perSeason ? leagueGames(a) : minIP;
+          const need = perSeason ? games(a) : minIP;
           if (nz(a.IPouts) / 3.0 < need) continue;
         }
       }
-      out.push(a2row(a, value));
+      const row = a2row(a, value);
+      // A postseason ties in heaps (a 0.00 ERA in dozens of Octobers), so
+      // there the larger body of work ranks first, as in app.py.
+      if (post) row.work = pitching ? nz(a.IPouts) : paOf(a);
+      out.push(row);
     }
     out.sort((x, y) => (asc ? x.value - y.value : y.value - x.value)
+      || (post ? y.work - x.work : 0)
       || (x.playerID < y.playerID ? -1 : 1));
+    if (post) out.forEach((r) => { delete r.work; });
     return out.slice(0, limit);
 
     function a2row(a, value) {
@@ -1179,8 +1251,9 @@ window.LocalAPI = (function () {
       return { leaders: teamSeasons(cat, stat, year, year, limit, lg, franch),
         stat, cat, year, lg, franch, who: 'teams' };
     }
-    return { leaders: leaders(cat, stat, year, year, limit, true, lg, franch),
-      stat, cat, year, lg, franch };
+    const post = q.post === '1';
+    return { leaders: leaders(cat, stat, year, year, limit, true, lg, franch, post),
+      stat, cat, year, lg, franch, post };
   }
 
   /* Best individual seasons in a span — one row per player-season. The other
@@ -1196,8 +1269,9 @@ window.LocalAPI = (function () {
       return { leaders: teamSeasons(cat, stat, y0, y1, limit, lg, franch),
         stat, cat, start: y0, end: y1, lg, franch, who: 'teams' };
     }
-    return { leaders: leaders(cat, stat, y0, y1, limit, true, lg, franch),
-      stat, cat, start: y0, end: y1, lg, franch };
+    const post = q.post === '1';
+    return { leaders: leaders(cat, stat, y0, y1, limit, true, lg, franch, post),
+      stat, cat, start: y0, end: y1, lg, franch, post };
   }
 
   const FEW_QUALIFIERS = 10;
@@ -1217,11 +1291,12 @@ window.LocalAPI = (function () {
     }
     // With a filter on, a rate board over a span needs 10 qualifiers: the
     // reason is in api_leaders_range in app.py.
-    const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch);
+    const post = q.post === '1';
+    const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch, post);
     const rate = (cat === 'pitching' ? RATE_PITCHING : RATE_BATTING).includes(stat);
     const few = !!((lg || franch) && rate && rows.length < FEW_QUALIFIERS);
     return { leaders: few ? [] : rows.slice(0, limit), stat, cat, start: y0, end: y1,
-      lg, franch, fewQualifiers: few };
+      lg, franch, fewQualifiers: few, post };
   }
 
   /* ---------------------------------------------------- dispatch */

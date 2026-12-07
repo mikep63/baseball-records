@@ -28,6 +28,8 @@ TABLES = {
     "people.csv": "People",
     "batting.csv": "Batting",
     "pitching.csv": "Pitching",
+    "battingpost.csv": "BattingPost",
+    "pitchingpost.csv": "PitchingPost",
     "fielding.csv": "Fielding",
     "teams.csv": "Teams",
     "managers.csv": "Managers",
@@ -51,6 +53,10 @@ INDEXES = {
     "Batting": [("yearID",), ("playerID", "yearID")],
     "Pitching": [("yearID",), ("playerID", "yearID")],
     "Fielding": [("playerID", "yearID")],
+    # A player page reads his Octobers by player; the boards scan the whole
+    # table, which is small (1.5).
+    "BattingPost": [("playerID", "yearID")],
+    "PitchingPost": [("playerID", "yearID")],
     "People": [("nameLast",)],
     "Teams": [("yearID",), ("franchID",), ("teamID", "yearID")],
     "Managers": [("playerID",), ("teamID", "yearID")],

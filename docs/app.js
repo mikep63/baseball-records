@@ -152,7 +152,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = 'ba1effc67995';
+const APP_BUILD = '5b2b64b5b4b2';
 
 /* ---------------------------------------------------------- favorites
 
@@ -441,62 +441,18 @@ async function showPlayer(pid) {
       <div class="badges">${badges.join('')}</div>
     </div>`;
 
-  let battingHtml = '';
-  let pitchingHtml = '';
-
-  if (d.batting.length) {
-    battingHtml += '<h3>Batting</h3>';
-    const rows = d.batting.map((s) => ({ cells: [
-      yearCell(s.yearID), teamCell(s.teamID, s.yearID), s.lgID || '',
-      fmtInt(s.G), fmtInt(s.AB), fmtInt(s.R), fmtInt(s.H), fmtInt(s.RBI),
-      fmtInt(s.D2), fmtInt(s.D3), fmtInt(s.HR),
-      fmtRate3(s.AVG), fmtRate3(s.OBP), fmtRate3(s.SLG), fmtRate3(s.OPS),
-      fmtInt(s.SB), fmtInt(s.CS), fmtInt(s.BB), fmtInt(s.SO),
-      fmtInt(s.TB), fmtInt(s.GIDP), fmtInt(s.HBP), fmtInt(s.SH), fmtInt(s.SF),
-      fmtInt(s.IBB),
-    ]}));
-    const t = d.battingTotals;
-    if (t) rows.push({ __totals: true, cells: [
-      `${t.years} yrs`, '', '',
-      fmtInt(t.G), fmtInt(t.AB), fmtInt(t.R), fmtInt(t.H), fmtInt(t.RBI),
-      fmtInt(t.D2), fmtInt(t.D3), fmtInt(t.HR),
-      fmtRate3(t.AVG), fmtRate3(t.OBP), fmtRate3(t.SLG), fmtRate3(t.OPS),
-      fmtInt(t.SB), fmtInt(t.CS), fmtInt(t.BB), fmtInt(t.SO),
-      fmtInt(t.TB), fmtInt(t.GIDP), fmtInt(t.HBP), fmtInt(t.SH), fmtInt(t.SF),
-      fmtInt(t.IBB),
-    ]});
-    battingHtml += table(
-      ['Year', 'Team', 'Lg', 'G', 'AB', 'R', 'H', 'RBI', '2B', '3B', 'HR', 'AVG', 'OBP', 'SLG', 'OPS', 'SB', 'CS', 'BB', 'SO', 'TB', 'GIDP', 'HBP', 'SH', 'SF', 'IBB'],
-      rows, { txtCols: [0, 1, 2] });
-  }
-
-  if (d.pitching.length) {
-    pitchingHtml += '<h3>Pitching</h3>';
-    const rows = d.pitching.map((s) => ({ cells: [
-      yearCell(s.yearID), teamCell(s.teamID, s.yearID), s.lgID || '',
-      fmtInt(s.W), fmtInt(s.L), fmt2(s.ERA), fmtInt(s.G), fmtInt(s.GS),
-      fmtInt(s.GF), fmtInt(s.CG), fmtInt(s.SHO), fmtInt(s.SV), fmtIP(s.IP),
-      fmtInt(s.H), fmtInt(s.R), fmtInt(s.ER), fmtInt(s.HR), fmtInt(s.BB),
-      fmtInt(s.SO), fmtInt(s.HBP), fmtInt(s.BK), fmtInt(s.WP), fmtInt(s.BFP),
-      fmt2(s.WHIP), fmtRate3(s.OppAVG),
-    ]}));
-    const t = d.pitchingTotals;
-    if (t) rows.push({ __totals: true, cells: [
-      `${t.years} yrs`, '', '',
-      fmtInt(t.W), fmtInt(t.L), fmt2(t.ERA), fmtInt(t.G), fmtInt(t.GS),
-      fmtInt(t.GF), fmtInt(t.CG), fmtInt(t.SHO), fmtInt(t.SV), fmtIP(t.IP),
-      fmtInt(t.H), fmtInt(t.R), fmtInt(t.ER), fmtInt(t.HR), fmtInt(t.BB),
-      fmtInt(t.SO), fmtInt(t.HBP), fmtInt(t.BK), fmtInt(t.WP), fmtInt(t.BFP),
-      fmt2(t.WHIP), fmtRate3(t.OppAVG),
-    ]});
-    pitchingHtml += table(
-      ['Year', 'Team', 'Lg', 'W', 'L', 'ERA', 'G', 'GS', 'GF', 'CG', 'SHO', 'SV', 'IP', 'H', 'R', 'ER', 'HR', 'BB', 'SO', 'HBP', 'BK', 'WP', 'BFP', 'WHIP', 'BAOpp'],
-      rows, { txtCols: [0, 1, 2] });
-  }
-
-  // Pitchers lead with pitching; position players lead with batting.
-  html += isPrimaryPitcher(d) ? pitchingHtml + battingHtml
-    : battingHtml + pitchingHtml;
+  // Pitchers lead with pitching; position players lead with batting, in
+  // the regular season and in October alike.
+  const both = (post) => {
+    const bat = battingTable(post ? d.postBatting : d.batting,
+      post ? d.postBattingTotals : d.battingTotals, post);
+    const pit = pitchingTable(post ? d.postPitching : d.pitching,
+      post ? d.postPitchingTotals : d.pitchingTotals, post);
+    return isPrimaryPitcher(d) ? pit + bat : bat + pit;
+  };
+  html += both(false);
+  // His Octobers (1.5), one line per series.
+  html += both(true);
 
   // Only worth showing when he actually moved: for the ~63% who played one
   // position their whole career the run list just restates the table below.
@@ -563,6 +519,54 @@ async function showPlayer(pid) {
   }
 
   el.innerHTML = html;
+}
+
+/* A player's batting or pitching table: one line per stint over the
+   regular season, or (post, 1.5) one per series, the round beside the year.
+   A postseason line keeps the year's link: the season page has the bracket. */
+function lineCells(s, post) {
+  const cells = [yearCell(s.yearID)];
+  if (post) cells.push(esc((s.round || '').replace(/\d+$/, '')));
+  cells.push(teamCell(s.teamID, s.yearID), s.lgID || '');
+  return cells;
+}
+
+function totalCells(t, post) {
+  return [`${t.years} yrs`, '', '']
+    .concat(post ? [''] : []);
+}
+
+function battingTable(lines, t, post) {
+  if (!lines || !lines.length) return '';
+  const stats = (s) => [
+    fmtInt(s.G), fmtInt(s.AB), fmtInt(s.R), fmtInt(s.H), fmtInt(s.RBI),
+    fmtInt(s.D2), fmtInt(s.D3), fmtInt(s.HR),
+    fmtRate3(s.AVG), fmtRate3(s.OBP), fmtRate3(s.SLG), fmtRate3(s.OPS),
+    fmtInt(s.SB), fmtInt(s.CS), fmtInt(s.BB), fmtInt(s.SO),
+    fmtInt(s.TB), fmtInt(s.GIDP), fmtInt(s.HBP), fmtInt(s.SH), fmtInt(s.SF),
+    fmtInt(s.IBB)];
+  const rows = lines.map((s) => ({ cells: lineCells(s, post).concat(stats(s)) }));
+  if (t) rows.push({ __totals: true, cells: totalCells(t, post).concat(stats(t)) });
+  const lead = post ? ['Year', 'Rd', 'Team', 'Lg'] : ['Year', 'Team', 'Lg'];
+  return `<h3>${post ? 'Postseason Batting' : 'Batting'}</h3>` + table(
+    lead.concat(['G', 'AB', 'R', 'H', 'RBI', '2B', '3B', 'HR', 'AVG', 'OBP', 'SLG', 'OPS', 'SB', 'CS', 'BB', 'SO', 'TB', 'GIDP', 'HBP', 'SH', 'SF', 'IBB']),
+    rows, { txtCols: lead.map((_, i) => i) });
+}
+
+function pitchingTable(lines, t, post) {
+  if (!lines || !lines.length) return '';
+  const stats = (s) => [
+    fmtInt(s.W), fmtInt(s.L), fmt2(s.ERA), fmtInt(s.G), fmtInt(s.GS),
+    fmtInt(s.GF), fmtInt(s.CG), fmtInt(s.SHO), fmtInt(s.SV), fmtIP(s.IP),
+    fmtInt(s.H), fmtInt(s.R), fmtInt(s.ER), fmtInt(s.HR), fmtInt(s.BB),
+    fmtInt(s.SO), fmtInt(s.HBP), fmtInt(s.BK), fmtInt(s.WP), fmtInt(s.BFP),
+    fmt2(s.WHIP), fmtRate3(s.OppAVG)];
+  const rows = lines.map((s) => ({ cells: lineCells(s, post).concat(stats(s)) }));
+  if (t) rows.push({ __totals: true, cells: totalCells(t, post).concat(stats(t)) });
+  const lead = post ? ['Year', 'Rd', 'Team', 'Lg'] : ['Year', 'Team', 'Lg'];
+  return `<h3>${post ? 'Postseason Pitching' : 'Pitching'}</h3>` + table(
+    lead.concat(['W', 'L', 'ERA', 'G', 'GS', 'GF', 'CG', 'SHO', 'SV', 'IP', 'H', 'R', 'ER', 'HR', 'BB', 'SO', 'HBP', 'BK', 'WP', 'BFP', 'WHIP', 'BAOpp']),
+    rows, { txtCols: lead.map((_, i) => i) });
 }
 
 /* True when pitching was the player's main role, so his pitching line
@@ -1189,9 +1193,10 @@ function statsFor(who, cat) {
 }
 
 /* Light the button and offer that side's categories, keeping the category
-   where both have it. */
+   where both have it. Postseason (1.5) is the players' boards over their
+   Octobers, without Year by Year. */
 function setWho(who) {
-  leadWho = who === 'teams' ? 'teams' : 'players';
+  leadWho = who === 'teams' || who === 'post' ? who : 'players';
   Array.from($('#lead-who').children).forEach((c) =>
     c.classList.toggle('on', c.dataset.who === leadWho));
   const keep = $('#lead-cat').value;
@@ -1202,6 +1207,9 @@ function setWho(who) {
   // Career is a franchise's total over the span for teams.
   $('#lead-mode').querySelector('option[value="career"]').textContent =
     leadWho === 'teams' ? 'Franchise Totals' : 'Career';
+  const history = $('#lead-mode').querySelector('option[value="history"]');
+  history.hidden = history.disabled = leadWho === 'post';
+  if (leadWho === 'post' && $('#lead-mode').value === 'history') $('#lead-mode').value = 'season';
 }
 
 function initWho() {
@@ -1416,6 +1424,7 @@ async function runLeaders() {
   const el = $('#lead-results');
   const note = $('#lead-note');
   const teams = leadWho === 'teams';
+  const post = leadWho === 'post';
   const label = statsFor(leadWho, cat)[stat];
   const isRate = teams ? META.teamRateStats.includes(stat) : META.rateStats.includes(stat);
   const T = teams ? 'Team ' : '';
@@ -1491,6 +1500,21 @@ async function runLeaders() {
   }
 
   const spanTotal = ['decade', 'range', 'career'].includes(mode);
+  if (post) {
+    // The same questions over a player's Octobers (1.5). The bars are in
+    // app.py; a postseason has no schedule, so a single one is measured
+    // against the games his club played.
+    path += '&post=1';
+    heading = mode === 'year' ? `${$('#lead-year').value} Postseason ${label} Leaders`
+      : mode === 'season' ? heading.replace('Best Seasons', 'Best Postseasons')
+      : mode === 'career' ? heading.replace('Career ', 'Career Postseason ')
+      : 'Postseason ' + heading;
+    qualNote = !spanTotal
+      ? 'Rate stats require qualifying playing time that postseason (≈3.1 plate appearances or 1 inning pitched per game his club played, counting at least five games).'
+      : mode === 'career' && leadEra === 'all'
+        ? 'Rate stats require 100 postseason plate appearances or 40 postseason innings pitched.'
+        : 'Rate stats require minimum postseason playing time over the span (25 plate appearances or 10 innings pitched per year, capped at 100 PA / 40 IP).';
+  }
   if (teams) {
     path += '&who=teams';
     qualNote = spanTotal
@@ -1524,7 +1548,7 @@ async function runLeaders() {
     ? `Nothing on record for this ${filt.club ? 'club' : 'league'}${filt.club && $('#lead-league').value ? ' in this league' : ''} in this span.`
     : null;
   if (d.fewQualifiers) {
-    el.innerHTML = html + `<p class="note">Too few careers ${filt.club ? 'with this club' : 'in this league'} for rate leaders: fewer than 10 players reach the minimum playing time. Counting stats, Best Seasons and Year by Year still rank every player.</p>`;
+    el.innerHTML = html + `<p class="note">Too few careers ${filt.club ? 'with this club' : 'in this league'} for rate leaders: fewer than 10 players reach the minimum playing time. Counting stats${post ? ' and Best Postseasons' : ', Best Seasons and Year by Year'} still rank every player.</p>`;
     return;
   }
   if (mode === 'history') {
@@ -1560,7 +1584,10 @@ async function runLeaders() {
       d.leaders.map((r, i) => ({ cells: [
         `<span class="rank-num">${i + 1}</span>`,
         playerLink(r.playerID, r.name),
-        `<a class="team-link" href="#leaders/${r.yearID}/${cat}/${esc(stat)}">${r.yearID}</a>`,
+        // That year's board, for a regular season; a postseason's year
+        // opens its season page, where the bracket is.
+        post ? yearCell(r.yearID)
+          : `<a class="team-link" href="#leaders/${r.yearID}/${cat}/${esc(stat)}">${r.yearID}</a>`,
         r.nteams > 1 ? `${r.nteams} teams` : teamCell(r.teamID, r.yearID),
         `<strong>${fmtStat(stat, r.value)}</strong>`] })),
       { txtCols: [1, 2, 3] });
@@ -1573,13 +1600,14 @@ async function runLeaders() {
         `<strong>${fmtStat(stat, r.value)}</strong>`] })),
       { txtCols: [1, 2] });
   } else {
-    // a career reaching the latest season in the data is still going
-    const active = d.leaders.filter((r) => r.lastYear === META.maxYear).length;
+    // A career reaching the latest season in the data is still going. Not
+    // said of a postseason career: a club missing October ends nothing.
+    const active = post ? 0 : d.leaders.filter((r) => r.lastYear === META.maxYear).length;
     html += table(['#', 'Player', 'Seasons', 'Span', label],
       d.leaders.map((r, i) => ({ cells: [
         `<span class="rank-num">${i + 1}</span>`,
         playerLink(r.playerID, r.name) +
-          (r.lastYear === META.maxYear ? ' <span class="badge active">active</span>' : ''),
+          (!post && r.lastYear === META.maxYear ? ' <span class="badge active">active</span>' : ''),
         fmtInt(r.nyears),
         r.firstYear === r.lastYear ? `${r.firstYear}` : `${r.firstYear}–${r.lastYear}`,
         `<strong>${fmtStat(stat, r.value)}</strong>`] })),
