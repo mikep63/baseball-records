@@ -91,6 +91,28 @@ window.LocalAPI = (function () {
   const TEAM_SUMS = ['W', 'L', 'R', 'AB', 'H', '2B', '3B', 'HR', 'BB', 'SO', 'SB',
     'CS', 'HBP', 'SF', 'RA', 'ER', 'CG', 'SHO', 'SV', 'IPouts', 'HA', 'HRA',
     'BBA', 'SOA', 'E', 'DP', 'attendance'];
+  /* Team postseason boards (1.5): TEAM_POST_STATS and TEAM_POST_LINES in
+     app.py. A club's October is its players' series lines and its series,
+     under the Teams column names. */
+  const TEAM_POST_STATS = {
+    batting: { R: 'Runs', H: 'Hits', '2B': 'Doubles', '3B': 'Triples',
+      HR: 'Home Runs', AVG: 'Batting Average', OBP: 'On-Base %',
+      SLG: 'Slugging %', SB: 'Stolen Bases', BB: 'Walks', SO: 'Strikeouts' },
+    pitching: { ERA: 'ERA', RA: 'Runs Allowed', ER: 'Earned Runs', SV: 'Saves',
+      IP: 'Innings Pitched', HA: 'Hits Allowed', HRA: 'Home Runs Allowed',
+      BBA: 'Walks Allowed', SOA: 'Pitching Strikeouts' },
+    club: { W: 'Wins', WPCT: 'Winning %', SW: 'Series Won' },
+  };
+  const TEAM_POST_SUMS = ['G', 'W', 'L', 'SW', 'R', 'AB', 'H', '2B', '3B', 'HR',
+    'BB', 'SO', 'SB', 'HBP', 'SF', 'RA', 'ER', 'SV', 'IPouts', 'HA', 'HRA',
+    'BBA', 'SOA'];
+  const TEAM_POST_MIN_GAMES = 4;
+  const TEAM_POST_SPAN_GAMES = 20, TEAM_WS_SPAN_GAMES = 10;
+  /* Manager boards (1.5): MANAGER_STATS in app.py. */
+  const MANAGER_STATS = { W: 'Wins', L: 'Losses', G: 'Games', WPCT: 'Winning %',
+    seasons: 'Seasons', pennants: 'Pennants', titles: 'Titles' };
+  const MANAGER_SPAN_ONLY = ['seasons', 'pennants', 'titles'];
+  const MGR_DEC_PER_YEAR = 100, MGR_DEC_CAP = 1000;
 
   const RATE_BATTING = ['AVG', 'OBP', 'SLG', 'OPS'];
   const RATE_PITCHING = ['ERA', 'WHIP'];
@@ -306,6 +328,8 @@ window.LocalAPI = (function () {
       battingStats: BATTING_STATS, pitchingStats: PITCHING_STATS,
       rateStats: RATE_BATTING.concat(RATE_PITCHING).sort(),
       teamStats: TEAM_STATS, teamRateStats: TEAM_RATES.slice().sort(),
+      teamPostStats: TEAM_POST_STATS, managerStats: MANAGER_STATS,
+      managerSpanOnly: MANAGER_SPAN_ONLY.slice().sort(),
       teamSeasonOnly: TEAM_SEASON_ONLY.slice(),
     };
   }
@@ -1088,8 +1112,60 @@ window.LocalAPI = (function () {
     }
   }
 
-  function teamCheck(cat, stat) {
-    if (!(cat in TEAM_STATS) || !(stat in TEAM_STATS[cat])) throw new Error('bad stat');
+  function teamCheck(cat, stat, post) {
+    const stats = post ? TEAM_POST_STATS : TEAM_STATS;
+    if (!(cat in stats) || !(stat in stats[cat])) throw new Error('bad stat');
+  }
+
+  /* team_post_lines in app.py: each club's October, or its World Series
+     alone, as Teams-shaped rows. A series is won with more wins than losses
+     (1885 and 1890 were tied). Built once per kind. */
+  const postLineCache = {};
+  function teamPostLines(ws) {
+    const key = ws ? 'ws' : 'all';
+    if (postLineCache[key]) return postLineCache[key];
+    const lines = new Map();
+    const line = (yearID, teamID) => {
+      const k = yearID + '|' + teamID;
+      let l = lines.get(k);
+      if (!l) {
+        const t = IDX.teamByYear.get(k);
+        if (!t) return null;
+        l = { yearID, teamID, franchID: t.franchID, lgID: t.lgID, name: t.name,
+          G: 0, W: 0, L: 0, SW: 0 };
+        for (const c of TEAM_POST_SUMS) if (!(c in l)) l[c] = null;
+        lines.set(k, l);
+      }
+      return l;
+    };
+    const add = (l, c, v) => { if (v != null) l[c] = nz(l[c]) + v; };
+    for (const s of D.seriespost) {
+      if (ws && s.round !== WS_ROUND) continue;
+      const g = nz(s.wins) + nz(s.losses) + nz(s.ties);
+      for (const [tid, w, l] of [[s.teamIDwinner, s.wins, s.losses],
+        [s.teamIDloser, s.losses, s.wins]]) {
+        const x = line(s.yearID, tid);
+        if (!x) continue;
+        x.G += g; x.W += nz(w); x.L += nz(l);
+        if (nz(w) > nz(l)) x.SW++;
+      }
+    }
+    // Only clubs with a series: SeriesPost drives the join, as in app.py.
+    const get = (r) => lines.get(r.yearID + '|' + r.teamID);
+    for (const b of D.battingpost) {
+      if (ws && b.round !== WS_ROUND) continue;
+      const x = get(b);
+      if (!x) continue;
+      for (const c of ['R', 'AB', 'H', '2B', '3B', 'HR', 'BB', 'SO', 'SB', 'HBP', 'SF']) add(x, c, b[c]);
+    }
+    const pit = { RA: 'R', ER: 'ER', SV: 'SV', IPouts: 'IPouts', HA: 'H', HRA: 'HR', BBA: 'BB', SOA: 'SO' };
+    for (const p of D.pitchingpost) {
+      if (ws && p.round !== WS_ROUND) continue;
+      const x = get(p);
+      if (!x) continue;
+      for (const c in pit) add(x, c, p[pit[c]]);
+    }
+    return (postLineCache[key] = [...lines.values()]);
   }
 
   const teamSource = (stat) => TEAM_SOURCE[stat] || stat;
@@ -1104,16 +1180,16 @@ window.LocalAPI = (function () {
 
   /* _team_seasons in app.py. A rate needs a season of MIN_SCHEDULE decided
      games, the player boards' floor. */
-  function teamSeasons(cat, stat, y0, y1, limit, lg, franch) {
-    teamCheck(cat, stat);
+  function teamSeasons(cat, stat, y0, y1, limit, lg, franch, post, ws) {
+    teamCheck(cat, stat, post);
     const asc = TEAM_ASCENDING.includes(stat);
     const rate = TEAM_RATES.includes(stat);
     const src = teamSource(stat);
     const keep = teamFilter(lg, franch);
     const out = [];
-    for (const t of D.teams) {
+    for (const t of post ? teamPostLines(ws) : D.teams) {
       if (t.yearID < y0 || t.yearID > y1 || t[src] == null || !keep(t)) continue;
-      if (rate && decidedOf(t) < MIN_SCHEDULE) continue;
+      if (rate && (post ? t.G < TEAM_POST_MIN_GAMES : decidedOf(t) < MIN_SCHEDULE)) continue;
       const value = teamValue(stat, t);
       if (value == null) continue;
       out.push({ yearID: t.yearID, teamID: t.teamID, franchID: t.franchID,
@@ -1126,30 +1202,32 @@ window.LocalAPI = (function () {
 
   /* _team_spans in app.py: franchise totals over the span, counted only when
      every season in it recorded the stat. */
-  function teamSpans(cat, stat, y0, y1, limit, lg, franch) {
-    teamCheck(cat, stat);
+  function teamSpans(cat, stat, y0, y1, limit, lg, franch, post, ws) {
+    teamCheck(cat, stat, post);
     if (TEAM_SEASON_ONLY.includes(stat)) return { rows: [], unrecorded: 0 };
     const asc = TEAM_ASCENDING.includes(stat);
     const rate = TEAM_RATES.includes(stat);
     const src = teamSource(stat);
     const keep = teamFilter(lg, franch);
+    const cols = post ? TEAM_POST_SUMS : TEAM_SUMS;
+    const floor = post ? (ws ? TEAM_WS_SPAN_GAMES : TEAM_POST_SPAN_GAMES) : MIN_SCHEDULE;
     const agg = new Map();
-    for (const t of D.teams) {
+    for (const t of post ? teamPostLines(ws) : D.teams) {
       if (t.yearID < y0 || t.yearID > y1 || !keep(t)) continue;
       let a = agg.get(t.franchID);
       if (!a) {
         a = { franchID: t.franchID, nyears: 0, have: 0, games: 0,
           firstYear: t.yearID, lastYear: t.yearID };
-        for (const c of TEAM_SUMS) a[c] = null;
+        for (const c of cols) a[c] = null;
         agg.set(t.franchID, a);
       }
       a.nyears++;
       if (t[src] != null) a.have++;
-      a.games += decidedOf(t);
+      a.games += post ? t.G : decidedOf(t);
       if (t.yearID < a.firstYear) a.firstYear = t.yearID;
       if (t.yearID > a.lastYear) a.lastYear = t.yearID;
       // SUM() in SQL: null only when every season is null
-      for (const c of TEAM_SUMS) if (t[c] != null) a[c] = nz(a[c]) + t[c];
+      for (const c of cols) if (t[c] != null) a[c] = nz(a[c]) + t[c];
     }
     const names = new Map(D.franchises.map((f) => [f.franchID, f.name]));
     const out = [];
@@ -1157,7 +1235,7 @@ window.LocalAPI = (function () {
     for (const a of agg.values()) {
       if (a.have > 0 && a.have < a.nyears) unrecorded++;
       if (a.have !== a.nyears) continue;
-      if (rate && a.games < MIN_SCHEDULE) continue;
+      if (rate && a.games < floor) continue;
       const value = teamValue(stat, a);
       if (value == null) continue;
       out.push({ franchID: a.franchID, nyears: a.nyears, firstYear: a.firstYear,
@@ -1261,16 +1339,80 @@ window.LocalAPI = (function () {
     return out;
   }
 
+  /* _manager_leaders in app.py: managers over a span, or season by season
+     (a season sums his stints). Pennants and titles go to the club's
+     October manager (octoberInseason). Ties go to more decisions. */
+  function managerLeaders(stat, y0, y1, limit, perSeason, lg, franch) {
+    if (!(stat in MANAGER_STATS) || (perSeason && MANAGER_SPAN_ONLY.includes(stat))) {
+      throw new Error('bad stat');
+    }
+    const keep = teamFilter(lg, franch);
+    const agg = new Map();
+    for (const m of D.managers) {
+      if (m.yearID < y0 || m.yearID > y1) continue;
+      const k = m.yearID + '|' + m.teamID;
+      const t = IDX.teamByYear.get(k);
+      if (!t || !keep(t)) continue;
+      const key = perSeason ? m.playerID + '|' + m.yearID : m.playerID;
+      let a = agg.get(key);
+      if (!a) {
+        a = { playerID: m.playerID, yearID: perSeason ? m.yearID : null,
+          years: new Set(), teams: new Set(), G: 0, W: 0, L: 0,
+          clubDecided: 0, pennants: 0, titles: 0 };
+        agg.set(key, a);
+      }
+      a.years.add(m.yearID);
+      a.teams.add(m.teamID);
+      a.G += nz(m.G); a.W += nz(m.W); a.L += nz(m.L);
+      a.clubDecided += decidedOf(t);
+      const crew = IDX.mgrByTeamYear.get(k) || [];
+      if (crew.length && octoberInseason(crew, m.yearID, m.teamID) === m.inseason) {
+        if (t.LgWin === 'Y') a.pennants++;
+        if (t.WSWin === 'Y') a.titles++;
+      }
+    }
+    const rate = stat === 'WPCT';
+    const bar = Math.min(MGR_DEC_CAP, MGR_DEC_PER_YEAR * (y1 - y0 + 1));
+    const out = [];
+    for (const a of agg.values()) {
+      const dec = a.W + a.L;
+      let value;
+      if (rate) {
+        if (dec <= 0) continue;
+        if (perSeason ? (dec < MIN_SCHEDULE || 2 * dec < a.clubDecided) : dec < bar) continue;
+        value = a.W / dec;
+      } else {
+        value = stat === 'seasons' ? a.years.size : a[stat];
+        if (!(value > 0)) continue;
+      }
+      const pe = IDX.person.get(a.playerID);
+      const years = [...a.years], teams = [...a.teams].sort();
+      out.push({ playerID: a.playerID, yearID: a.yearID, nyears: years.length,
+        firstYear: Math.min(...years), lastYear: Math.max(...years),
+        nteams: teams.length, teamID: teams[0], G: a.G, W: a.W, L: a.L,
+        pennants: a.pennants, titles: a.titles, value,
+        name: pe ? fullName(pe) : a.playerID, dec });
+    }
+    out.sort((x, y) => y.value - x.value || y.dec - x.dec
+      || (x.playerID < y.playerID ? -1 : 1));
+    out.forEach((r) => { delete r.dec; });
+    return out.slice(0, limit);
+  }
+
   function apiLeaders(q) {
     const year = +q.year || 0;
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
     const lg = q.lg || null, franch = q.franch || null;
-    if (q.who === 'teams') {
-      return { leaders: teamSeasons(cat, stat, year, year, limit, lg, franch),
-        stat, cat, year, lg, franch, who: 'teams' };
-    }
     const post = q.post === '1' || q.post === 'ws', ws = q.post === 'ws';
+    if (q.who === 'managers') {
+      return { leaders: managerLeaders(stat, year, year, limit, true, lg, franch),
+        stat, year, lg, franch, who: 'managers' };
+    }
+    if (q.who === 'teams') {
+      return { leaders: teamSeasons(cat, stat, year, year, limit, lg, franch, post, ws),
+        stat, cat, year, lg, franch, who: 'teams', post, ws };
+    }
     return { leaders: leaders(cat, stat, year, year, limit, true, lg, franch, post, ws),
       stat, cat, year, lg, franch, post, ws };
   }
@@ -1284,11 +1426,15 @@ window.LocalAPI = (function () {
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
     const lg = q.lg || null, franch = q.franch || null;
-    if (q.who === 'teams') {
-      return { leaders: teamSeasons(cat, stat, y0, y1, limit, lg, franch),
-        stat, cat, start: y0, end: y1, lg, franch, who: 'teams' };
-    }
     const post = q.post === '1' || q.post === 'ws', ws = q.post === 'ws';
+    if (q.who === 'managers') {
+      return { leaders: managerLeaders(stat, y0, y1, limit, true, lg, franch),
+        stat, start: y0, end: y1, lg, franch, who: 'managers' };
+    }
+    if (q.who === 'teams') {
+      return { leaders: teamSeasons(cat, stat, y0, y1, limit, lg, franch, post, ws),
+        stat, cat, start: y0, end: y1, lg, franch, who: 'teams', post, ws };
+    }
     return { leaders: leaders(cat, stat, y0, y1, limit, true, lg, franch, post, ws),
       stat, cat, start: y0, end: y1, lg, franch, post, ws };
   }
@@ -1301,16 +1447,22 @@ window.LocalAPI = (function () {
     const stat = q.stat || 'HR', cat = q.cat || 'batting';
     const limit = Math.min(+q.limit || 10, 50);
     const lg = q.lg || null, franch = q.franch || null;
+    const post = q.post === '1' || q.post === 'ws', ws = q.post === 'ws';
+    if (q.who === 'managers') {
+      const rows = managerLeaders(stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch);
+      const few = !!((lg || franch) && stat === 'WPCT' && rows.length < FEW_QUALIFIERS);
+      return { leaders: few ? [] : rows.slice(0, limit), stat, start: y0, end: y1,
+        lg, franch, who: 'managers', fewQualifiers: few };
+    }
     if (q.who === 'teams') {
       // every franchise qualifies, so a team board is never "too few"
-      const r = teamSpans(cat, stat, y0, y1, limit, lg, franch);
+      const r = teamSpans(cat, stat, y0, y1, limit, lg, franch, post, ws);
       return { leaders: r.rows, stat, cat, start: y0, end: y1, lg, franch,
-        who: 'teams', unrecorded: r.unrecorded,
+        who: 'teams', unrecorded: r.unrecorded, post, ws,
         seasonOnly: TEAM_SEASON_ONLY.includes(stat) };
     }
     // With a filter on, a rate board over a span needs 10 qualifiers: the
     // reason is in api_leaders_range in app.py.
-    const post = q.post === '1' || q.post === 'ws', ws = q.post === 'ws';
     const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch, post, ws);
     const rate = (cat === 'pitching' ? RATE_PITCHING : RATE_BATTING).includes(stat);
     const few = !!((lg || franch) && rate && rows.length < FEW_QUALIFIERS);

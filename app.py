@@ -198,6 +198,70 @@ TEAM_SUMS = ["W", "L", "R", "AB", "H", "2B", "3B", "HR", "BB", "SO", "SB",
              "CS", "HBP", "SF", "RA", "ER", "CG", "SHO", "SV", "IPouts", "HA",
              "HRA", "BBA", "SOA", "E", "DP", "attendance"]
 
+# Team postseason boards (1.5). Lahman keeps no team line for October, so a
+# club's postseason is built from its players' series lines (BattingPost,
+# PitchingPost) and its series (SeriesPost), under the Teams column names so
+# team_expr reads it as it reads a season. No fielding: FieldingPost isn't in
+# the data. No complete games or shutouts either: those are credited to one
+# pitcher, and a club's combined shutout is nobody's.
+TEAM_POST_STATS = {
+    "batting": {
+        "R": "Runs", "H": "Hits", "2B": "Doubles", "3B": "Triples",
+        "HR": "Home Runs", "AVG": "Batting Average", "OBP": "On-Base %",
+        "SLG": "Slugging %", "SB": "Stolen Bases", "BB": "Walks",
+        "SO": "Strikeouts",
+    },
+    "pitching": {
+        "ERA": "ERA", "RA": "Runs Allowed", "ER": "Earned Runs", "SV": "Saves",
+        "IP": "Innings Pitched", "HA": "Hits Allowed",
+        "HRA": "Home Runs Allowed", "BBA": "Walks Allowed",
+        "SOA": "Pitching Strikeouts",
+    },
+    "club": {"W": "Wins", "WPCT": "Winning %", "SW": "Series Won"},
+}
+TEAM_POST_SUMS = ["G", "W", "L", "SW", "R", "AB", "H", "2B", "3B", "HR", "BB",
+                  "SO", "SB", "HBP", "SF", "RA", "ER", "SV", "IPouts", "HA",
+                  "HRA", "BBA", "SOA"]
+# A rate needs a postseason of four games, a sweep, the World Series
+# boards' floor: a club out after a one-game wild card hit .400 in it, not
+# over an October. Over a span a franchise needs 20 games (10 on the World
+# Series board), about five series, before its rate is ranked.
+TEAM_POST_MIN_GAMES = 4
+TEAM_POST_SPAN_GAMES, TEAM_WS_SPAN_GAMES = 20, 10
+
+# A series is won with more wins than losses: the 1885 and 1890 World Series
+# were tied, and Lahman's "winner" of each won nothing.
+TEAM_POST_LINES = """(
+  SELECT t.yearID, t.teamID, t.franchID, t.lgID, t.name,
+         s.G, s.W, s.L, s.SW, b.R, b.AB, b.H, b."2B", b."3B", b.HR, b.BB,
+         b.SO, b.SB, b.HBP, b.SF, p.RA, p.ER, p.SV, p.IPouts, p.HA, p.HRA,
+         p.BBA, p.SOA
+  FROM (SELECT yearID, teamID, SUM(w + l + tie) AS G, SUM(w) AS W,
+               SUM(l) AS L, SUM(CASE WHEN w > l THEN 1 ELSE 0 END) AS SW
+        FROM (SELECT yearID, teamIDwinner AS teamID, wins AS w, losses AS l,
+                     COALESCE(ties, 0) AS tie FROM SeriesPost{w}
+              UNION ALL
+              SELECT yearID, teamIDloser, losses, wins, COALESCE(ties, 0)
+                FROM SeriesPost{w})
+        GROUP BY yearID, teamID) s
+  JOIN Teams t ON t.yearID = s.yearID AND t.teamID = s.teamID
+  LEFT JOIN (SELECT yearID, teamID, SUM(R) AS R, SUM(AB) AS AB, SUM(H) AS H,
+                    SUM("2B") AS "2B", SUM("3B") AS "3B", SUM(HR) AS HR,
+                    SUM(BB) AS BB, SUM(SO) AS SO, SUM(SB) AS SB,
+                    SUM(HBP) AS HBP, SUM(SF) AS SF
+             FROM BattingPost{w} GROUP BY yearID, teamID) b
+    ON b.yearID = s.yearID AND b.teamID = s.teamID
+  LEFT JOIN (SELECT yearID, teamID, SUM(R) AS RA, SUM(ER) AS ER,
+                    SUM(SV) AS SV, SUM(IPouts) AS IPouts, SUM(H) AS HA,
+                    SUM(HR) AS HRA, SUM(BB) AS BBA, SUM(SO) AS SOA
+             FROM PitchingPost{w} GROUP BY yearID, teamID) p
+    ON p.yearID = s.yearID AND p.teamID = s.teamID)"""
+
+
+def team_post_lines(ws=False):
+    """Each club's postseason, or its World Series alone."""
+    return TEAM_POST_LINES.format(w=" WHERE round = 'WS'" if ws else "")
+
 
 def team_source(stat):
     return TEAM_SOURCE.get(stat, stat)
@@ -227,13 +291,14 @@ def team_expr(stat, p="t"):
             n("W"), n("L"), n("W"), n("W"), n("L"))
     if stat == "FP":
         return '%s."FP"' % p
-    if stat in TEAM_SUMS:
+    if stat in TEAM_SUMS or stat in TEAM_POST_SUMS:
         return '%s."%s"' % (p, stat)
     raise ValueError(stat)
 
 
-def team_cat(cat, stat):
-    if cat not in TEAM_STATS or stat not in TEAM_STATS[cat]:
+def team_cat(cat, stat, post=False):
+    stats = TEAM_POST_STATS if post else TEAM_STATS
+    if cat not in stats or stat not in stats[cat]:
         raise ValueError("bad stat")
 
 
@@ -342,6 +407,8 @@ def api_meta(q, conn):
         "battingStats": BATTING_STATS, "pitchingStats": PITCHING_STATS,
         "rateStats": sorted(RATE_BATTING | RATE_PITCHING),
         "teamStats": TEAM_STATS, "teamRateStats": sorted(TEAM_RATES),
+        "teamPostStats": TEAM_POST_STATS, "managerStats": MANAGER_STATS,
+        "managerSpanOnly": sorted(MANAGER_SPAN_ONLY),
         "teamSeasonOnly": sorted(TEAM_SEASON_ONLY),
     }
 
@@ -1199,8 +1266,8 @@ def _filters(q):
 
 
 def _is_post(q):
-    """A postseason board (1.5): players only, so a team board ignores it.
-    post=1 is every round, post=ws the World Series alone."""
+    """A postseason board (1.5), of players or teams; a manager board
+    ignores it. post=1 is every round, post=ws the World Series alone."""
     return q.get("post", [""])[0] in ("1", "ws")
 
 
@@ -1214,11 +1281,17 @@ def api_leaders(q, conn):
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
     lg, franch = _filters(q)
+    if _is_managers(q):
+        return {"leaders": _manager_leaders(conn, stat, year, year, limit,
+                                            True, lg, franch),
+                "stat": stat, "year": year, "lg": lg, "franch": franch,
+                "who": "managers"}
     if _is_teams(q):
         return {"leaders": _team_seasons(conn, cat, stat, year, year, limit,
-                                         lg, franch),
+                                         lg, franch, _is_post(q), _is_ws(q)),
                 "stat": stat, "cat": cat, "year": year, "lg": lg,
-                "franch": franch, "who": "teams"}
+                "franch": franch, "who": "teams", "post": _is_post(q),
+                "ws": _is_ws(q)}
     rows = _leaders(conn, cat, stat, year, year, limit, per_season=True,
                     lg=lg, franch=franch, post=_is_post(q), ws=_is_ws(q))
     return {"leaders": rows, "stat": stat, "cat": cat, "year": year, "lg": lg,
@@ -1240,11 +1313,17 @@ def api_best_seasons(q, conn):
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
     lg, franch = _filters(q)
+    if _is_managers(q):
+        return {"leaders": _manager_leaders(conn, stat, y0, y1, limit, True,
+                                            lg, franch),
+                "stat": stat, "start": y0, "end": y1, "lg": lg,
+                "franch": franch, "who": "managers"}
     if _is_teams(q):
         return {"leaders": _team_seasons(conn, cat, stat, y0, y1, limit,
-                                         lg, franch),
+                                         lg, franch, _is_post(q), _is_ws(q)),
                 "stat": stat, "cat": cat, "start": y0, "end": y1, "lg": lg,
-                "franch": franch, "who": "teams"}
+                "franch": franch, "who": "teams", "post": _is_post(q),
+                "ws": _is_ws(q)}
     rows = _leaders(conn, cat, stat, y0, y1, limit, per_season=True,
                     lg=lg, franch=franch, post=_is_post(q), ws=_is_ws(q))
     return {"leaders": rows, "stat": stat, "cat": cat, "start": y0, "end": y1,
@@ -1260,13 +1339,24 @@ def api_leaders_range(q, conn):
     cat = q.get("cat", ["batting"])[0]
     limit = min(int(q.get("limit", ["10"])[0]), 50)
     lg, franch = _filters(q)
+    if _is_managers(q):
+        # A narrowed winning-percentage board needs a field, as a player
+        # rate board does.
+        rows = _manager_leaders(conn, stat, y0, y1,
+                                max(limit, FEW_QUALIFIERS), False, lg, franch)
+        few = bool((lg or franch) and stat in MANAGER_RATES
+                   and len(rows) < FEW_QUALIFIERS)
+        return {"leaders": [] if few else rows[:limit], "stat": stat,
+                "start": y0, "end": y1, "lg": lg, "franch": franch,
+                "who": "managers", "fewQualifiers": few}
     if _is_teams(q):
         # Every franchise qualifies, so a team board is never "too few".
         rows, unrecorded = _team_spans(conn, cat, stat, y0, y1, limit, lg,
-                                       franch)
+                                       franch, _is_post(q), _is_ws(q))
         return {"leaders": rows, "stat": stat, "cat": cat, "start": y0,
                 "end": y1, "lg": lg, "franch": franch, "who": "teams",
-                "unrecorded": unrecorded,
+                "unrecorded": unrecorded, "post": _is_post(q),
+                "ws": _is_ws(q),
                 "seasonOnly": stat in TEAM_SEASON_ONLY}
     # Rate leaders over a span need a field to rank. Narrowed to one club or
     # one league, a career board of three qualifiers would crown whoever
@@ -1283,47 +1373,64 @@ def api_leaders_range(q, conn):
 
 
 # ---------------------------------------------------------------- team boards
-def _team_seasons(conn, cat, stat, y0, y1, limit, lg=None, franch=None):
+def _team_seasons(conn, cat, stat, y0, y1, limit, lg=None, franch=None,
+                  post=False, ws=False):
     """Team seasons ranked, best first. A rate needs a season of at least
     MIN_SCHEDULE decided games, the floor the player boards use: the 1910
     Kansas City Royal Giants went 4-2 and hit .405, which doesn't make them
-    the best-hitting team there ever was."""
-    team_cat(cat, stat)
+    the best-hitting team there ever was.
+
+    post ranks clubs' postseasons (1.5), ws their World Series alone; a rate
+    then needs TEAM_POST_MIN_GAMES games that October."""
+    team_cat(cat, stat, post)
     order = "ASC" if stat in TEAM_ASCENDING else "DESC"
     expr = team_expr(stat, "t")
-    qual = (" AND %s >= %d" % (DECIDED, MIN_SCHEDULE)) if stat in TEAM_RATES else ""
+    if post:
+        source = team_post_lines(ws)
+        qual = (" AND t.G >= %d" % TEAM_POST_MIN_GAMES) if stat in TEAM_RATES else ""
+    else:
+        source = "Teams"
+        qual = (" AND %s >= %d" % (DECIDED, MIN_SCHEDULE)) if stat in TEAM_RATES else ""
     filt, fparams = team_filter("t", lg, franch)
     sql = """
       SELECT t.yearID, t.teamID, t.franchID, t.lgID, t.name, %s AS value
-      FROM Teams t
+      FROM %s t
       WHERE t.yearID BETWEEN ? AND ? AND t."%s" IS NOT NULL
         AND %s IS NOT NULL%s%s
       ORDER BY value %s, t.yearID, t.teamID
-      LIMIT ?""" % (expr, team_source(stat), expr, qual, filt, order)
+      LIMIT ?""" % (expr, source, team_source(stat), expr, qual, filt, order)
     return rows_to_dicts(conn.execute(sql, [y0, y1] + fparams + [limit]))
 
 
-def _team_spans(conn, cat, stat, y0, y1, limit, lg=None, franch=None):
+def _team_spans(conn, cat, stat, y0, y1, limit, lg=None, franch=None,
+                post=False, ws=False):
     """Franchises ranked by their total over the span, under their current
     names. A total counts only when every season in it recorded the stat,
     the rule for a player's career figure. So a franchise with a gap is left
-    out and counted in `unrecorded`, not ranked on part of its record."""
-    team_cat(cat, stat)
+    out and counted in `unrecorded`, not ranked on part of its record.
+
+    post totals franchises' Octobers (1.5), ws their World Series alone:
+    the seasons counted are the ones it played in."""
+    team_cat(cat, stat, post)
     if stat in TEAM_SEASON_ONLY:
         return [], 0
     order = "ASC" if stat in TEAM_ASCENDING else "DESC"
     src = team_source(stat)
-    sums = ", ".join('SUM(t."{c}") AS "{c}"'.format(c=c) for c in TEAM_SUMS)
+    columns = TEAM_POST_SUMS if post else TEAM_SUMS
+    sums = ", ".join('SUM(t."{c}") AS "{c}"'.format(c=c) for c in columns)
     filt, fparams = team_filter("t", lg, franch)
     inner = """
       SELECT t.franchID, COUNT(*) AS nyears, MIN(t.yearID) AS firstYear,
              MAX(t.yearID) AS lastYear, COUNT(t."{src}") AS have,
              SUM({decided}) AS games, {sums}
-      FROM Teams t WHERE t.yearID BETWEEN ? AND ?{filt}
-      GROUP BY t.franchID""".format(src=src, decided=DECIDED, sums=sums,
-                                    filt=filt)
+      FROM {source} t WHERE t.yearID BETWEEN ? AND ?{filt}
+      GROUP BY t.franchID""".format(
+        src=src, decided="t.G" if post else DECIDED, sums=sums, filt=filt,
+        source=team_post_lines(ws) if post else "Teams")
     expr = team_expr(stat, "x")
-    qual = (" AND x.games >= %d" % MIN_SCHEDULE) if stat in TEAM_RATES else ""
+    floor = ((TEAM_WS_SPAN_GAMES if ws else TEAM_POST_SPAN_GAMES) if post
+             else MIN_SCHEDULE)
+    qual = (" AND x.games >= %d" % floor) if stat in TEAM_RATES else ""
     params = [y0, y1] + fparams
     rows = rows_to_dicts(conn.execute("""
       SELECT x.franchID, x.nyears, x.firstYear, x.lastYear, %s AS value
@@ -1379,6 +1486,80 @@ def _team_history(conn, cat, stat, y0, y1, lg=None, franch=None):
 
 def _is_teams(q):
     return q.get("who", [""])[0] == "teams"
+
+
+def _is_managers(q):
+    return q.get("who", [""])[0] == "managers"
+
+
+# ---------------------------------------------------------- manager boards
+# Manager boards (1.5): Lahman's Managers table, one line per stint, with
+# the league and franchise from the club's Teams row. Regular season only:
+# Lahman credits a manager with no postseason games. Pennants and titles go
+# to whoever managed the club in October (OCTOBER_MANAGER), as on his page,
+# and a title is Teams.WSWin, which counts the Negro League World Series.
+MANAGER_STATS = {
+    "W": "Wins", "L": "Losses", "G": "Games", "WPCT": "Winning %",
+    "seasons": "Seasons", "pennants": "Pennants", "titles": "Titles",
+}
+MANAGER_RATES = {"WPCT"}
+# One season holds one of each, so these are ranked over a span only.
+MANAGER_SPAN_ONLY = {"seasons", "pennants", "titles"}
+# Winning percentage needs decisions, wins plus losses. A season: at least
+# MIN_SCHEDULE, and at least half his club's, so a September replacement
+# who went 15-5 doesn't lead the board. A span: 100 a year, capped at 1,000.
+MGR_DEC_PER_YEAR, MGR_DEC_CAP = 100, 1000
+
+
+def _manager_leaders(conn, stat, y0, y1, limit, per_season=False, lg=None,
+                     franch=None):
+    """Managers ranked over a span, or season by season. A season is the sum
+    of his stints that year, as a traded player's is; ties go to the one with
+    more decisions."""
+    if stat not in MANAGER_STATS or (per_season and stat in MANAGER_SPAN_ONLY):
+        raise ValueError("bad stat")
+    filt, fparams = team_filter("t", lg, franch)
+    group = "m.playerID, m.yearID" if per_season else "m.playerID"
+    inner = f"""
+      SELECT m.playerID, {"m.yearID" if per_season else "NULL"} AS yearID,
+             COUNT(DISTINCT m.yearID) AS nyears,
+             MIN(m.yearID) AS firstYear, MAX(m.yearID) AS lastYear,
+             COUNT(DISTINCT m.teamID) AS nteams, MIN(m.teamID) AS teamID,
+             SUM(m.G) AS G, SUM(m.W) AS W, SUM(m.L) AS L,
+             SUM({DECIDED}) AS clubDecided,
+             SUM(CASE WHEN m.inseason = {OCTOBER_MANAGER} AND t.LgWin = 'Y'
+                      THEN 1 ELSE 0 END) AS pennants,
+             SUM(CASE WHEN m.inseason = {OCTOBER_MANAGER} AND t.WSWin = 'Y'
+                      THEN 1 ELSE 0 END) AS titles
+      FROM Managers m
+      JOIN Teams t ON t.yearID = m.yearID AND t.teamID = m.teamID
+      WHERE m.yearID BETWEEN ? AND ?{filt}
+      GROUP BY {group}"""
+    decided = "(COALESCE(x.W,0) + COALESCE(x.L,0))"
+    expr = {"WPCT": f"CASE WHEN {decided} > 0 THEN x.W*1.0/{decided} END",
+            "seasons": "x.nyears"}.get(stat, f"x.{stat}")
+    qual = ""
+    if stat in MANAGER_RATES:
+        if per_season:
+            qual = (f" AND {decided} >= {MIN_SCHEDULE}"
+                    f" AND 2*{decided} >= COALESCE(x.clubDecided, 0)")
+        else:
+            qual = " AND %s >= %d" % (
+                decided, min(MGR_DEC_CAP, MGR_DEC_PER_YEAR * (y1 - y0 + 1)))
+    # A board of zeros ranks nobody: most managers won no pennant.
+    nonzero = "" if stat in MANAGER_RATES else f" AND {expr} > 0"
+    sql = f"""
+      SELECT x.*, {expr} AS value,
+             TRIM(COALESCE(pe.nameFirst,'') || ' ' || COALESCE(pe.nameLast,'')) AS name
+      FROM ({inner}) x
+      JOIN People pe ON pe.playerID = x.playerID
+      WHERE {expr} IS NOT NULL{qual}{nonzero}
+      ORDER BY value DESC, {decided} DESC, x.playerID
+      LIMIT ?"""
+    rows = rows_to_dicts(conn.execute(sql, [y0, y1] + fparams + [limit]))
+    for r in rows:
+        r.pop("clubDecided", None)
+    return rows
 
 
 # A season page's team tiles (1.4): each league's leading club in four stats,
