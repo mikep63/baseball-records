@@ -162,6 +162,10 @@ a.player-link:hover, a.team-link:hover { text-decoration: underline; }
 .tile-who { font-size: .8rem; }
 .tile-team { color: var(--muted); font-size: .72rem; margin-left: .35rem; }
 .tile-none, .tile-tied { color: var(--muted); font-style: italic; }
+/* A club's tile (1.5.1): tinted green, a green edge and the columns icon. */
+.tile.team-tile { background: #e9f2ec; border-color: #a9c7b6; border-left: 3px solid var(--green-light); }
+.team-tile .tile-stat { color: var(--green-light); }
+.club-icon { width: .8rem; height: .8rem; fill: currentColor; vertical-align: -.1rem; margin-right: .3rem; }
 
 /* the cities a franchise left behind, under its current name */
 .former {

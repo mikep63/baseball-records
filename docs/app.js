@@ -152,7 +152,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '466de2de84c4';
+const APP_BUILD = '23d58e2deea4';
 
 /* ---------------------------------------------------------- favorites
 
@@ -749,6 +749,10 @@ function showSeason(year) {
    Renames are trivia but leaders are the headline, so this is what the tab
    should open with. Stat names deep-link into the Leaders tab for the full
    top 10/25/50. */
+/* Columns, as on a franchise's building: marks a club's tile (1.5.1). */
+const CLUB_ICON = '<svg class="club-icon" viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path d="M8 1 1 4.5V6h14V4.5L8 1zM2.5 7v5h2V7h-2zm4.5 0v5h2V7H7zm4.5 0v5h2V7h-2zM1 13v2h14v-2H1z"/></svg>';
+
 async function showSeasonDashboard(year) {
   const el = $('#season-dashboard');
   const mine = claim(el);
@@ -779,8 +783,10 @@ async function showSeasonDashboard(year) {
         who = `<span class="tile-none">${t.recorded === false ? 'not recorded' : 'no qualifier'}</span>`;
       } else if (t.tied > 2) who = `<span class="tile-tied">${t.tied} tied</span>`;
       else who = t.leaders.map((c) => `<a class="team-link" href="#team/${year}/${esc(c.teamID)}">${esc(c.name)}</a>`).join(' / ');
-      return `<div class="tile">
-        <a class="tile-stat" href="#leaders/${year}/${t.cat}/${esc(t.stat)}/${esc(lg.lgID)}/teams">${esc(t.label)}</a>
+      // A club's tile, told apart from a player's (app 1.5.1): green-tinted,
+      // with the columns the app's Franchises tab uses.
+      return `<div class="tile team-tile">
+        <a class="tile-stat" href="#leaders/${year}/${t.cat}/${esc(t.stat)}/${esc(lg.lgID)}/teams">${CLUB_ICON}${esc(t.label)}</a>
         <div class="tile-value">${t.value == null ? '—' : fmtStat(t.stat, t.value)}</div>
         <div class="tile-who">${who}</div>
       </div>`;
