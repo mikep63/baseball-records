@@ -87,6 +87,7 @@ def export_franchises():
 
 
 def export_data():
+    check_inputs()
     os.makedirs(DATA_OUT, exist_ok=True)
     print("Exporting data files...")
 
@@ -98,14 +99,18 @@ def export_data():
         except ValueError:
             pass
 
+    # The full birth and death dates, the place he died and his given name
+    # (1.6) follow the original columns, so nothing that reads by position
+    # moves.
     write_csv("people.csv",
               ["playerID", "nameFirst", "nameLast", "birthYear", "birthCity",
                "birthState", "birthCountry", "bats", "throws", "height",
-               "weight", "debut", "finalGame", "careerG"],
+               "weight", "debut", "finalGame", "careerG"] + PEOPLE_EXTRA,
               [[r["playerID"], r["nameFirst"], r["nameLast"], r["birthYear"],
                 r["birthCity"], r["birthState"], r["birthCountry"], r["bats"],
                 r["throws"], r["height"], r["weight"], r["debut"],
                 r["finalGame"], career_g.get(r["playerID"], 0)]
+               + [r[c] for c in PEOPLE_EXTRA]
                for r in read_csv("People.csv")])
 
     bat_cols = ["playerID", "yearID", "stint", "teamID", "lgID", "G", "AB",
@@ -171,16 +176,97 @@ def export_data():
               [[r["playerID"], r["yearid"], r["votedBy"], r["category"]]
                for r in read_csv("HallOfFame.csv") if r["inducted"] == "Y"])
 
+    # Award voting (1.6): every player who drew a vote for MVP, the Cy Young
+    # or Rookie of the Year, for the season page's ballots and the player
+    # page's finishes.
+    write_csv("awardvotes.csv", AWARD_VOTE_COLS,
+              [[r[c] for c in AWARD_VOTE_COLS]
+               for r in read_csv("AwardsSharePlayers.csv")])
+
+    # Hall of Fame ballots with a count (1.6), elected or not; the view of
+    # the same name in build_db.py selects these rows. hof.csv stays the
+    # inductions alone, which is what the badge and search read.
+    write_csv("hofvotes.csv", HOF_VOTE_COLS,
+              [[r[c] for c in HOF_VOTE_COLS] for r in read_csv("HallOfFame.csv")
+               if r["votes"].strip() and r["ballots"].strip()
+               and int(r["ballots"]) > 0])
+
     sp_cols = ["yearID", "round", "teamIDwinner", "lgIDwinner", "teamIDloser",
                "lgIDloser", "wins", "losses", "ties"]
     write_csv("seriespost.csv", sp_cols,
               [[r[c] for c in sp_cols] for r in read_csv("SeriesPost.csv")])
 
+PEOPLE_EXTRA = ["birthMonth", "birthDay", "deathYear", "deathMonth",
+                "deathDay", "deathCity", "deathState", "deathCountry",
+                "nameGiven"]
+AWARD_VOTE_COLS = ["awardID", "yearID", "lgID", "playerID", "pointsWon",
+                   "pointsMax", "votesFirst"]
+HOF_VOTE_COLS = ["playerID", "yearid", "votedBy", "category", "ballots",
+                 "needed", "votes", "inducted"]
+
+# Every Lahman column this build reads, by file. A new release that renames a
+# file or a column (HallOfFame's yearid has been spelled both ways) would
+# otherwise fail halfway through with a bare KeyError, or quietly export
+# blanks. Checked before anything is written, so a bad release leaves docs/
+# as it was.
+REQUIRED_INPUTS = {
+    "People.csv": ["playerID", "nameFirst", "nameLast", "birthYear",
+                   "birthCity", "birthState", "birthCountry", "bats",
+                   "throws", "height", "weight", "debut", "finalGame"]
+                  + PEOPLE_EXTRA,
+    "Appearances.csv": ["playerID", "G_all"],
+    "Batting.csv": ["playerID", "yearID", "stint", "teamID", "lgID", "G",
+                    "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "CS", "BB",
+                    "SO", "HBP", "SH", "SF", "IBB", "GIDP"],
+    "Pitching.csv": ["playerID", "yearID", "stint", "teamID", "lgID", "W",
+                     "L", "G", "GS", "CG", "SHO", "SV", "IPouts", "H", "ER",
+                     "HR", "BB", "SO", "GF", "R", "WP", "HBP", "BK", "BFP",
+                     "SH", "SF"],
+    "BattingPost.csv": ["playerID", "yearID", "round", "teamID", "lgID"],
+    "PitchingPost.csv": ["playerID", "yearID", "round", "teamID", "lgID"],
+    "Fielding.csv": ["playerID", "yearID", "teamID", "POS", "G", "PO", "A",
+                     "E", "DP"],
+    "Teams.csv": ["yearID", "lgID", "divID", "teamID", "franchID", "name",
+                  "Rank", "G", "W", "L", "R", "RA", "WSWin", "LgWin",
+                  "attendance", "park"],
+    "TeamsFranchises.csv": ["franchID"],
+    "HomeGames.csv": ["yearkey", "teamkey", "parkkey", "games"],
+    "Parks.csv": ["parkkey", "parkname", "parkalias", "city", "state"],
+    "Managers.csv": ["playerID", "yearID", "teamID", "inseason", "G", "W",
+                     "L", "plyrMgr"],
+    "AwardsPlayers.csv": ["playerID", "awardID", "yearID", "lgID"],
+    "AwardsSharePlayers.csv": AWARD_VOTE_COLS,
+    "AllstarFull.csv": ["playerID", "yearID"],
+    "HallOfFame.csv": HOF_VOTE_COLS,
+    "SeriesPost.csv": ["yearID", "round", "teamIDwinner", "lgIDwinner",
+                       "teamIDloser", "lgIDloser", "wins", "losses", "ties"],
+}
+
+
+def check_inputs():
+    """Stop with every missing file and column named, before writing."""
+    problems = []
+    for name, cols in REQUIRED_INPUTS.items():
+        path = os.path.join(CSV_DIR, name)
+        if not os.path.exists(path):
+            problems.append("%s: file missing" % name)
+            continue
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            header = next(csv.reader(f), [])
+        missing = [c for c in cols if c not in header]
+        if missing:
+            problems.append("%s: no column %s" % (name, ", ".join(missing)))
+    if problems:
+        raise SystemExit("build_site.py: the Lahman CSVs in data/csv are not "
+                         "what this build reads:\n  " + "\n  ".join(problems))
+
+
 DATA_FILES = ["people.csv", "batting.csv", "pitching.csv", "fielding.csv",
               "battingpost.csv", "pitchingpost.csv",
               "teams.csv", "awards.csv", "allstar.csv", "hof.csv",
               "seriespost.csv", "franchises.csv", "franchise_eras.csv",
-              "managers.csv", "franchise_parks.csv", "team_parks.csv"]
+              "managers.csv", "franchise_parks.csv", "team_parks.csv",
+              "awardvotes.csv", "hofvotes.csv"]
 
 # ------------------------------------------------------------- icon (pure py)
 

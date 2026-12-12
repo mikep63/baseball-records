@@ -1,4 +1,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* iPhone Safari enlarges text in long table cells on its own, so a list of
+   years or a career of award finishes came out bigger than the rest of its
+   table and ran off the page (1.6). The page sets its own sizes. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 :root {
   --green: #0b3d2e;
@@ -92,6 +96,15 @@ thead th {
 tbody tr:nth-child(even) { background: var(--row-alt); }
 tbody tr:hover { background: #e9f0e4; }
 tr.totals td { border-top: 2px solid var(--green); font-weight: bold; background: #eef2e6; }
+/* 1.6: a ballot's winner or a Hall of Fame election, bold without the rule */
+tr.win td { font-weight: bold; background: #eef2e6; }
+/* 1.6: a career of award finishes, one award to a row, wrapping to the page */
+.vote-list { margin-bottom: 1rem; }
+.vote-row { padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.vote-award { font-weight: bold; font-size: .88rem; }
+.vote-award .note { font-weight: normal; margin-left: .3rem; }
+.vote-finishes { font-size: .88rem; line-height: 1.5; }
+@media (max-width: 640px) { .vote-award, .vote-finishes { font-size: .8rem; } }
 
 /* Division/league heading rows inside a single standings table, so every
    division shares one set of column widths. */
@@ -117,6 +130,11 @@ a.player-link:hover, a.team-link:hover { text-decoration: underline; }
 }
 .bio-card h2 { margin-top: 0; }
 .bio-line { color: var(--muted); font-size: .9rem; }
+/* 1.6: the given name under the one he played as, and the lines kept tight */
+.bio-given { margin: -.4rem 0 .35rem; font-style: italic; }
+.bio-card .bio-line { margin: .2rem 0; }
+/* 1.6: each award's ballot on a season, and the voting on a player page */
+#season-awards h4, #tab-players h4 { margin: .9rem 0 .35rem; font-size: .95rem; }
 .badges { margin-top: .45rem; display: flex; gap: .4rem; flex-wrap: wrap; }
 .badge {
   font-family: Verdana, sans-serif; font-size: .68rem; font-weight: bold;

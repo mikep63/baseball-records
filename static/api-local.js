@@ -7,10 +7,11 @@ window.LocalAPI = (function () {
   const FILES = ['people', 'batting', 'pitching', 'battingpost', 'pitchingpost',
     'fielding', 'teams',
     'awards', 'allstar', 'hof', 'seriespost', 'franchises', 'franchise_eras', 'managers',
-    'franchise_parks', 'team_parks'];
+    'franchise_parks', 'team_parks', 'awardvotes', 'hofvotes'];
   // numeric columns per file (everything else stays a string)
   const NUMERIC = {
-    people: ['birthYear', 'height', 'weight', 'careerG'],
+    people: ['birthYear', 'height', 'weight', 'careerG',
+      'birthMonth', 'birthDay', 'deathYear', 'deathMonth', 'deathDay'],
     batting: ['yearID', 'stint', 'G', 'AB', 'R', 'H', '2B', '3B', 'HR',
       'RBI', 'SB', 'CS', 'BB', 'SO', 'HBP', 'SH', 'SF', 'IBB', 'GIDP'],
     pitching: ['yearID', 'stint', 'W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV',
@@ -36,6 +37,9 @@ window.LocalAPI = (function () {
     managers: ['yearID', 'inseason', 'G', 'W', 'L'],
     franchise_parks: ['firstYear', 'lastYear'],
     team_parks: ['yearID', 'seq'],
+    // 1.6: award ballots, and Hall of Fame ballots with a count
+    awardvotes: ['yearID', 'pointsWon', 'pointsMax', 'votesFirst'],
+    hofvotes: ['yearid', 'ballots', 'needed', 'votes'],
   };
 
   // In the order the stat menu lists them, which is the order a player's
@@ -189,6 +193,9 @@ window.LocalAPI = (function () {
     IDX.fldByPlayer = groupBy(D.fielding, 'playerID');
     IDX.batPostByPlayer = groupBy(D.battingpost, 'playerID');
     IDX.pitPostByPlayer = groupBy(D.pitchingpost, 'playerID');
+    IDX.votesByPlayer = groupBy(D.awardvotes || [], 'playerID');
+    IDX.votesByYear = groupBy(D.awardvotes || [], 'yearID');
+    IDX.hofVotesByPlayer = groupBy(D.hofvotes || [], 'playerID');
     IDX.teamsByFranch = groupBy(D.teams, 'franchID');
     IDX.erasByFranch = groupBy(D.franchise_eras || [], 'franchID');
     IDX.parksByFranch = groupBy(D.franchise_parks || [], 'franchID');
@@ -543,11 +550,33 @@ window.LocalAPI = (function () {
       .map((a) => a.yearID).sort((a, b) => a - b);
     const hofRow = D.hof.find((h) => h.playerID === pid);
     const [managing, managingTotals] = managingRecord(pid);
+    // Where he finished in each award's voting (1.6): AWARD_FINISHES in
+    // app.py, a rank counted against the same award, year and league.
+    const awardVotes = (IDX.votesByPlayer.get(pid) || []).map((v) => {
+      const ballot = (IDX.votesByYear.get(v.yearID) || [])
+        .filter((o) => o.awardID === v.awardID && o.lgID === v.lgID);
+      return {
+        awardID: v.awardID, yearID: v.yearID, lgID: v.lgID,
+        pointsWon: v.pointsWon, pointsMax: v.pointsMax, votesFirst: v.votesFirst,
+        rank: 1 + ballot.filter((o) => o.pointsWon > v.pointsWon).length,
+        tied: ballot.filter((o) => o.pointsWon === v.pointsWon).length > 1 ? 1 : 0,
+      };
+    }).sort((a, b) => a.yearID - b.yearID ||
+      (a.awardID < b.awardID ? -1 : a.awardID > b.awardID ? 1 : 0));
+    // Every Hall of Fame ballot that counted his votes; a run-off after the
+    // ballot it settled (HOF_BALLOTS in app.py).
+    const hofVotes = (IDX.hofVotesByPlayer.get(pid) || []).map((h) => ({
+      yearid: h.yearid, votedBy: h.votedBy, ballots: h.ballots,
+      needed: h.needed, votes: h.votes, inducted: h.inducted,
+    })).sort((a, b) => a.yearid - b.yearid ||
+      (a.votedBy === 'Run Off') - (b.votedBy === 'Run Off') ||
+      (a.votedBy < b.votedBy ? -1 : a.votedBy > b.votedBy ? 1 : 0));
     return {
       bio: p,
       batting, battingTotals, pitching, pitchingTotals,
       fielding, positions, managing, managingTotals, awards, allstar,
       hof: hofRow ? { yearid: hofRow.yearid, votedBy: hofRow.votedBy, category: hofRow.category } : null,
+      awardVotes, hofVotes,
       postBatting, postBattingTotals, postPitching, postPitchingTotals,
     };
   }
@@ -634,6 +663,58 @@ window.LocalAPI = (function () {
       loserName: names.get(s.teamIDloser) || null,
     }));
     return { series, year };
+  }
+
+  /* A season's award ballots (1.6): api_awards in app.py. Each ballot is an
+     award and a league, most points first; teams are the clubs he played for
+     that year in stint order. */
+  const AWARD_VOTE_ORDER = ['Most Valuable Player', 'Cy Young Award', 'Rookie of the Year'];
+  function apiAwards(q) {
+    const year = +q.year || 0;
+    const rows = (IDX.votesByYear.get(year) || []).slice().sort((a, b) =>
+      b.pointsWon - a.pointsWon || (a.playerID < b.playerID ? -1 : a.playerID > b.playerID ? 1 : 0));
+    const ballots = new Map();
+    for (const r of rows) {
+      const key = r.awardID + '|' + r.lgID;
+      if (!ballots.has(key)) ballots.set(key, []);
+      ballots.get(key).push(r);
+    }
+    const clubs = (pid) => {
+      const out = [];
+      (IDX.batByPlayer.get(pid) || []).filter((b) => b.yearID === year)
+        .sort((a, b) => a.stint - b.stint)
+        .forEach((b) => { if (!out.includes(b.teamID)) out.push(b.teamID); });
+      return out.join('/');
+    };
+    const lgRank = (lg) => (lg === 'AL' ? 0 : lg === 'NL' ? 1 : 2);
+    const awardRank = (a) => {
+      const i = AWARD_VOTE_ORDER.indexOf(a);
+      return i < 0 ? AWARD_VOTE_ORDER.length : i;
+    };
+    const keys = Array.from(ballots.keys()).sort((x, y) => {
+      const [ax, lx] = x.split('|'), [ay, ly] = y.split('|');
+      return awardRank(ax) - awardRank(ay) || (ax < ay ? -1 : ax > ay ? 1 : 0) ||
+        lgRank(lx) - lgRank(ly) || (lx < ly ? -1 : lx > ly ? 1 : 0);
+    });
+    const awards = keys.map((key) => {
+      const votes = ballots.get(key);
+      const most = Math.max(0, ...votes.map((v) => v.pointsMax || 0));
+      return {
+        awardID: votes[0].awardID, lgID: votes[0].lgID, pointsMax: most || null,
+        votes: votes.map((v) => {
+          const pe = IDX.person.get(v.playerID);
+          return {
+            playerID: v.playerID, name: pe ? fullName(pe) : '',
+            teams: clubs(v.playerID),
+            pointsWon: v.pointsWon, votesFirst: v.votesFirst,
+            rank: 1 + votes.filter((o) => o.pointsWon > v.pointsWon).length,
+            tied: votes.filter((o) => o.pointsWon === v.pointsWon).length > 1,
+            share: v.pointsMax ? v.pointsWon / v.pointsMax : null,
+          };
+        }),
+      };
+    });
+    return { year, awards };
   }
 
   function apiRoster(q) {
@@ -1492,6 +1573,7 @@ window.LocalAPI = (function () {
     if (route.startsWith('player/')) return apiPlayer(decodeURIComponent(route.slice(7)));
     if (route === 'teams') return apiTeams(q);
     if (route === 'postseason') return apiPostseason(q);
+    if (route === 'awards') return apiAwards(q);
     if (route === 'roster') return apiRoster(q);
     if (route === 'leaders') return apiLeaders(q);
     if (route === 'leaders_range') return apiLeadersRange(q);

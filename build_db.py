@@ -32,7 +32,19 @@ INDEXES = {
     "AllstarFull": [("playerID",)],
     "HallOfFame": [("playerID",)],
     "Salaries": [("playerID",), ("yearID", "teamID")],
+    "AwardsSharePlayers": [("playerID",), ("yearID",)],
 }
+
+# Hall of Fame ballots with a count (1.6): HallOfFame mixes votes with
+# committee elections that published none, so a ballot is a row with both
+# votes and ballots. The app's database carries exactly these rows under this
+# name (build_site.py writes them), so app.py's SQL reads the same everywhere.
+BALLOTS_VIEW = """
+CREATE VIEW HallOfFameBallots AS
+SELECT playerID, yearid, votedBy, category, ballots, needed, votes, inducted
+FROM HallOfFame
+WHERE votes IS NOT NULL AND ballots > 0
+"""
 
 
 def sniff_types(path, sample_rows=2000):
@@ -122,6 +134,7 @@ def main():
         link_war.link(conn)
     else:
         print("No data/war/ — building without WAR (run python3 fetch_war.py).")
+    conn.execute(BALLOTS_VIEW)
     print("Creating indexes...")
     for table, idxs in INDEXES.items():
         for cols in idxs:

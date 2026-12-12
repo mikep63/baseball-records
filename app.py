@@ -682,6 +682,33 @@ def _managing(conn, pid):
     return rows, totals
 
 
+# The awards Lahman has ballots for, in the order a season page lists them.
+AWARD_VOTE_ORDER = ["Most Valuable Player", "Cy Young Award", "Rookie of the Year"]
+
+# A finish is counted against the same ballot: the award, the year and the
+# league (ML for the years one award covered both). Rank is one more than the
+# number who drew more points, so a tie shares its place, as Stargell and
+# Hernandez shared the 1979 NL MVP.
+AWARD_FINISHES = """
+  SELECT a.awardID, a.yearID, a.lgID, a.pointsWon, a.pointsMax, a.votesFirst,
+         (SELECT COUNT(*) FROM AwardsSharePlayers o
+           WHERE o.awardID = a.awardID AND o.yearID = a.yearID
+             AND o.lgID = a.lgID AND o.pointsWon > a.pointsWon) + 1 AS rank,
+         (SELECT COUNT(*) FROM AwardsSharePlayers o
+           WHERE o.awardID = a.awardID AND o.yearID = a.yearID
+             AND o.lgID = a.lgID AND o.pointsWon = a.pointsWon) > 1 AS tied
+  FROM AwardsSharePlayers a
+  WHERE a.playerID = ?
+  ORDER BY a.yearID, a.awardID"""
+
+# A run-off came after the main ballot it settled (1949, 1964, 1967).
+HOF_BALLOTS = """
+  SELECT yearid, votedBy, ballots, needed, votes, inducted
+  FROM HallOfFameBallots
+  WHERE playerID = ?
+  ORDER BY yearid, votedBy = 'Run Off', votedBy"""
+
+
 def api_player(pid, conn):
     p = conn.execute('SELECT * FROM People WHERE playerID = ?', (pid,)).fetchone()
     if not p:
@@ -702,6 +729,10 @@ def api_player(pid, conn):
     hof = conn.execute('''
       SELECT yearid, votedBy, category FROM HallOfFame
       WHERE playerID = ? AND inducted = 'Y' ''', (pid,)).fetchone()
+    # Where he finished in each award's voting (1.6), and every Hall of Fame
+    # ballot that counted his votes.
+    award_votes = rows_to_dicts(conn.execute(AWARD_FINISHES, (pid,)))
+    hof_votes = rows_to_dicts(conn.execute(HOF_BALLOTS, (pid,)))
     # His Octobers (1.5): one line per series, and the postseason career.
     post_batting, post_batting_tot = _career_batting(conn, pid, post=True)
     post_pitching, post_pitching_tot = _career_pitching(conn, pid, post=True)
@@ -714,6 +745,7 @@ def api_player(pid, conn):
         "managing": managing, "managingTotals": managing_tot,
         "awards": awards, "allstar": allstar,
         "hof": dict(hof) if hof else None,
+        "awardVotes": award_votes, "hofVotes": hof_votes,
         "postBatting": post_batting, "postBattingTotals": post_batting_tot,
         "postPitching": post_pitching, "postPitchingTotals": post_pitching_tot,
     }
@@ -742,6 +774,58 @@ def api_postseason(q, conn):
                WHERE t.yearID = s.yearID AND t.teamID = s.teamIDloser) AS loserName
       FROM SeriesPost s WHERE s.yearID = ?''', (year,)))
     return {"series": series, "year": year}
+
+
+def api_awards(q, conn):
+    """A season's award ballots (1.6): MVP, Cy Young and Rookie of the Year,
+    each league's, every player who drew a vote, most points first. Teams are
+    the clubs he played for that year in stint order, so a man traded in July
+    reads DET/NYA."""
+    year = int(q.get("year", ["0"])[0])
+    rows = conn.execute('''
+      SELECT a.awardID, a.lgID, a.playerID, a.pointsWon, a.pointsMax,
+             a.votesFirst, %s AS name
+      FROM AwardsSharePlayers a LEFT JOIN People pe ON pe.playerID = a.playerID
+      WHERE a.yearID = ?
+      ORDER BY a.pointsWon DESC, a.playerID''' % full_name("pe"), (year,)).fetchall()
+    teams = {}
+    for r in conn.execute('''
+      SELECT playerID, teamID FROM Batting
+      WHERE yearID = ? AND playerID IN
+            (SELECT playerID FROM AwardsSharePlayers WHERE yearID = ?)
+      ORDER BY playerID, stint''', (year, year)):
+        clubs = teams.setdefault(r["playerID"], [])
+        if r["teamID"] not in clubs:
+            clubs.append(r["teamID"])
+    ballots = {}
+    for r in rows:
+        ballots.setdefault((r["awardID"], r["lgID"]), []).append(r)
+
+    def order(key):
+        award, lg = key
+        rank = (AWARD_VOTE_ORDER.index(award) if award in AWARD_VOTE_ORDER
+                else len(AWARD_VOTE_ORDER))
+        return (rank, award, league_key(lg))
+
+    awards = []
+    for key in sorted(ballots, key=order):
+        votes = ballots[key]
+        most = max((v["pointsMax"] or 0) for v in votes)
+        awards.append({
+            "awardID": key[0], "lgID": key[1], "pointsMax": most or None,
+            "votes": [{
+                "playerID": v["playerID"], "name": v["name"],
+                "teams": "/".join(teams.get(v["playerID"], [])),
+                "pointsWon": v["pointsWon"], "votesFirst": v["votesFirst"],
+                "rank": 1 + sum(1 for o in votes if o["pointsWon"] > v["pointsWon"]),
+                "tied": sum(1 for o in votes if o["pointsWon"] == v["pointsWon"]) > 1,
+                # unrounded: Python and JavaScript round .0625 differently,
+                # so the page rounds what it prints
+                "share": (v["pointsWon"] / v["pointsMax"]
+                          if v["pointsMax"] else None),
+            } for v in votes],
+        })
+    return {"year": year, "awards": awards}
 
 
 def api_roster(q, conn):
@@ -1656,6 +1740,7 @@ ROUTES = {
     "search": api_search,
     "teams": api_teams,
     "postseason": api_postseason,
+    "awards": api_awards,
     "roster": api_roster,
     "leaders": api_leaders,
     "leaders_range": api_leaders_range,

@@ -69,6 +69,66 @@ function yearList(counts) {
     .join(', ');
 }
 
+/* 1.6: dates of birth and death. Lahman leaves the month or the day blank
+   where nobody knows them, so a date is as much of one as was recorded:
+   "June 6, 1934", "June 1934" or "1934". */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
+function lifeDate(y, m, d) {
+  if (!y) return '';
+  const month = m >= 1 && m <= 12 ? MONTHS[m - 1] : '';
+  if (month && d) return `${month} ${d}, ${y}`;
+  return month ? `${month} ${y}` : `${y}`;
+}
+/* Country only when it is not the USA: most of the file was born there. */
+function lifePlace(city, state, country) {
+  return [city, state, country && country !== 'USA' ? country : '']
+    .filter(Boolean).join(', ');
+}
+
+/* "1st", "2nd", "T-3rd": a place on a ballot, a tie shared. */
+function ordinal(n) {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th'
+    : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+  return n + suffix;
+}
+function votePlace(v) { return (v.tied ? 'T-' : '') + ordinal(v.rank); }
+
+/* The awards Lahman has ballots for, in the order a page lists them. */
+const AWARD_VOTE_ORDER = ['Most Valuable Player', 'Cy Young Award', 'Rookie of the Year'];
+
+/* A player's finishes on one award's ballots, best first, each year opening
+   that season's voting: "1st 1956, 1957 · 2nd 1960 · T-4th 1955". */
+function finishList(votes) {
+  const byPlace = new Map();
+  votes.slice().sort((a, b) => a.rank - b.rank || a.yearID - b.yearID)
+    .forEach((v) => {
+      const key = votePlace(v);
+      if (!byPlace.has(key)) byPlace.set(key, []);
+      byPlace.get(key).push(v.yearID);
+    });
+  return Array.from(byPlace.entries()).map(([place, years]) =>
+    `${place} ${years.map((y) => `<a class="team-link" href="#teams/${y}">${y}</a>`).join(', ')}`)
+    .join(' · ');
+}
+
+function pct1(votes, ballots) {
+  return ballots ? (100 * votes / ballots).toFixed(1) + '%' : '—';
+}
+
+/* The name a season's ballot went by. The BBWAA has voted the MVP since
+   1931; before it came the Chalmers Award (1911–1914) and the leagues' own
+   awards (1922–1929). One Cy Young (1956–1966) and the first two Rookie
+   awards (1947–1948) covered both leagues. */
+function awardTitle(a, year) {
+  const lg = a.lgID === 'ML' ? 'MLB' : a.lgID;
+  let name = a.awardID;
+  if (name === 'Most Valuable Player' && year <= 1914) name += ' (Chalmers Award)';
+  else if (name === 'Most Valuable Player' && year >= 1922 && year <= 1929) name += ' (League Award)';
+  return `${lg} ${name}`;
+}
+
 /* Lahman's POS codes. OF is deliberately generic — the LF/CF/RF split lives
    in FieldingOF, which this app does not read. */
 const POS_NAMES = {
@@ -114,7 +174,9 @@ function table(headers, rows, opts = {}) {
     if (r.__section) {
       return `<tr class="section"><td class="txt" colspan="${headers.length}">${r.__section}</td></tr>`;
     }
-    const cls = r.__totals ? ' class="totals"' : '';
+    // __cls (1.6): a row marked without the totals rule above it — a
+    // ballot's winner, an election.
+    const cls = r.__totals ? ' class="totals"' : r.__cls ? ` class="${r.__cls}"` : '';
     const tds = r.cells.map((c, i) =>
       `<td${opts.txtCols && opts.txtCols.includes(i) ? ' class="txt"' : ''}>${c}</td>`).join('');
     return `<tr${cls}>${tds}</tr>`;
@@ -402,9 +464,19 @@ async function showPlayer(pid) {
   if (d.error) { el.innerHTML = `<p class="note">${esc(d.error)}</p>`; return; }
   const b = d.bio;
   const name = `${b.nameFirst || ''} ${b.nameLast || ''}`.trim();
+  // Born and died (1.6): the full date where Lahman has it, then the place.
+  const bornAt = lifePlace(b.birthCity, b.birthState, b.birthCountry);
   const born = b.birthYear
-    ? `Born ${b.birthYear}${b.birthCity ? ', ' + b.birthCity : ''}${b.birthState ? ', ' + b.birthState : ''}${b.birthCountry && b.birthCountry !== 'USA' ? ', ' + b.birthCountry : ''}`
+    ? `Born ${lifeDate(b.birthYear, b.birthMonth, b.birthDay)}${bornAt ? ', ' + bornAt : ''}`
     : '';
+  const diedAt = lifePlace(b.deathCity, b.deathState, b.deathCountry);
+  const died = b.deathYear
+    ? `Died ${lifeDate(b.deathYear, b.deathMonth, b.deathDay)}${diedAt ? ', ' + diedAt : ''}`
+    : '';
+  // The name he was given, where it is not the one he played under: George
+  // Herman Ruth, Henry Louis Aaron. Nothing for the 413 with no first name.
+  const given = b.nameGiven && b.nameFirst && b.nameGiven !== b.nameFirst
+    ? `${b.nameGiven} ${b.nameLast || ''}`.trim() : '';
   const ht = b.height ? `${Math.floor(b.height / 12)}'${b.height % 12}"` : '';
   const badges = [];
   if (d.hof) badges.push(`<span class="badge hof">Hall of Fame ${d.hof.yearid}</span>`);
@@ -434,8 +506,9 @@ async function showPlayer(pid) {
   let html = `
     <div class="bio-card">
       <h2>${esc(name)}${favStar('player', pid, name, careerSpan)}</h2>
+      ${given ? `<p class="bio-given">${esc(given)}</p>` : ''}
+      ${born || died ? `<p class="bio-line">${esc([born, died].filter(Boolean).join(' · '))}</p>` : ''}
       <p class="bio-line">
-        ${born ? esc(born) + ' · ' : ''}
         Bats ${esc(b.bats || '?')} / Throws ${esc(b.throws || '?')}
         ${ht ? ' · ' + ht : ''}${b.weight ? ' · ' + b.weight + ' lbs' : ''}
         ${b.debut ? ' · Debut ' + esc(b.debut.slice(0, 10)) : ''}
@@ -481,7 +554,9 @@ async function showPlayer(pid) {
   const major = d.awards.filter((a) => MAJOR_AWARDS.has(a.awardID));
   const minor = d.awards.filter((a) => !MAJOR_AWARDS.has(a.awardID));
 
-  if (d.allstar.length || d.awards.length) {
+  const awardVotes = d.awardVotes || [];
+  const hofVotes = d.hofVotes || [];
+  if (d.allstar.length || d.awards.length || awardVotes.length || hofVotes.length) {
     html += '<h3>Awards &amp; Honors</h3>';
     // one row per honor: name, how many times, and the years
     const rows = [];
@@ -497,8 +572,35 @@ async function showPlayer(pid) {
         esc(award), `${sumCounts(counts)}×`, yearList(counts)] }));
     if (rows.length) {
       html += table(['Honor', 'Times', 'Years'], rows, { txtCols: [0, 2] });
-    } else {
+    } else if (!awardVotes.length && !hofVotes.length) {
       html += '<p class="note">No major awards.</p>';
+    }
+    // Where he finished on each award's ballots (1.6), the years opening
+    // that season's voting.
+    if (awardVotes.length) {
+      // Lines rather than a table: a long career's finishes wrap to the
+      // page, where a table cell ran off the side of a phone.
+      html += '<h4>Award voting</h4><div class="vote-list">' + AWARD_VOTE_ORDER
+        .map((aw) => [aw, awardVotes.filter((v) => v.awardID === aw)])
+        .filter(([, mine]) => mine.length)
+        .map(([aw, mine]) => `<div class="vote-row">
+          <div class="vote-award">${esc(aw)} <span class="note">${mine.length} season${mine.length > 1 ? 's' : ''} with votes</span></div>
+          <div class="vote-finishes">${finishList(mine)}</div></div>`)
+        .join('') + '</div>';
+    }
+    // Every Hall of Fame ballot that counted his votes (1.6), elected or not.
+    if (hofVotes.length) {
+      const best = hofVotes.reduce((a, v) => (v.votes / v.ballots > a.votes / a.ballots ? v : a));
+      const n = hofVotes.length;
+      const hofRows = hofVotes.map((v) => ({
+        __cls: v.inducted === 'Y' ? 'win' : '',
+        cells: [String(v.yearid), esc(v.votedBy), `${v.votes} of ${v.ballots}`,
+          pct1(v.votes, v.ballots), v.inducted === 'Y' ? 'Elected' : ''],
+      }));
+      html += `<details class="more-awards">
+        <summary>Hall of Fame voting (${n} ballot${n > 1 ? 's' : ''}, best ${pct1(best.votes, best.ballots)} in ${best.yearid})</summary>
+        ${table(['Year', 'Vote', 'Votes', '%', ''], hofRows, { txtCols: [1, 4] })}
+      </details>`;
     }
     if (minor.length) {
       // press, All-MLB team, and weekly/monthly honors
@@ -738,6 +840,33 @@ async function showPostseason(year) {
     table(['Round', 'Winner', 'Defeated', 'Games'], rows, { txtCols: [0, 1, 2] });
 }
 
+/* A season's award ballots (1.6), between October and the leaders: each
+   award's top five (more where a tie runs past fifth), the rest of the
+   ballot folded beneath. */
+async function showSeasonAwards(year) {
+  const el = $('#season-awards');
+  const mine = claim(el);
+  el.innerHTML = '';
+  const d = await api('awards?year=' + year);
+  if (!mine()) return;
+  if (!d.awards.length) return;
+  const headers = ['', 'Player', 'Team', 'Points', '1st', 'Share'];
+  const opts = { txtCols: [0, 1, 2] };
+  const row = (v) => ({
+    __cls: v.rank === 1 ? 'win' : '',
+    cells: [votePlace(v), playerLink(v.playerID, v.name || v.playerID), esc(v.teams),
+      fmtInt(v.pointsWon), fmtInt(v.votesFirst), fmtRate3(v.share)],
+  });
+  el.innerHTML = '<h3>Award Voting</h3>' + d.awards.map((a) => {
+    const top = a.votes.filter((v) => v.rank <= 5);
+    const rest = a.votes.slice(top.length);
+    return `<h4>${esc(awardTitle(a, year))}</h4>` + table(headers, top.map(row), opts) +
+      (rest.length ? `<details class="more-awards">
+        <summary>${rest.length} more receiving votes</summary>
+        ${table(headers, rest.map(row), opts)}</details>` : '');
+  }).join('');
+}
+
 function showSeason(year) {
   if (!META || !(year >= META.minYear && year <= META.maxYear)) return;
   $('#team-year').value = year;
@@ -805,6 +934,7 @@ async function showTeams(year) {
   el.innerHTML = '<p class="loading">Loading…</p>';
   $('#postseason').innerHTML = '';
   showSeasonDashboard(year);
+  showSeasonAwards(year);
   const d = await api('teams?year=' + year);
   if (!mine()) return;
   if (!d.teams.length) { el.innerHTML = '<p class="note">No teams for ' + year + '.</p>'; return; }
