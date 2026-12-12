@@ -43,8 +43,10 @@ When a new season's Lahman release is out:
 python3 update_data.py
 ```
 
-That downloads the latest CSVs, sanity-checks them (refuses truncated data or
-a year downgrade), swaps them into `data/csv/`, and rebuilds the database.
+That downloads the latest CSVs, sanity-checks them (refuses truncated data, a
+year downgrade, or a release missing any file or column the builds read —
+`REQUIRED_INPUTS` in `build_site.py` lists them), swaps them into `data/csv/`,
+and rebuilds the database.
 A running `app.py` picks up the new database automatically — connections are
 per-request, so no restart is needed.
 

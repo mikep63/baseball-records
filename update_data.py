@@ -135,6 +135,12 @@ def main():
             sys.exit("New data ends in %d but current data ends in %d — refusing to downgrade"
                      % (new_year, old_year))
 
+        # Every file and column the site and app builds read (1.6), checked
+        # before the swap: a release that renamed one stops here, with data/csv
+        # still the last release that worked.
+        import build_site
+        build_site.check_inputs(work)
+
         # swap in the new CSVs
         old_dir = CSV_DIR + ".old"
         if os.path.exists(old_dir):

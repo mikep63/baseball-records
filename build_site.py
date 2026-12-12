@@ -243,11 +243,13 @@ REQUIRED_INPUTS = {
 }
 
 
-def check_inputs():
-    """Stop with every missing file and column named, before writing."""
+def check_inputs(csv_dir=CSV_DIR):
+    """Stop with every missing file and column named, before writing.
+    update_data.py runs this on a new release's folder before swapping it
+    in, so a release this build cannot read never replaces one it can."""
     problems = []
     for name, cols in REQUIRED_INPUTS.items():
-        path = os.path.join(CSV_DIR, name)
+        path = os.path.join(csv_dir, name)
         if not os.path.exists(path):
             problems.append("%s: file missing" % name)
             continue
@@ -257,8 +259,9 @@ def check_inputs():
         if missing:
             problems.append("%s: no column %s" % (name, ", ".join(missing)))
     if problems:
-        raise SystemExit("build_site.py: the Lahman CSVs in data/csv are not "
-                         "what this build reads:\n  " + "\n  ".join(problems))
+        raise SystemExit("build_site.py: the Lahman CSVs in %s are not "
+                         "what this build reads:\n  %s"
+                         % (csv_dir, "\n  ".join(problems)))
 
 
 DATA_FILES = ["people.csv", "batting.csv", "pitching.csv", "fielding.csv",
