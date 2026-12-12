@@ -219,7 +219,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '4e54f00c3c3e';
+const APP_BUILD = '0cfec6ae55e2';
 
 /* ---------------------------------------------------------- favorites
 
@@ -845,7 +845,7 @@ async function showPostseason(year) {
     table(['Round', 'Winner', 'Defeated', 'Games'], rows, { txtCols: [0, 1, 2] });
 }
 
-/* A season's award ballots (1.6), between October and the leaders: each
+/* A season's award ballots (1.6), after the leaders: each
    award's top five (more where a tie runs past fifth), the rest of the
    ballot folded beneath. */
 async function showSeasonAwards(year) {
@@ -982,8 +982,10 @@ async function showRoster(year, teamID) {
   $('#team-list').innerHTML = '';
   $('#postseason').innerHTML = '';
   $('#season-dashboard').innerHTML = '';
+  $('#season-awards').innerHTML = '';
   const el = $('#team-roster');
-  const mine = claim(el, $('#team-list'), $('#postseason'), $('#season-dashboard'));
+  const mine = claim(el, $('#team-list'), $('#postseason'), $('#season-dashboard'),
+                     $('#season-awards'));
   el.innerHTML = '<p class="loading">Loading roster…</p>';
   const d = await api(`roster?year=${year}&team=${encodeURIComponent(teamID)}`);
   if (!mine()) return;
