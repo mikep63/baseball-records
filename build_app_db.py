@@ -41,10 +41,10 @@ TABLES = {
     "franchise_eras.csv": "FranchiseEras",
     "franchise_parks.csv": "FranchiseParks",
     "team_parks.csv": "TeamParks",
-    # 1.6: award voting, and Hall of Fame ballots with a count. The second
-    # takes the name of build_db.py's view over the full HallOfFame, so the
-    # same SQL reads both databases.
-    "awardvotes.csv": "AwardsSharePlayers",
+    # 1.6: award voting, and Hall of Fame ballots with a count. Both take the
+    # names of build_db.py's views over the full tables, so the same SQL
+    # reads both databases.
+    "awardvotes.csv": "AwardVotes",
     "hofvotes.csv": "HallOfFameBallots",
 }
 
@@ -74,7 +74,7 @@ INDEXES = {
     "TeamParks": [("teamID", "yearID")],
     # A player's finishes by player; a season's ballots, and the rank each
     # finish is counted against, by year.
-    "AwardsSharePlayers": [("playerID",), ("yearID",)],
+    "AwardVotes": [("playerID",), ("yearID",)],
     "HallOfFameBallots": [("playerID",)],
 }
 

@@ -96,7 +96,12 @@ function ordinal(n) {
 function votePlace(v) { return (v.tied ? 'T-' : '') + ordinal(v.rank); }
 
 /* The awards Lahman has ballots for, in the order a page lists them. */
-const AWARD_VOTE_ORDER = ['Most Valuable Player', 'Cy Young Award', 'Rookie of the Year'];
+const AWARD_VOTE_ORDER = ['Most Valuable Player', 'Cy Young Award', 'Rookie of the Year',
+  'BBWAA Manager of the Year'];
+/* Lahman's name for an award, as a page prints it. */
+function awardName(award) {
+  return award === 'BBWAA Manager of the Year' ? 'Manager of the Year' : award;
+}
 
 /* A player's finishes on one award's ballots, best first, each year opening
    that season's voting: "1st 1956, 1957 · 2nd 1960 · T-4th 1955". */
@@ -123,7 +128,7 @@ function pct1(votes, ballots) {
    awards (1947–1948) covered both leagues. */
 function awardTitle(a, year) {
   const lg = a.lgID === 'ML' ? 'MLB' : a.lgID;
-  let name = a.awardID;
+  let name = awardName(a.awardID);
   if (name === 'Most Valuable Player' && year <= 1914) name += ' (Chalmers Award)';
   else if (name === 'Most Valuable Player' && year >= 1922 && year <= 1929) name += ' (League Award)';
   return `${lg} ${name}`;
@@ -584,7 +589,7 @@ async function showPlayer(pid) {
         .map((aw) => [aw, awardVotes.filter((v) => v.awardID === aw)])
         .filter(([, mine]) => mine.length)
         .map(([aw, mine]) => `<div class="vote-row">
-          <div class="vote-award">${esc(aw)} <span class="note">${mine.length} season${mine.length > 1 ? 's' : ''} with votes</span></div>
+          <div class="vote-award">${esc(awardName(aw))} <span class="note">${mine.length} season${mine.length > 1 ? 's' : ''} with votes</span></div>
           <div class="vote-finishes">${finishList(mine)}</div></div>`)
         .join('') + '</div>';
     }

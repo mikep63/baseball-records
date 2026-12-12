@@ -683,7 +683,8 @@ def _managing(conn, pid):
 
 
 # The awards Lahman has ballots for, in the order a season page lists them.
-AWARD_VOTE_ORDER = ["Most Valuable Player", "Cy Young Award", "Rookie of the Year"]
+AWARD_VOTE_ORDER = ["Most Valuable Player", "Cy Young Award", "Rookie of the Year",
+                    "BBWAA Manager of the Year"]
 
 # A finish is counted against the same ballot: the award, the year and the
 # league (ML for the years one award covered both). Rank is one more than the
@@ -691,13 +692,13 @@ AWARD_VOTE_ORDER = ["Most Valuable Player", "Cy Young Award", "Rookie of the Yea
 # Hernandez shared the 1979 NL MVP.
 AWARD_FINISHES = """
   SELECT a.awardID, a.yearID, a.lgID, a.pointsWon, a.pointsMax, a.votesFirst,
-         (SELECT COUNT(*) FROM AwardsSharePlayers o
+         (SELECT COUNT(*) FROM AwardVotes o
            WHERE o.awardID = a.awardID AND o.yearID = a.yearID
              AND o.lgID = a.lgID AND o.pointsWon > a.pointsWon) + 1 AS rank,
-         (SELECT COUNT(*) FROM AwardsSharePlayers o
+         (SELECT COUNT(*) FROM AwardVotes o
            WHERE o.awardID = a.awardID AND o.yearID = a.yearID
              AND o.lgID = a.lgID AND o.pointsWon = a.pointsWon) > 1 AS tied
-  FROM AwardsSharePlayers a
+  FROM AwardVotes a
   WHERE a.playerID = ?
   ORDER BY a.yearID, a.awardID"""
 
@@ -776,25 +777,39 @@ def api_postseason(q, conn):
     return {"series": series, "year": year}
 
 
+# Ballots whose clubs are the ones a man managed, not the ones he played for.
+MANAGER_AWARDS = {"BBWAA Manager of the Year"}
+
+
 def api_awards(q, conn):
-    """A season's award ballots (1.6): MVP, Cy Young and Rookie of the Year,
-    each league's, every player who drew a vote, most points first. Teams are
-    the clubs he played for that year in stint order, so a man traded in July
-    reads DET/NYA."""
+    """A season's award ballots (1.6): MVP, Cy Young, Rookie of the Year and
+    Manager of the Year, each league's, everyone who drew a vote, most points
+    first. Teams are the clubs he played for that year in stint order, so a
+    man traded in July reads DET/NYA; for Manager of the Year, the clubs he
+    managed."""
     year = int(q.get("year", ["0"])[0])
     rows = conn.execute('''
       SELECT a.awardID, a.lgID, a.playerID, a.pointsWon, a.pointsMax,
              a.votesFirst, %s AS name
-      FROM AwardsSharePlayers a LEFT JOIN People pe ON pe.playerID = a.playerID
+      FROM AwardVotes a LEFT JOIN People pe ON pe.playerID = a.playerID
       WHERE a.yearID = ?
       ORDER BY a.pointsWon DESC, a.playerID''' % full_name("pe"), (year,)).fetchall()
     teams = {}
     for r in conn.execute('''
       SELECT playerID, teamID FROM Batting
       WHERE yearID = ? AND playerID IN
-            (SELECT playerID FROM AwardsSharePlayers WHERE yearID = ?)
+            (SELECT playerID FROM AwardVotes WHERE yearID = ?)
       ORDER BY playerID, stint''', (year, year)):
         clubs = teams.setdefault(r["playerID"], [])
+        if r["teamID"] not in clubs:
+            clubs.append(r["teamID"])
+    managed = {}
+    for r in conn.execute('''
+      SELECT playerID, teamID FROM Managers
+      WHERE yearID = ? AND playerID IN
+            (SELECT playerID FROM AwardVotes WHERE yearID = ?)
+      ORDER BY playerID, inseason''', (year, year)):
+        clubs = managed.setdefault(r["playerID"], [])
         if r["teamID"] not in clubs:
             clubs.append(r["teamID"])
     ballots = {}
@@ -815,7 +830,8 @@ def api_awards(q, conn):
             "awardID": key[0], "lgID": key[1], "pointsMax": most or None,
             "votes": [{
                 "playerID": v["playerID"], "name": v["name"],
-                "teams": "/".join(teams.get(v["playerID"], [])),
+                "teams": "/".join((managed if key[0] in MANAGER_AWARDS else teams)
+                                  .get(v["playerID"], [])),
                 "pointsWon": v["pointsWon"], "votesFirst": v["votesFirst"],
                 "rank": 1 + sum(1 for o in votes if o["pointsWon"] > v["pointsWon"]),
                 "tied": sum(1 for o in votes if o["pointsWon"] == v["pointsWon"]) > 1,

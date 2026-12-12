@@ -668,7 +668,10 @@ window.LocalAPI = (function () {
   /* A season's award ballots (1.6): api_awards in app.py. Each ballot is an
      award and a league, most points first; teams are the clubs he played for
      that year in stint order. */
-  const AWARD_VOTE_ORDER = ['Most Valuable Player', 'Cy Young Award', 'Rookie of the Year'];
+  const AWARD_VOTE_ORDER = ['Most Valuable Player', 'Cy Young Award', 'Rookie of the Year',
+    'BBWAA Manager of the Year'];
+  // Ballots whose clubs are the ones a man managed (MANAGER_AWARDS in app.py).
+  const MANAGER_AWARDS = new Set(['BBWAA Manager of the Year']);
   function apiAwards(q) {
     const year = +q.year || 0;
     const rows = (IDX.votesByYear.get(year) || []).slice().sort((a, b) =>
@@ -679,11 +682,17 @@ window.LocalAPI = (function () {
       if (!ballots.has(key)) ballots.set(key, []);
       ballots.get(key).push(r);
     }
-    const clubs = (pid) => {
+    const clubs = (pid, award) => {
       const out = [];
-      (IDX.batByPlayer.get(pid) || []).filter((b) => b.yearID === year)
-        .sort((a, b) => a.stint - b.stint)
-        .forEach((b) => { if (!out.includes(b.teamID)) out.push(b.teamID); });
+      if (MANAGER_AWARDS.has(award)) {
+        (IDX.mgrByPlayer.get(pid) || []).filter((m) => m.yearID === year)
+          .sort((a, b) => a.inseason - b.inseason)
+          .forEach((m) => { if (!out.includes(m.teamID)) out.push(m.teamID); });
+      } else {
+        (IDX.batByPlayer.get(pid) || []).filter((b) => b.yearID === year)
+          .sort((a, b) => a.stint - b.stint)
+          .forEach((b) => { if (!out.includes(b.teamID)) out.push(b.teamID); });
+      }
       return out.join('/');
     };
     const lgRank = (lg) => (lg === 'AL' ? 0 : lg === 'NL' ? 1 : 2);
@@ -705,7 +714,7 @@ window.LocalAPI = (function () {
           const pe = IDX.person.get(v.playerID);
           return {
             playerID: v.playerID, name: pe ? fullName(pe) : '',
-            teams: clubs(v.playerID),
+            teams: clubs(v.playerID, v.awardID),
             pointsWon: v.pointsWon, votesFirst: v.votesFirst,
             rank: 1 + votes.filter((o) => o.pointsWon > v.pointsWon).length,
             tied: votes.filter((o) => o.pointsWon === v.pointsWon).length > 1,

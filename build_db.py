@@ -33,7 +33,21 @@ INDEXES = {
     "HallOfFame": [("playerID",)],
     "Salaries": [("playerID",), ("yearID", "teamID")],
     "AwardsSharePlayers": [("playerID",), ("yearID",)],
+    "AwardsShareManagers": [("playerID",), ("yearID",)],
 }
+
+# Award voting (1.6): the players' awards and Manager of the Year, which
+# Lahman keeps in two tables of the same shape. The app's database carries
+# both under this name, so app.py's SQL reads the full and the slim database
+# alike.
+VOTES_VIEW = """
+CREATE VIEW AwardVotes AS
+SELECT awardID, yearID, lgID, playerID, pointsWon, pointsMax, votesFirst
+FROM AwardsSharePlayers
+UNION ALL
+SELECT awardID, yearID, lgID, playerID, pointsWon, pointsMax, votesFirst
+FROM AwardsShareManagers
+"""
 
 # Hall of Fame ballots with a count (1.6): HallOfFame mixes votes with
 # committee elections that published none, so a ballot is a row with both
@@ -135,6 +149,7 @@ def main():
     else:
         print("No data/war/ — building without WAR (run python3 fetch_war.py).")
     conn.execute(BALLOTS_VIEW)
+    conn.execute(VOTES_VIEW)
     print("Creating indexes...")
     for table, idxs in INDEXES.items():
         for cols in idxs:

@@ -176,12 +176,14 @@ def export_data():
               [[r["playerID"], r["yearid"], r["votedBy"], r["category"]]
                for r in read_csv("HallOfFame.csv") if r["inducted"] == "Y"])
 
-    # Award voting (1.6): every player who drew a vote for MVP, the Cy Young
-    # or Rookie of the Year, for the season page's ballots and the player
-    # page's finishes.
+    # Award voting (1.6): everyone who drew a vote for MVP, the Cy Young,
+    # Rookie of the Year or Manager of the Year, for the season page's
+    # ballots and the player page's finishes. The view AwardVotes in
+    # build_db.py is the same union.
     write_csv("awardvotes.csv", AWARD_VOTE_COLS,
               [[r[c] for c in AWARD_VOTE_COLS]
-               for r in read_csv("AwardsSharePlayers.csv")])
+               for name in ("AwardsSharePlayers.csv", "AwardsShareManagers.csv")
+               for r in read_csv(name)])
 
     # Hall of Fame ballots with a count (1.6), elected or not; the view of
     # the same name in build_db.py selects these rows. hof.csv stays the
@@ -236,6 +238,7 @@ REQUIRED_INPUTS = {
                      "L", "plyrMgr"],
     "AwardsPlayers.csv": ["playerID", "awardID", "yearID", "lgID"],
     "AwardsSharePlayers.csv": AWARD_VOTE_COLS,
+    "AwardsShareManagers.csv": AWARD_VOTE_COLS,
     "AllstarFull.csv": ["playerID", "yearID"],
     "HallOfFame.csv": HOF_VOTE_COLS,
     "SeriesPost.csv": ["yearID", "round", "teamIDwinner", "lgIDwinner",
