@@ -177,7 +177,9 @@ function table(headers, rows, opts = {}) {
     `<th${opts.txtCols && opts.txtCols.includes(i) ? ' class="txt"' : ''}>${h}</th>`).join('');
   const trs = rows.map((r) => {
     if (r.__section) {
-      return `<tr class="section"><td class="txt" colspan="${headers.length}">${r.__section}</td></tr>`;
+      // __league (1.6.1): a league's own heading above its divisions.
+      const sc = r.__league ? 'section league' : 'section';
+      return `<tr class="${sc}"><td class="txt" colspan="${headers.length}">${r.__section}</td></tr>`;
     }
     // __cls (1.6): a row marked without the totals rule above it — a
     // ballot's winner, an election.
@@ -219,7 +221,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '0cfec6ae55e2';
+const APP_BUILD = '71f327e37055';
 
 /* ---------------------------------------------------------- favorites
 
@@ -958,10 +960,18 @@ async function showTeams(year) {
       (DIV_ORDER[da] ?? 9) - (DIV_ORDER[db] ?? 9) || da.localeCompare(db);
   });
   // one table for the whole season so columns line up across every division
+  // Each league opens with its full name in the accent (1.6.1, as the app
+  // does): "American League", then its divisions as "East", "Central". The
+  // postseason and the leader panels keep the codes.
   const rows = [];
+  let lastLg = null;
   keys.forEach((g) => {
     const [lg, div] = g.split('|');
-    rows.push({ __section: esc(lg + (div ? ' ' + (DIV_NAMES[div] || div) : '')) });
+    if (lg !== lastLg) {
+      rows.push({ __section: esc(leagueName(lg)), __league: true });
+      lastLg = lg;
+    }
+    if (div) rows.push({ __section: esc(DIV_NAMES[div] || div) });
     groups[g].forEach((t) => rows.push({ cells: [
       `<a class="team-link" href="#team/${year}/${esc(t.teamID)}">${esc(t.name)}</a>`,
       fmtInt(t.W), fmtInt(t.L),
@@ -1510,6 +1520,13 @@ const LEAGUE_MENU = [
 ];
 const LEAGUE_NAMES = Object.fromEntries(LEAGUE_MENU.flatMap((e) =>
   Array.isArray(e[1]) ? e[1] : [e]));
+
+/* A league's full name, for a season's standings (1.6.1): the menu's names
+   without their years; a code the menu doesn't name stays a code. Same as
+   Baseball.leagueName in the app. */
+function leagueName(code) {
+  return (LEAGUE_NAMES[code] || code).replace(/ \(\d{4}(–\d{4})?\)$/, '');
+}
 
 function fillLeagues() {
   const opt = ([v, label]) => `<option value="${v}">${esc(label)}</option>`;

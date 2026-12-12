@@ -119,6 +119,20 @@ tr.section td {
   padding: .4rem .55rem;
 }
 tbody tr.section:hover td { background: var(--green-light); }
+/* A league's own heading (1.6.1): its full name in the accent, with a bar
+   beside it, on the page's ground rather than the green; the divisions
+   under it keep the green rows. */
+tr.section.league td {
+  background: var(--cream);
+  color: var(--accent);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.1rem;
+  letter-spacing: normal;
+  text-transform: none;
+  border-left: 4px solid var(--accent);
+  padding: .7rem .55rem .35rem;
+}
+tbody tr.section.league:hover td { background: var(--cream); }
 table.standings td:first-child { min-width: 11rem; }
 
 a.player-link, a.team-link { color: var(--accent); text-decoration: none; font-weight: bold; }
