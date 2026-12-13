@@ -346,3 +346,6 @@ button.mgr-more:hover { color: var(--accent); background: none; }
 .fav.on { color: #b8901a; }
 .fav:hover, .fav:focus-visible { color: var(--accent); }
 h2 .fav { font-size: 1.1rem; vertical-align: middle; }
+
+/* A debut or final game wraps whole (1.6.1). */
+.nowrap { white-space: nowrap; }

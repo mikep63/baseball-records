@@ -80,6 +80,13 @@ function lifeDate(y, m, d) {
   if (month && d) return `${month} ${d}, ${y}`;
   return month ? `${month} ${y}` : `${y}`;
 }
+/* A debut or final game, stored as "2016-08-13", written as a birth date is:
+   "August 13, 2016" (app 1.6.1). Anything else is printed as it came. */
+function gameDate(stored) {
+  const p = String(stored).slice(0, 10).split('-').map(Number);
+  return p.length === 3 && p.every((n) => n > 0)
+    ? lifeDate(p[0], p[1], p[2]) : String(stored).slice(0, 10);
+}
 /* Country only when it is not the USA: most of the file was born there. */
 function lifePlace(city, state, country) {
   return [city, state, country && country !== 'USA' ? country : '']
@@ -518,8 +525,8 @@ async function showPlayer(pid) {
       <p class="bio-line">
         Bats ${esc(b.bats || '?')} / Throws ${esc(b.throws || '?')}
         ${ht ? ' · ' + ht : ''}${b.weight ? ' · ' + b.weight + ' lbs' : ''}
-        ${b.debut ? ' · Debut ' + esc(b.debut.slice(0, 10)) : ''}
-        ${b.finalGame ? ' · Final game ' + esc(b.finalGame.slice(0, 10)) : ''}
+        ${b.debut ? ' · <span class="nowrap">Debut ' + esc(gameDate(b.debut)) + '</span>' : ''}
+        ${b.finalGame ? ' · <span class="nowrap">Final game ' + esc(gameDate(b.finalGame)) + '</span>' : ''}
       </p>
       <div class="badges">${badges.join('')}</div>
     </div>`;
