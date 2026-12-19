@@ -700,8 +700,15 @@ function isPrimaryPitcher(d) {
   return pitG / batG >= 0.5;
 }
 
+/* What a club is called in a table (1.6.2): the code a fan knows, NYY for
+   Lahman's NYA. The year is part of the key, since a code belongs to a season.
+   Links and queries keep teamID. */
+function teamCode(yearID, teamID) {
+  return (META && META.teamCodes && META.teamCodes[yearID + '|' + teamID]) || teamID;
+}
+
 function teamCell(teamID, yearID) {
-  return `<a class="team-link" href="#team/${yearID}/${esc(teamID)}">${esc(teamID)}</a>`;
+  return `<a class="team-link" href="#team/${yearID}/${esc(teamID)}">${esc(teamCode(yearID, teamID))}</a>`;
 }
 
 /* How the postseason ended, from the deepest series the club played: lost it,
@@ -911,7 +918,7 @@ async function showSeasonDashboard(year) {
       else if (t.tied > 2) who = `<span class="tile-tied">${t.tied} tied</span>`;
       else who = t.leaders.map((l) => playerLink(l.playerID, l.name)).join(' / ');
       const team = t.leaders.length === 1
-        ? `<span class="tile-team">${esc(t.leaders[0].teamID)}</span>` : '';
+        ? `<span class="tile-team">${esc(teamCode(year, t.leaders[0].teamID))}</span>` : '';
       return `<div class="tile">
         <a class="tile-stat" href="#leaders/${year}/${t.cat}/${esc(t.stat)}/${esc(lg.lgID)}">${esc(t.label)}</a>
         <div class="tile-value">${t.value == null ? '—' : fmtStat(t.stat, t.value)}</div>
@@ -1808,7 +1815,7 @@ async function runLeaders() {
         esc(r.lgID),
         r.tied > 2 ? `<span class="tile-tied">${r.tied} tied</span>`
           : r.leaders.map((l) => playerLink(l.playerID, l.name)).join(' / '),
-        r.tied === 1 ? esc(r.leaders[0].teamID || '') : '',
+        r.tied === 1 ? esc(teamCode(r.yearID, r.leaders[0].teamID || '')) : '',
         `<strong>${fmtStat(stat, r.value)}</strong>`] })),
       { txtCols: [0, 1, 2, 3] });
     el.innerHTML = html + `<p class="note">${d.rows.length} league-seasons,

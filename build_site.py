@@ -143,7 +143,10 @@ def export_data():
                  "Rank", "G", "W", "L", "R", "RA", "WSWin", "LgWin",
                  "attendance", "AB", "H", "2B", "3B", "HR", "BB", "SO", "SB",
                  "CS", "HBP", "SF", "ER", "CG", "SHO", "SV", "IPouts", "HA",
-                 "HRA", "BBA", "SOA", "E", "DP", "FP"]
+                 "HRA", "BBA", "SOA", "E", "DP", "FP",
+                 # 1.6.2: the code a fan knows (NYY for NYA), shown in place of
+                 # teamID; teamID stays the key every link and query uses.
+                 "teamIDBR"]
     team_rows = list(read_csv("Teams.csv"))
     write_csv("teams.csv", team_cols,
               [[r[c] for c in team_cols] for r in team_rows])
@@ -230,7 +233,7 @@ REQUIRED_INPUTS = {
                      "E", "DP"],
     "Teams.csv": ["yearID", "lgID", "divID", "teamID", "franchID", "name",
                   "Rank", "G", "W", "L", "R", "RA", "WSWin", "LgWin",
-                  "attendance", "park"],
+                  "attendance", "park", "teamIDBR"],
     "TeamsFranchises.csv": ["franchID"],
     "HomeGames.csv": ["yearkey", "teamkey", "parkkey", "games"],
     "Parks.csv": ["parkkey", "parkname", "parkalias", "city", "state"],

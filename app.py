@@ -400,10 +400,29 @@ def rows_to_dicts(rows):
 
 
 # ---------------------------------------------------------------- api handlers
+def team_codes(conn, year=None):
+    """The code a fan knows for each club that Lahman's teamID spells
+    otherwise ("1927|NYA" -> "NYY"), from Lahman's teamIDBR (1.6.2).
+
+    teamID stays the key of every link and query; this is only what is
+    shown. A club whose code is the same is left out, and a reader falls
+    back to teamID, so the map carries 1,395 of the 3,614 team seasons.
+    One season's, if `year` is given.
+    The year is part of the key because a code is a season's: Washington's
+    WAS is the Nationals' WSN now, the Senators' WSH before.
+    """
+    return {"%d|%s" % (r["yearID"], r["teamID"]): r["teamIDBR"]
+            for r in conn.execute(
+                'SELECT yearID, teamID, teamIDBR FROM Teams '
+                'WHERE teamIDBR IS NOT NULL AND teamIDBR <> teamID '
+                'AND (? IS NULL OR yearID = ?)', (year, year))}
+
+
 def api_meta(q, conn):
     yr = conn.execute('SELECT MIN(yearID) lo, MAX(yearID) hi FROM Teams').fetchone()
     return {
         "minYear": yr["lo"], "maxYear": yr["hi"],
+        "teamCodes": team_codes(conn),
         "battingStats": BATTING_STATS, "pitchingStats": PITCHING_STATS,
         "rateStats": sorted(RATE_BATTING | RATE_PITCHING),
         "teamStats": TEAM_STATS, "teamRateStats": sorted(TEAM_RATES),
@@ -785,9 +804,10 @@ def api_awards(q, conn):
     """A season's award ballots (1.6): MVP, Cy Young, Rookie of the Year and
     Manager of the Year, each league's, everyone who drew a vote, most points
     first. Teams are the clubs he played for that year in stint order, so a
-    man traded in July reads DET/NYA; for Manager of the Year, the clubs he
-    managed."""
+    man traded in July reads DET/NYY (1.6.2: the codes a fan knows, not
+    Lahman's NYA); for Manager of the Year, the clubs he managed."""
     year = int(q.get("year", ["0"])[0])
+    codes = team_codes(conn, year)
     rows = conn.execute('''
       SELECT a.awardID, a.lgID, a.playerID, a.pointsWon, a.pointsMax,
              a.votesFirst, %s AS name
@@ -830,8 +850,9 @@ def api_awards(q, conn):
             "awardID": key[0], "lgID": key[1], "pointsMax": most or None,
             "votes": [{
                 "playerID": v["playerID"], "name": v["name"],
-                "teams": "/".join((managed if key[0] in MANAGER_AWARDS else teams)
-                                  .get(v["playerID"], [])),
+                "teams": "/".join(codes.get("%d|%s" % (year, t), t)
+                                  for t in (managed if key[0] in MANAGER_AWARDS
+                                            else teams).get(v["playerID"], [])),
                 "pointsWon": v["pointsWon"], "votesFirst": v["votesFirst"],
                 "rank": 1 + sum(1 for o in votes if o["pointsWon"] > v["pointsWon"]),
                 "tied": sum(1 for o in votes if o["pointsWon"] == v["pointsWon"]) > 1,

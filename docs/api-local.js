@@ -329,9 +329,20 @@ window.LocalAPI = (function () {
   }
 
   /* ---------------------------------------------------- endpoints */
+  /* The code a fan knows for each club Lahman's teamID spells otherwise
+     ("1927|NYA" -> "NYY"), as app.py's team_codes gives it (1.6.2). */
+  function teamCodes() {
+    const out = {};
+    for (const t of D.teams) {
+      if (t.teamIDBR && t.teamIDBR !== t.teamID) out[t.yearID + '|' + t.teamID] = t.teamIDBR;
+    }
+    return out;
+  }
+
   function apiMeta() {
     return {
       minYear: IDX.minYear, maxYear: IDX.maxYear,
+      teamCodes: teamCodes(),
       battingStats: BATTING_STATS, pitchingStats: PITCHING_STATS,
       rateStats: RATE_BATTING.concat(RATE_PITCHING).sort(),
       teamStats: TEAM_STATS, teamRateStats: TEAM_RATES.slice().sort(),
@@ -693,7 +704,8 @@ window.LocalAPI = (function () {
           .sort((a, b) => a.stint - b.stint)
           .forEach((b) => { if (!out.includes(b.teamID)) out.push(b.teamID); });
       }
-      return out.join('/');
+      // 1.6.2: the code a fan knows, as app.py gives it
+      return out.map((t) => (IDX.teamByYear.get(year + '|' + t) || {}).teamIDBR || t).join('/');
     };
     const lgRank = (lg) => (lg === 'AL' ? 0 : lg === 'NL' ? 1 : 2);
     const awardRank = (a) => {
