@@ -1542,11 +1542,49 @@ function leagueName(code) {
   return (LEAGUE_NAMES[code] || code).replace(/ \(\d{4}(–\d{4})?\)$/, '');
 }
 
-function fillLeagues() {
+/* The League menu offers the leagues that played in the span the controls
+   describe (1.6.2): the 1980s have the AL and the NL, not the Federal League
+   or the Negro leagues. A league already chosen that the new span lacks goes
+   back to All leagues. `have` is a Set of codes, or null for every one. */
+function fillLeagues(have) {
+  const sel = $('#lead-league');
+  const keep = sel.value;
+  const negro = LEAGUE_MENU.find((e) => e[0] === 'Negro Leagues')[1];
+  const anyNegro = !have || negro.some(([v]) => v !== 'NEG' && have.has(v));
+  const offer = ([v]) => !have || v === '' || (v === 'NEG' ? anyNegro : have.has(v));
   const opt = ([v, label]) => `<option value="${v}">${esc(label)}</option>`;
-  $('#lead-league').innerHTML = LEAGUE_MENU.map((e) => Array.isArray(e[1])
-    ? `<optgroup label="${esc(e[0])}">${e[1].map(opt).join('')}</optgroup>`
-    : opt(e)).join('');
+  sel.innerHTML = LEAGUE_MENU.map((e) => {
+    if (!Array.isArray(e[1])) return offer(e) ? opt(e) : '';
+    const rows = e[1].filter(offer);
+    return rows.length ? `<optgroup label="${esc(e[0])}">${rows.map(opt).join('')}</optgroup>` : '';
+  }).join('');
+  sel.value = keep;
+  if (sel.value !== keep) sel.value = '';
+}
+
+/* The span the Leaders controls describe: one season, a decade, a pair of
+   years, or an era running to today. */
+function leaderSpan() {
+  const mode = $('#lead-mode').value;
+  let r;
+  if (mode === 'year') r = { start: +$('#lead-year').value, end: +$('#lead-year').value };
+  else if (mode === 'decade') r = decadeSpan(+$('#lead-decade').value);
+  else if (mode === 'range' || (leadEra === 'custom' && mode !== 'career')) {
+    r = { start: +$('#lead-start').value, end: +$('#lead-end').value };
+  } else r = eraRange();
+  return { start: Math.min(r.start, r.end), end: Math.max(r.start, r.end) };
+}
+
+/* Re-offer the League menu for the current span. A tile's board has its own
+   league and no menu to keep in step. */
+function syncLeagueMenu() {
+  if (leadSaved || !META || !META.leaguesByYear) return;
+  const { start, end } = leaderSpan();
+  const have = new Set();
+  for (const [y, lgs] of Object.entries(META.leaguesByYear)) {
+    if (+y >= start && +y <= end) lgs.forEach((lg) => have.add(lg));
+  }
+  fillLeagues(have);
 }
 
 /* Every franchise, under its current name: the clubs playing today first. */
@@ -1626,6 +1664,7 @@ function syncLeaderControls() {
 }
 
 async function runLeaders() {
+  syncLeagueMenu();
   const mode = $('#lead-mode').value;
   const cat = $('#lead-cat').value;
   const stat = $('#lead-stat').value;

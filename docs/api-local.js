@@ -339,10 +339,24 @@ window.LocalAPI = (function () {
     return out;
   }
 
+  /* The leagues that played each season, as app.py's leagues_by_year gives
+     it (1.6.2). */
+  function leaguesByYear() {
+    const seen = {};
+    for (const t of D.teams) {
+      if (!t.lgID) continue;
+      (seen[t.yearID] = seen[t.yearID] || new Set()).add(t.lgID);
+    }
+    const out = {};
+    for (const y of Object.keys(seen).sort()) out[y] = Array.from(seen[y]).sort();
+    return out;
+  }
+
   function apiMeta() {
     return {
       minYear: IDX.minYear, maxYear: IDX.maxYear,
       teamCodes: teamCodes(),
+      leaguesByYear: leaguesByYear(),
       battingStats: BATTING_STATS, pitchingStats: PITCHING_STATS,
       rateStats: RATE_BATTING.concat(RATE_PITCHING).sort(),
       teamStats: TEAM_STATS, teamRateStats: TEAM_RATES.slice().sort(),

@@ -418,11 +418,22 @@ def team_codes(conn, year=None):
                 'AND (? IS NULL OR yearID = ?)', (year, year))}
 
 
+def leagues_by_year(conn):
+    """The leagues that played each season ("1981" -> ["AL", "NL"]) (1.6.2),
+    so the Leaders League menu can offer only those the chosen span had."""
+    out = {}
+    for r in conn.execute('SELECT DISTINCT yearID, lgID FROM Teams '
+                          'WHERE lgID IS NOT NULL ORDER BY yearID, lgID'):
+        out.setdefault(str(r["yearID"]), []).append(r["lgID"])
+    return out
+
+
 def api_meta(q, conn):
     yr = conn.execute('SELECT MIN(yearID) lo, MAX(yearID) hi FROM Teams').fetchone()
     return {
         "minYear": yr["lo"], "maxYear": yr["hi"],
         "teamCodes": team_codes(conn),
+        "leaguesByYear": leagues_by_year(conn),
         "battingStats": BATTING_STATS, "pitchingStats": PITCHING_STATS,
         "rateStats": sorted(RATE_BATTING | RATE_PITCHING),
         "teamStats": TEAM_STATS, "teamRateStats": sorted(TEAM_RATES),
