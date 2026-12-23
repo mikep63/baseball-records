@@ -87,9 +87,12 @@ function gameDate(stored) {
   return p.length === 3 && p.every((n) => n > 0)
     ? lifeDate(p[0], p[1], p[2]) : String(stored).slice(0, 10);
 }
-/* Country only when it is not the USA: most of the file was born there. */
+/* Country only when it is not the USA: most of the file was born there. Lahman
+   names the water twice for a death at sea ("Caribbean Sea, Caribbean Sea, At
+   Sea"); a city in a province of its own name (Santiago) is said as it is. */
 function lifePlace(city, state, country) {
-  return [city, state, country && country !== 'USA' ? country : '']
+  return [city, country === 'At Sea' && state === city ? '' : state,
+          country && country !== 'USA' ? country : '']
     .filter(Boolean).join(', ');
 }
 
@@ -228,7 +231,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = 'aa6ff4888984';
+const APP_BUILD = '1eba0ce42ef8';
 
 /* ---------------------------------------------------------- favorites
 
