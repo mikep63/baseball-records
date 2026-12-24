@@ -1029,18 +1029,10 @@ async function showRoster(year, teamID) {
       t.franchName ? ` · <a class="team-link" href="#franchise/${esc(t.franchID)}">${
         esc(t.franchName)} franchise →</a>` : ''}</p>`;
   }
-  /* The club's own line (1.4), with where it ranked in its league: fewer is
-     better for runs allowed, ERA and errors. */
-  const ts = d.teamStats || [];
-  if (t && ts.length) {
-    const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th'
-      : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-    html += '<h3>Team</h3>';
-    html += table(['Stat', 'Total', `${esc(t.lgID || 'League')} rank`],
-      ts.map((x) => ({ cells: [esc(x.label), fmtStat(x.stat, x.value),
-        `${x.tied ? 'T-' : ''}${ord(x.rank)} of ${x.of}`] })),
-      { txtCols: [0, 2] });
-  }
+  /* The people first: who ran the club, then who played for it; October,
+     the ballpark and the club's league ranks follow (the user, 2026-12-24:
+     "the manager, batting, pitching should appear before postseason,
+     ballpark and team rankings"). The app's season page has the same order. */
   /* Who ran the club, in the order they held the job, each opening his own
      record. A dagger marks a player-manager, as on the franchise page. */
   const mgrs = d.managers || [];
@@ -1054,6 +1046,28 @@ async function showRoster(year, teamID) {
         fmtInt(m.G), fmtInt(m.W), fmtInt(m.L), pct(m.W, m.L)] })),
       { txtCols: [0] });
     if (mgrs.some((m) => m.playerMgr)) html += '<p class="note">† Player-manager</p>';
+  }
+  if (d.batters.length) {
+    html += '<h3>Batters</h3>';
+    // The order a player's batting table uses: RBI after hits, the rate
+    // stats before SB, CS and BB.
+    html += table(['Player', 'POS', 'G', 'AB', 'R', 'H', 'RBI', '2B', '3B', 'HR',
+      'AVG', 'OBP', 'SLG', 'OPS', 'SB', 'CS', 'BB'],
+      d.batters.map((p) => ({ cells: [
+        playerLink(p.playerID, p.name), esc(p.POS || ''), fmtInt(p.G), fmtInt(p.AB),
+        fmtInt(p.R), fmtInt(p.H), fmtInt(p.RBI), fmtInt(p.D2), fmtInt(p.D3),
+        fmtInt(p.HR), fmtRate3(p.AVG), fmtRate3(p.OBP), fmtRate3(p.SLG),
+        fmtRate3(p.OPS), fmtInt(p.SB), fmtInt(p.CS), fmtInt(p.BB)] })),
+      { txtCols: [0, 1] });
+  }
+  if (d.pitchers.length) {
+    html += '<h3>Pitchers</h3>';
+    html += table(['Player', 'W', 'L', 'ERA', 'G', 'GS', 'SV', 'IP', 'BB', 'SO'],
+      d.pitchers.map((p) => ({ cells: [
+        playerLink(p.playerID, p.name), fmtInt(p.W), fmtInt(p.L), fmt2(p.ERA),
+        fmtInt(p.G), fmtInt(p.GS), fmtInt(p.SV), fmtIP(p.IP), fmtInt(p.BB),
+        fmtInt(p.SO)] })),
+      { txtCols: [0] });
   }
   /* The club's October, a series to a row in the order they were played,
      each opponent opening its own roster. The final is set off as on the
@@ -1091,27 +1105,17 @@ async function showRoster(year, teamID) {
     html += `<p class="note">Attendance: ${t && t.attendance != null
       ? t.attendance.toLocaleString('en-US') : '—'}</p>`;
   }
-  if (d.batters.length) {
-    html += '<h3>Batters</h3>';
-    // The order a player's batting table uses: RBI after hits, the rate
-    // stats before SB, CS and BB.
-    html += table(['Player', 'POS', 'G', 'AB', 'R', 'H', 'RBI', '2B', '3B', 'HR',
-      'AVG', 'OBP', 'SLG', 'OPS', 'SB', 'CS', 'BB'],
-      d.batters.map((p) => ({ cells: [
-        playerLink(p.playerID, p.name), esc(p.POS || ''), fmtInt(p.G), fmtInt(p.AB),
-        fmtInt(p.R), fmtInt(p.H), fmtInt(p.RBI), fmtInt(p.D2), fmtInt(p.D3),
-        fmtInt(p.HR), fmtRate3(p.AVG), fmtRate3(p.OBP), fmtRate3(p.SLG),
-        fmtRate3(p.OPS), fmtInt(p.SB), fmtInt(p.CS), fmtInt(p.BB)] })),
-      { txtCols: [0, 1] });
-  }
-  if (d.pitchers.length) {
-    html += '<h3>Pitchers</h3>';
-    html += table(['Player', 'W', 'L', 'ERA', 'G', 'GS', 'SV', 'IP', 'BB', 'SO'],
-      d.pitchers.map((p) => ({ cells: [
-        playerLink(p.playerID, p.name), fmtInt(p.W), fmtInt(p.L), fmt2(p.ERA),
-        fmtInt(p.G), fmtInt(p.GS), fmtInt(p.SV), fmtIP(p.IP), fmtInt(p.BB),
-        fmtInt(p.SO)] })),
-      { txtCols: [0] });
+  /* The club's own line (1.4), with where it ranked in its league: fewer is
+     better for runs allowed, ERA and errors. */
+  const ts = d.teamStats || [];
+  if (t && ts.length) {
+    const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th'
+      : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+    html += '<h3>Team</h3>';
+    html += table(['Stat', 'Total', `${esc(t.lgID || 'League')} rank`],
+      ts.map((x) => ({ cells: [esc(x.label), fmtStat(x.stat, x.value),
+        `${x.tied ? 'T-' : ''}${ord(x.rank)} of ${x.of}`] })),
+      { txtCols: [0, 2] });
   }
   el.innerHTML = html;
 }
