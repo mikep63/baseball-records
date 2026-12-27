@@ -231,7 +231,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '9bcc75886710';
+const APP_BUILD = '9bc0a33f6c09';
 
 /* ---------------------------------------------------------- favorites
 
@@ -326,7 +326,62 @@ function route() {
   // (a sixth part, "teams", is a season page's team tile)
   else if (parts[0] === 'leaders' && parts[1]) openLeaders(+parts[1], parts[2], parts[3], parts[4], parts[5]);
   if (parts[0] === 'leaders' && !parts[1]) closeFixedLeaders();
-  window.scrollTo(0, 0);
+  goToPlace();
+}
+
+/* A page opens at its top; Back returns to where the reader left it, as in
+   the app (1.6.5). The browser's own way of doing that gives up here, since a
+   page's tables arrive after it has looked. So each entry in the history
+   carries how far down it was, and going back holds that place while the
+   page fills in, until it settles or the reader scrolls. */
+let placeWanted = 0;     // where the page being opened should be
+let holding = null;      // stops the hold, while there is one
+let placeTimer = null;
+
+function keepPlace() {
+  clearTimeout(placeTimer);
+  if (!holding) history.replaceState({ y: Math.round(window.scrollY) }, '');
+}
+
+function goToPlace() {
+  if (holding) holding();
+  const y = placeWanted;
+  placeWanted = 0;
+  window.scrollTo(0, y);
+  if (!y) return;
+  let quiet = null;
+  const again = () => {
+    window.scrollTo(0, y);
+    clearTimeout(quiet);
+    quiet = setTimeout(() => { stop(); keepPlace(); }, 4000);
+  };
+  const watch = new ResizeObserver(again);
+  const hands = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+  const stop = () => {
+    watch.disconnect();
+    clearTimeout(quiet);
+    hands.forEach((h) => window.removeEventListener(h, stop));
+    holding = null;
+  };
+  holding = stop;
+  hands.forEach((h) => window.addEventListener(h, stop, { passive: true }));
+  watch.observe(document.body);
+}
+
+function initPlaces() {
+  history.scrollRestoration = 'manual';
+  placeWanted = (history.state && history.state.y) || 0;   // a reload
+  window.addEventListener('scroll', () => {
+    clearTimeout(placeTimer);
+    placeTimer = setTimeout(keepPlace, 150);
+  }, { passive: true });
+  // Before a link is followed, while this is still the page it is on.
+  document.addEventListener('click', keepPlace, true);
+  // Comes before hashchange. A new page has no state, so it opens at its top.
+  window.addEventListener('popstate', (e) => {
+    clearTimeout(placeTimer);
+    placeWanted = (e.state && e.state.y) || 0;
+  });
 }
 
 /* A season tile opens that season's board and nothing more: the stat and the
@@ -2038,6 +2093,7 @@ async function boot() {
     b.setAttribute('aria-pressed', String(on));
     b.title = on ? 'Remove from favorites' : 'Keep this in favorites, in this browser';
   });
+  initPlaces();
   window.addEventListener('hashchange', route);
   route();
 }
