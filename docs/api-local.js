@@ -7,7 +7,8 @@ window.LocalAPI = (function () {
   const FILES = ['people', 'batting', 'pitching', 'battingpost', 'pitchingpost',
     'fielding', 'teams',
     'awards', 'allstar', 'hof', 'seriespost', 'franchises', 'franchise_eras', 'managers',
-    'franchise_parks', 'team_parks', 'awardvotes', 'hofvotes'];
+    'franchise_parks', 'team_parks', 'awardvotes', 'hofvotes',
+    'fieldingpost', 'positiongames'];
   // numeric columns per file (everything else stays a string)
   const NUMERIC = {
     people: ['birthYear', 'height', 'weight', 'careerG',
@@ -23,7 +24,10 @@ window.LocalAPI = (function () {
     pitchingpost: ['yearID', 'W', 'L', 'G', 'GS', 'CG', 'SHO', 'SV',
       'IPouts', 'H', 'ER', 'HR', 'BB', 'SO', 'GF', 'R', 'WP', 'HBP', 'BK', 'BFP',
       'SH', 'SF'],
-    fielding: ['yearID', 'G', 'PO', 'A', 'E', 'DP'],
+    fielding: ['yearID', 'G', 'PO', 'A', 'E', 'DP', 'SB', 'CS'],
+    // 1.7: fielding by series, and career games at the positions it lacks
+    fieldingpost: ['yearID', 'G', 'PO', 'A', 'E', 'DP'],
+    positiongames: ['LF', 'CF', 'RF', 'DH', 'PH', 'PR'],
     teams: ['yearID', 'Rank', 'G', 'W', 'L', 'R', 'RA', 'attendance',
       'AB', 'H', '2B', '3B', 'HR', 'BB', 'SO', 'SB', 'CS', 'HBP', 'SF', 'ER',
       'CG', 'SHO', 'SV', 'IPouts', 'HA', 'HRA', 'BBA', 'SOA', 'E', 'DP', 'FP'],
@@ -193,6 +197,8 @@ window.LocalAPI = (function () {
     IDX.fldByPlayer = groupBy(D.fielding, 'playerID');
     IDX.batPostByPlayer = groupBy(D.battingpost, 'playerID');
     IDX.pitPostByPlayer = groupBy(D.pitchingpost, 'playerID');
+    IDX.fldPostByPlayer = groupBy(D.fieldingpost || [], 'playerID');
+    IDX.posGames = new Map((D.positiongames || []).map((r) => [r.playerID, r]));
     IDX.votesByPlayer = groupBy(D.awardvotes || [], 'playerID');
     IDX.votesByYear = groupBy(D.awardvotes || [], 'yearID');
     IDX.hofVotesByPlayer = groupBy(D.hofvotes || [], 'playerID');
@@ -523,6 +529,67 @@ window.LocalAPI = (function () {
     return [pitching, pitchingTotals];
   }
 
+  /* Career games at every position (1.7), the most first: _position_games in
+     app.py. The outfield's three spots replace OF where they account for it,
+     and a count nobody kept is null and comes last. */
+  const POSITION_ORDER = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF',
+    'OF', 'DH', 'PH', 'PR'];
+  function positionGames(pid, fielding) {
+    const games = new Map(fielding.map((f) => [f.POS, f.G]));
+    const row = IDX.posGames.get(pid);
+    if (row) {
+      const spots = ['LF', 'CF', 'RF'];
+      const of = games.get('OF');
+      if (of && spots.every((p) => row[p] !== null)
+          && 100 * spots.reduce((n, p) => n + row[p], 0) >= 95 * of) {
+        games.delete('OF');
+        spots.filter((p) => row[p]).forEach((p) => games.set(p, row[p]));
+      }
+      // Fielding has pinch duty for some Negro League players too, and one
+      // count is enough: the larger.
+      ['DH', 'PH', 'PR'].filter((p) => row[p] !== 0 && nz(row[p]) >= nz(games.get(p)))
+        .forEach((p) => games.set(p, row[p]));
+    }
+    return Array.from(games, ([POS, G]) => ({ POS, G }))
+      .sort((a, b) => (a.G === null) - (b.G === null) || nz(b.G) - nz(a.G)
+        || POSITION_ORDER.indexOf(a.POS) - POSITION_ORDER.indexOf(b.POS));
+  }
+
+  /* Runners against a catcher (1.7): a line per season and club, and the
+     career. A season without a count is null, and leaves the career without
+     one: _catching in app.py. */
+  function catchingRecord(pid) {
+    const add = (rows) => {
+      const sum = (c) => (rows.some((f) => f[c] === null) ? null
+        : rows.reduce((n, f) => n + f[c], 0));
+      const G = rows.reduce((n, f) => n + nz(f.G), 0), SB = sum('SB'), CS = sum('CS');
+      return { G, SB, CS, csPct: SB !== null && CS !== null && SB + CS > 0 ? CS / (SB + CS) : null };
+    };
+    const rows = (IDX.fldByPlayer.get(pid) || []).filter((f) => f.POS === 'C')
+      .map((f) => ({ ...f, club: f.yearID + '|' + f.teamID }));
+    if (!rows.length) return [[], null];
+    const seasons = Array.from(groupBy(rows, 'club').values(), (own) => (
+      { yearID: own[0].yearID, teamID: own[0].teamID, ...add(own) }))
+      .sort((a, b) => a.yearID - b.yearID);
+    return [seasons, { years: new Set(rows.map((f) => f.yearID)).size, ...add(rows) }];
+  }
+
+  /* October in the field (1.7): a line per series and position, and the
+     career at each position. _post_fielding in app.py. */
+  function postseasonFielding(pid) {
+    const byPos = (a, b) => b.G - a.G || (a.POS < b.POS ? -1 : a.POS > b.POS ? 1 : 0);
+    const line = byLine(true);
+    const lines = (IDX.fldPostByPlayer.get(pid) || [])
+      .map(({ playerID, ...f }) => f)
+      .sort((a, b) => line(a, b) || byPos(a, b));
+    const totals = Array.from(groupBy(lines, 'POS'), ([POS, own]) => {
+      const t = { POS, years: new Set(own.map((f) => f.yearID)).size, series: own.length };
+      for (const c of ['G', 'PO', 'A', 'E', 'DP']) t[c] = own.reduce((n, f) => n + nz(f[c]), 0);
+      return t;
+    }).sort(byPos);
+    return [lines, totals];
+  }
+
   function apiPlayer(pid) {
     const p = IDX.person.get(pid);
     if (!p) return { error: 'player not found' };
@@ -533,13 +600,16 @@ window.LocalAPI = (function () {
     const [postBatting, postBattingTotals] = careerBatting(pid, true);
     const [postPitching, postPitchingTotals] = careerPitching(pid, true);
 
+    const [postFielding, postFieldingTotals] = postseasonFielding(pid);
+    const [catching, catchingTotals] = catchingRecord(pid);
+
     const posAgg = new Map();
     for (const f of (IDX.fldByPlayer.get(pid) || [])) {
       let a = posAgg.get(f.POS);
-      if (!a) { a = { POS: f.POS, years: new Set(), G: 0, PO: 0, A: 0, E: 0, DP: 0 }; posAgg.set(f.POS, a); }
+      if (!a) { a = { POS: f.POS, years: new Set(), G: 0 }; posAgg.set(f.POS, a); }
       a.years.add(f.yearID);
-      a.G += nz(f.G); a.PO += nz(f.PO); a.A += nz(f.A);
-      a.E += nz(f.E); a.DP += nz(f.DP);
+      a.G += nz(f.G);
+      sumInto(a, f, ['PO', 'A', 'E', 'DP']);  // never recorded stays null, a dash
     }
     const fielding = Array.from(posAgg.values())
       .map((a) => ({ POS: a.POS, years: a.years.size, G: a.G, PO: a.PO, A: a.A, E: a.E, DP: a.DP }))
@@ -599,10 +669,12 @@ window.LocalAPI = (function () {
     return {
       bio: p,
       batting, battingTotals, pitching, pitchingTotals,
-      fielding, positions, managing, managingTotals, awards, allstar,
+      fielding, positions, positionGames: positionGames(pid, fielding),
+      catching, catchingTotals, managing, managingTotals, awards, allstar,
       hof: hofRow ? { yearid: hofRow.yearid, votedBy: hofRow.votedBy, category: hofRow.category } : null,
       awardVotes, hofVotes,
       postBatting, postBattingTotals, postPitching, postPitchingTotals,
+      postFielding, postFieldingTotals,
     };
   }
 

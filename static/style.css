@@ -96,6 +96,8 @@ thead th {
 tbody tr:nth-child(even) { background: var(--row-alt); }
 tbody tr:hover { background: #e9f0e4; }
 tr.totals td { border-top: 2px solid var(--green); font-weight: bold; background: #eef2e6; }
+/* A further totals row, for the career at a second position (1.7). */
+tr.more-totals td { font-weight: bold; background: #eef2e6; }
 /* 1.6: a ballot's winner or a Hall of Fame election, bold without the rule */
 tr.win td { font-weight: bold; background: #eef2e6; }
 /* 1.6: a career of award finishes, one award to a row, wrapping to the page */
@@ -292,6 +294,10 @@ footer p { line-height: 1.6; }
   background: var(--green); color: #fff; border-radius: 4px; padding: .1rem .35rem;
   margin-right: .2rem; }
 .pos-sep { color: var(--muted); font-size: .8rem; padding: 0 .1rem; }
+.pos-games { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .8rem;
+  font-size: .88rem; }
+.pos-games .note { margin: 0; }
+.pos-game { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* A season tile's board: that stat in that year, with only the count to
    choose. The full set of controls belongs to the Leaders tab itself. */

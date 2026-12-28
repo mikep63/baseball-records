@@ -149,6 +149,7 @@ function awardTitle(a, year) {
 const POS_NAMES = {
   P: 'Pitcher', C: 'Catcher', '1B': 'First Base', '2B': 'Second Base',
   '3B': 'Third Base', SS: 'Shortstop', OF: 'Outfield',
+  LF: 'Left Field', CF: 'Center Field', RF: 'Right Field', DH: 'Designated Hitter',
   PH: 'Pinch Hitter', PR: 'Pinch Runner',
 };
 
@@ -231,7 +232,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = 'e00acbe4b4c7';
+const APP_BUILD = '9428bed35fa5';
 
 /* ---------------------------------------------------------- favorites
 
@@ -602,14 +603,25 @@ async function showPlayer(pid) {
   // His Octobers (1.5), one line per series.
   html += both(true);
 
-  // Only worth showing when he actually moved: for the ~63% who played one
-  // position their whole career the run list just restates the table below.
-  if (d.positions && d.positions.length > 1) {
-    html += '<h3>Positions</h3><p class="pos-arc">' + d.positions.map((p) => {
+  // Only worth showing when he played more than one: otherwise the games
+  // (1.7) and the run list both restate the table below.
+  const posGames = d.positionGames || [];
+  const moved = d.positions && d.positions.length > 1;
+  const several = posGames.filter((p) => p.G !== null).length > 1;
+  if (moved || several) html += '<h3>Positions</h3>';
+  if (moved) {
+    html += '<p class="pos-arc">' + d.positions.map((p) => {
       const span = p.firstYear === p.lastYear ? `${p.firstYear}`
         : `${p.firstYear}–${p.lastYear}`;
       return `<span class="pos-run"><b title="${esc(POS_NAMES[p.POS] || p.POS)}">${esc(p.POS)}</b> ${span}</span>`;
     }).join('<span class="pos-sep">→</span>') + '</p>';
+  }
+  // Career games at each, the outfield by spot, with DH and pinch duty (1.7).
+  if (several) {
+    html += '<p class="pos-games"><span class="note">Career games</span> '
+      + posGames.map((p) =>
+        `<span class="pos-game"><b title="${esc(POS_NAMES[p.POS] || p.POS)}">${esc(p.POS)}</b> ${fmtInt(p.G)}</span>`)
+        .join(' ') + '</p>';
   }
 
   if (d.fielding.length) {
@@ -620,6 +632,8 @@ async function showPlayer(pid) {
         fmtInt(f.E), fmtInt(f.DP)] })),
       { txtCols: [0] });
   }
+  html += catchingTable(d.catching, d.catchingTotals);
+  html += postFieldingTable(d.postFielding, d.postFieldingTotals);
 
   if (managing.length) html += managingTable(managing, d.managingTotals);
 
@@ -744,6 +758,36 @@ function pitchingTable(lines, t, post) {
   return `<h3>${post ? 'Postseason Pitching' : 'Pitching'}</h3>` + table(
     lead.concat(['W', 'L', 'ERA', 'G', 'GS', 'GF', 'CG', 'SHO', 'SV', 'IP', 'H', 'R', 'ER', 'HR', 'BB', 'SO', 'HBP', 'BK', 'WP', 'BFP', 'WHIP', 'BAOpp']),
     rows, { txtCols: lead.map((_, i) => i) });
+}
+
+/* Runners against a catcher (1.7), season by season. A dash is a season with
+   no count, common from 1910 to 1959; where no season has one, the career's
+   dashes stand for them all. */
+function catchingTable(lines, t) {
+  if (!lines || !lines.length) return '';
+  const stats = (f) => [fmtInt(f.G), fmtInt(f.SB), fmtInt(f.CS),
+    f.csPct == null ? '—' : (100 * f.csPct).toFixed(1) + '%'];
+  const known = lines.some((f) => f.SB !== null || f.CS !== null);
+  const rows = (known ? lines : []).map((f) => ({ cells: [
+    yearCell(f.yearID), teamCell(f.teamID, f.yearID)].concat(stats(f)) }));
+  rows.push({ __totals: true, cells: [`${t.years} yrs`, ''].concat(stats(t)) });
+  return '<h3>Catching</h3>' + table(['Year', 'Team', 'G',
+    '<span title="Stolen bases allowed">SB</span>', '<span title="Caught stealing">CS</span>',
+    '<span title="Runners caught, of those who tried">CS%</span>'], rows, { txtCols: [0, 1] });
+}
+
+/* October in the field (1.7): a line per series and position, then the career
+   at each position. */
+function postFieldingTable(lines, totals) {
+  if (!lines || !lines.length) return '';
+  const stats = (f) => [fmtInt(f.G), fmtInt(f.PO), fmtInt(f.A), fmtInt(f.E), fmtInt(f.DP)];
+  const rows = lines.map((f) => ({ cells: [
+    yearCell(f.yearID), esc(f.round.replace(/\d+$/, '')),
+    teamCell(f.teamID, f.yearID), esc(f.POS)].concat(stats(f)) }));
+  totals.forEach((t, i) => rows.push({ __totals: i === 0, __cls: 'more-totals', cells: [
+    `${t.years} yrs`, '', '', esc(t.POS)].concat(stats(t)) }));
+  return '<h3>Postseason Fielding</h3>' + table(
+    ['Year', 'Rd', 'Team', 'POS', 'G', 'PO', 'A', 'E', 'DP'], rows, { txtCols: [0, 1, 2, 3] });
 }
 
 /* True when pitching was the player's main role, so his pitching line

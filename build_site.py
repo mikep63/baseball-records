@@ -97,7 +97,8 @@ def export_position_games():
     A blank is a count Lahman does not have, as opposed to none: pinch
     hitting and running mostly went unrecorded before 1900. One season
     without a count leaves the career without one. The DH is the exception,
-    since nobody was one before 1973. The view PositionGames in build_db.py
+    since nobody was one before 1973. A player with neither a game nor a blank
+    has no line, so no line means none. The view PositionGames in build_db.py
     is the same sum.
     """
     games = {}
@@ -110,7 +111,8 @@ def export_position_games():
                 mine[i] += int(r[col] or 0)
     write_csv("positiongames.csv", ["playerID"] + [n for n, _ in POSITION_GAMES],
               [[pid] + ["" if g is None else g for g in mine]
-               for pid, mine in sorted(games.items()) if any(mine)])
+               for pid, mine in sorted(games.items())
+               if any(g != 0 for g in mine)])
 
 
 def export_data():

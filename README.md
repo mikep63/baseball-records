@@ -77,7 +77,9 @@ use Safari's *Add to Home Screen* to run it like an app.
 - **Players** — search any of 24,000+ players by name, ranked by how well the
   name matches, then Hall of Fame membership, then playing time; see full career
   year-by-year batting and pitching with career totals, career fielding by
-  position, plus awards, All-Star selections, and Hall of Fame status.
+  position, games at every position (the outfield by spot, DH, pinch duty),
+  a catcher's stolen bases and caught stealing by season, postseason lines for
+  batting, pitching and fielding, plus awards, All-Star selections, and Hall of Fame status.
   Players who moved around the diamond get a position arc — Ruth reads
   *P 1914–1917 → OF 1918–1935*, Rose *2B → OF → 3B → 1B*.
 - **Seasons** *(the landing page)* — pick a year (1871–2025) for a dashboard of every league's
@@ -225,9 +227,8 @@ string. `franchises.py` reconstructs both, which takes three fixes:
 Low priority, and measured rather than guessed — the savings are small enough
 that none of this is urgent.
 
-**Trim unused indexes** (~1.4 MB, faster rebuilds). `build_db.py` indexes
-`Salaries`, `PitchingPost` and `FieldingPost`, which nothing queries. Costs
-nothing to drop; `lahman.sqlite` is gitignored, so this buys build time and
+**Trim unused indexes** (faster rebuilds). `build_db.py` indexes `Salaries`,
+which nothing queries. Costs nothing to drop; `lahman.sqlite` is gitignored, so this buys build time and
 local disk, not repo size.
 
 **Precompute the fielding export** (1.97 MB raw, 0.70 MB gzipped — a 13%
@@ -247,8 +248,8 @@ half is not, because a batter's position needs player × season × team
 granularity and cannot aggregate away — most of that 2.71 MB is `playerID`
 strings.
 
-Nothing displays season-by-season fielding today, so precomputing removes no
-feature, but it would foreclose adding one without a re-export. The cleaner
+Since 1.7 a catcher's page lists his seasons from this file (stolen bases and
+caught stealing), so those rows would have to stay. The cleaner
 version of this change is to precompute the career file and reconsider whether
 the roster needs a position column at all — dropping that saves the whole
 5.85 MB rather than a third of it.
@@ -279,11 +280,10 @@ fails silently when it drifts, and would foreclose the features below.
 
 Tables the app doesn't read yet: `AwardsManagers` (manager honours — the
 managers themselves are now on each franchise page), `AwardsSharePlayers` (vote shares — "finished 2nd
-in MVP voting" is data already on disk), `FieldingPost` (`BattingPost` and
-`PitchingPost` are used since 1.5: player pages and postseason leaders),
+in MVP voting" is data already on disk),
 `CollegePlaying` + `Schools`,
-`HomeGames`, and `FieldingOF`/`FieldingOFsplit` (the LF/CF/RF breakdown behind
-the generic OF position).
+`HomeGames`, and `FieldingOF`/`FieldingOFsplit` (the LF/CF/RF breakdown by season;
+career games at each spot come from `Appearances` since 1.7).
 
 ## Data & license
 

@@ -201,8 +201,9 @@ TEAM_SUMS = ["W", "L", "R", "AB", "H", "2B", "3B", "HR", "BB", "SO", "SB",
 # Team postseason boards (1.5). Lahman keeps no team line for October, so a
 # club's postseason is built from its players' series lines (BattingPost,
 # PitchingPost) and its series (SeriesPost), under the Teams column names so
-# team_expr reads it as it reads a season. No fielding: FieldingPost isn't in
-# the data. No complete games or shutouts either: those are credited to one
+# team_expr reads it as it reads a season. No fielding: the
+# players' lines (FieldingPost, 1.7) are on their pages, not summed by club.
+# No complete games or shutouts either: those are credited to one
 # pitcher, and a club's combined shutout is nobody's.
 TEAM_POST_STATS = {
     "batting": {
@@ -630,6 +631,85 @@ def _position_runs(conn, pid):
     return out
 
 
+# Every position in the order a scorecard lists them, for a tie in games.
+POSITION_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "OF",
+                  "DH", "PH", "PR"]
+
+
+def _position_games(conn, pid, fielding):
+    """Career games at every position (1.7), the most first.
+
+    Fielding has the infield, the battery and one figure for the outfield;
+    PositionGames has the outfield by spot, the DH, and pinch hitting and
+    running. The three spots replace OF where they account for it. For 14 or
+    so of 8,751 outfielders they fall well short (Jackie Robinson's come to
+    151 of 162 games), and OF stands.
+
+    A count nobody kept, pinch hitting before 1900 for the most part, is None
+    and comes last: a dash, not a zero. A position never played is left out.
+    """
+    games = {f["POS"]: f["G"] for f in fielding}
+    row = conn.execute("SELECT * FROM PositionGames WHERE playerID = ?",
+                       (pid,)).fetchone()
+    if row:
+        spots = [row["LF"], row["CF"], row["RF"]]
+        if (games.get("OF") and None not in spots
+                and 100 * sum(spots) >= 95 * games["OF"]):
+            del games["OF"]
+            games.update((p, g) for p, g in zip(("LF", "CF", "RF"), spots) if g)
+        # Fielding has pinch duty for some Negro League players too, and one
+        # count is enough: the larger.
+        for p in ("DH", "PH", "PR"):
+            if row[p] != 0 and (row[p] or 0) >= (games.get(p) or 0):
+                games[p] = row[p]
+    return [{"POS": p, "G": g} for p, g in sorted(
+        games.items(), key=lambda x: (x[1] is None, -(x[1] or 0),
+                                      POSITION_ORDER.index(x[0])))]
+
+
+def _catching(conn, pid):
+    """Runners against a catcher (1.7): a line per season and club, and the
+    career.
+
+    Lahman has few of these for 1910-1959. A season without a count is None, a
+    dash on the page beside the years that have one, and it leaves the career
+    without one, since a sum of some seasons would read as all of them: Yogi
+    Berra's cover 900 of his 1,699 games.
+    """
+    def line(r):
+        known = r["SB"] is not None and r["CS"] is not None
+        tries = r["SB"] + r["CS"] if known else 0
+        return dict(r, csPct=r["CS"] / tries if tries else None)
+
+    one = """SUM(G) G,
+             CASE WHEN COUNT(SB) = COUNT(*) THEN SUM(SB) END SB,
+             CASE WHEN COUNT(CS) = COUNT(*) THEN SUM(CS) END CS
+      FROM Fielding WHERE playerID = ? AND POS = 'C'"""
+    # Two clubs in a year stay in the order he played for them, the table's.
+    seasons = [line(r) for r in conn.execute(
+        "SELECT yearID, teamID, %s GROUP BY yearID, teamID"
+        " ORDER BY yearID, MIN(rowid)" % one, (pid,))]
+    career = conn.execute(
+        "SELECT COUNT(DISTINCT yearID) years, %s" % one, (pid,)).fetchone()
+    return seasons, line(career) if seasons else None
+
+
+def _post_fielding(conn, pid):
+    """October in the field (1.7): a line per series and position, and the
+    career at each position. Lahman gives these by outfield spot."""
+    lines = rows_to_dicts(conn.execute(f'''
+      SELECT f.yearID, f.round, f.teamID, f.POS, f.G, f.PO, f.A, f.E, f.DP
+      FROM FieldingPost f WHERE f.playerID = ?
+      ORDER BY f.yearID, {ROUND_ORDER.format(c="f.round")}, f.round,
+               f.G DESC, f.POS''', (pid,)))
+    totals = rows_to_dicts(conn.execute('''
+      SELECT POS, COUNT(DISTINCT yearID) years, COUNT(*) series, SUM(G) G,
+             SUM(PO) PO, SUM(A) A, SUM(E) E, SUM(DP) DP
+      FROM FieldingPost WHERE playerID = ? GROUP BY POS
+      ORDER BY SUM(G) DESC, POS''', (pid,)))
+    return lines, totals
+
+
 # The stint that managed the club in October, for the Managers row m.
 #
 # Lahman does not say who managed in the postseason, so it is the club's last
@@ -767,18 +847,23 @@ def api_player(pid, conn):
     # His Octobers (1.5): one line per series, and the postseason career.
     post_batting, post_batting_tot = _career_batting(conn, pid, post=True)
     post_pitching, post_pitching_tot = _career_pitching(conn, pid, post=True)
+    post_fielding, post_fielding_tot = _post_fielding(conn, pid)
+    catching, catching_tot = _catching(conn, pid)
     managing, managing_tot = _managing(conn, pid)
     return {
         "bio": bio,
         "batting": batting, "battingTotals": batting_tot,
         "pitching": pitching, "pitchingTotals": pitching_tot,
         "fielding": fielding, "positions": _position_runs(conn, pid),
+        "positionGames": _position_games(conn, pid, fielding),
+        "catching": catching, "catchingTotals": catching_tot,
         "managing": managing, "managingTotals": managing_tot,
         "awards": awards, "allstar": allstar,
         "hof": dict(hof) if hof else None,
         "awardVotes": award_votes, "hofVotes": hof_votes,
         "postBatting": post_batting, "postBattingTotals": post_batting_tot,
         "postPitching": post_pitching, "postPitchingTotals": post_pitching_tot,
+        "postFielding": post_fielding, "postFieldingTotals": post_fielding_tot,
     }
 
 

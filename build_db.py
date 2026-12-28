@@ -69,7 +69,7 @@ CREATE VIEW PositionGames AS
 SELECT * FROM (
   SELECT playerID, %s, SUM(COALESCE(G_dh, 0)) AS DH, %s
   FROM Appearances GROUP BY playerID)
-WHERE LF > 0 OR CF > 0 OR RF > 0 OR DH > 0 OR PH > 0 OR PR > 0
+WHERE NOT (LF IS 0 AND CF IS 0 AND RF IS 0 AND DH IS 0 AND PH IS 0 AND PR IS 0)
 """ % tuple(
     ", ".join("CASE WHEN COUNT(%s) = COUNT(*) THEN SUM(%s) END AS %s"
               % (col, col, name) for name, col in group)
