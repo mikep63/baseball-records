@@ -86,6 +86,33 @@ def export_franchises():
                for f in built for p in f["parks"]])
 
 
+def export_position_games():
+    """Career games at the positions Fielding.csv lacks (1.7): the three
+    outfield spots, DH, and the two that never take the field.
+
+    Only those. Appearances counts the other positions too, but a few games
+    apart from Fielding for one player in ten (Eddie Collins, 2,648 games at
+    second against 2,650), and a page showing both would contradict itself.
+
+    A blank is a count Lahman does not have, as opposed to none: pinch
+    hitting and running mostly went unrecorded before 1900. One season
+    without a count leaves the career without one. The DH is the exception,
+    since nobody was one before 1973. The view PositionGames in build_db.py
+    is the same sum.
+    """
+    games = {}
+    for r in read_csv("Appearances.csv"):
+        mine = games.setdefault(r["playerID"], [0] * len(POSITION_GAMES))
+        for i, (name, col) in enumerate(POSITION_GAMES):
+            if r[col] == "" and name != "DH":
+                mine[i] = None
+            elif mine[i] is not None:
+                mine[i] += int(r[col] or 0)
+    write_csv("positiongames.csv", ["playerID"] + [n for n, _ in POSITION_GAMES],
+              [[pid] + ["" if g is None else g for g in mine]
+               for pid, mine in sorted(games.items()) if any(mine)])
+
+
 def export_data():
     check_inputs()
     os.makedirs(DATA_OUT, exist_ok=True)
@@ -134,9 +161,22 @@ def export_data():
     write_csv("pitchingpost.csv", pit_post_cols,
               [[r[c] for c in pit_post_cols] for r in read_csv("PitchingPost.csv")])
 
+    # Runners stealing on a catcher and caught by him (1.7) follow the original
+    # columns. Lahman fills them in for a few hundred infielders too, with the
+    # figures of games they did not catch; those are left behind.
     fld_cols = ["playerID", "yearID", "teamID", "POS", "G", "PO", "A", "E", "DP"]
-    write_csv("fielding.csv", fld_cols,
-              [[r[c] for c in fld_cols] for r in read_csv("Fielding.csv")])
+    write_csv("fielding.csv", fld_cols + ["SB", "CS"],
+              [[r[c] for c in fld_cols]
+               + ([r["SB"], r["CS"]] if r["POS"] == "C" else ["", ""])
+               for r in read_csv("Fielding.csv")])
+
+    # Postseason fielding (1.7): one line per player, series and position. The
+    # stolen bases are blank for nearly all of it, so they stay behind.
+    write_csv("fieldingpost.csv", FIELDING_POST_COLS,
+              [[r[c] for c in FIELDING_POST_COLS]
+               for r in read_csv("FieldingPost.csv")])
+
+    export_position_games()
 
     # The batting, pitching and fielding columns feed the team boards (1.4).
     team_cols = ["yearID", "lgID", "divID", "teamID", "franchID", "name",
@@ -206,6 +246,10 @@ PEOPLE_EXTRA = ["birthMonth", "birthDay", "deathYear", "deathMonth",
                 "nameGiven"]
 AWARD_VOTE_COLS = ["awardID", "yearID", "lgID", "playerID", "pointsWon",
                    "pointsMax", "votesFirst"]
+FIELDING_POST_COLS = ["playerID", "yearID", "round", "teamID", "POS", "G",
+                      "PO", "A", "E", "DP"]
+POSITION_GAMES = [("LF", "G_lf"), ("CF", "G_cf"), ("RF", "G_rf"),
+                  ("DH", "G_dh"), ("PH", "G_ph"), ("PR", "G_pr")]
 HOF_VOTE_COLS = ["playerID", "yearid", "votedBy", "category", "ballots",
                  "needed", "votes", "inducted"]
 
@@ -219,7 +263,7 @@ REQUIRED_INPUTS = {
                    "birthCity", "birthState", "birthCountry", "bats",
                    "throws", "height", "weight", "debut", "finalGame"]
                   + PEOPLE_EXTRA,
-    "Appearances.csv": ["playerID", "G_all"],
+    "Appearances.csv": ["playerID", "G_all"] + [c for _, c in POSITION_GAMES],
     "Batting.csv": ["playerID", "yearID", "stint", "teamID", "lgID", "G",
                     "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "CS", "BB",
                     "SO", "HBP", "SH", "SF", "IBB", "GIDP"],
@@ -230,7 +274,8 @@ REQUIRED_INPUTS = {
     "BattingPost.csv": ["playerID", "yearID", "round", "teamID", "lgID"],
     "PitchingPost.csv": ["playerID", "yearID", "round", "teamID", "lgID"],
     "Fielding.csv": ["playerID", "yearID", "teamID", "POS", "G", "PO", "A",
-                     "E", "DP"],
+                     "E", "DP", "SB", "CS"],
+    "FieldingPost.csv": FIELDING_POST_COLS,
     "Teams.csv": ["yearID", "lgID", "divID", "teamID", "franchID", "name",
                   "Rank", "G", "W", "L", "R", "RA", "WSWin", "LgWin",
                   "attendance", "park", "teamIDBR"],
@@ -275,7 +320,8 @@ DATA_FILES = ["people.csv", "batting.csv", "pitching.csv", "fielding.csv",
               "teams.csv", "awards.csv", "allstar.csv", "hof.csv",
               "seriespost.csv", "franchises.csv", "franchise_eras.csv",
               "managers.csv", "franchise_parks.csv", "team_parks.csv",
-              "awardvotes.csv", "hofvotes.csv"]
+              "awardvotes.csv", "hofvotes.csv",
+              "fieldingpost.csv", "positiongames.csv"]
 
 # ------------------------------------------------------------- icon (pure py)
 

@@ -60,6 +60,22 @@ FROM HallOfFame
 WHERE votes IS NOT NULL AND ballots > 0
 """
 
+# Career games at the positions Fielding lacks (1.7). build_site.py's
+# export_position_games says why only these, and writes the app's table of
+# this name by the same rule: a season without a count leaves the career
+# without one, except at DH.
+POSITION_GAMES_VIEW = """
+CREATE VIEW PositionGames AS
+SELECT * FROM (
+  SELECT playerID, %s, SUM(COALESCE(G_dh, 0)) AS DH, %s
+  FROM Appearances GROUP BY playerID)
+WHERE LF > 0 OR CF > 0 OR RF > 0 OR DH > 0 OR PH > 0 OR PR > 0
+""" % tuple(
+    ", ".join("CASE WHEN COUNT(%s) = COUNT(*) THEN SUM(%s) END AS %s"
+              % (col, col, name) for name, col in group)
+    for group in ([("LF", "G_lf"), ("CF", "G_cf"), ("RF", "G_rf")],
+                  [("PH", "G_ph"), ("PR", "G_pr")]))
+
 
 def sniff_types(path, sample_rows=2000):
     """Return per-column SQLite type based on a sample of rows."""
@@ -150,6 +166,7 @@ def main():
         print("No data/war/ — building without WAR (run python3 fetch_war.py).")
     conn.execute(BALLOTS_VIEW)
     conn.execute(VOTES_VIEW)
+    conn.execute(POSITION_GAMES_VIEW)
     print("Creating indexes...")
     for table, idxs in INDEXES.items():
         for cols in idxs:

@@ -46,6 +46,10 @@ TABLES = {
     # reads both databases.
     "awardvotes.csv": "AwardVotes",
     "hofvotes.csv": "HallOfFameBallots",
+    # 1.7: fielding in October, and career games at the positions Fielding
+    # lacks (a view over Appearances in build_db.py, by the same name).
+    "fieldingpost.csv": "FieldingPost",
+    "positiongames.csv": "PositionGames",
 }
 
 # Only what the app's queries actually sort or filter on. Every index costs
@@ -62,6 +66,8 @@ INDEXES = {
     # table, which is small (1.5).
     "BattingPost": [("playerID", "yearID")],
     "PitchingPost": [("playerID", "yearID")],
+    "FieldingPost": [("playerID",)],
+    "PositionGames": [("playerID",)],
     "People": [("nameLast",)],
     "Teams": [("yearID",), ("franchID",), ("teamID", "yearID")],
     "Managers": [("playerID",), ("teamID", "yearID")],
