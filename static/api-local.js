@@ -59,6 +59,22 @@ window.LocalAPI = (function () {
     CG: 'Complete Games', SHO: 'Shutouts', SV: 'Saves', IP: 'Innings Pitched',
     BB: 'Walks', SO: 'Strikeouts', WHIP: 'WHIP',
   };
+  /* Player fielding boards (1.7): runners against a catcher, then the most
+     games at each position. app.py says why the catchers' start at 1960, what
+     the percentage needs, and why seven are whole careers only. */
+  const FIELDING_STATS = {
+    CSPCT: 'Caught Stealing %', CS: 'Runners Caught Stealing', SB: 'Stolen Bases Allowed',
+    P: 'Games at Pitcher', C: 'Games at Catcher', '1B': 'Games at First Base',
+    '2B': 'Games at Second Base', '3B': 'Games at Third Base', SS: 'Games at Shortstop',
+    LF: 'Games in Left Field', CF: 'Games in Center Field', RF: 'Games in Right Field',
+    OF: 'Games in the Outfield', DH: 'Games at DH', PH: 'Games as Pinch Hitter',
+    PR: 'Games as Pinch Runner',
+  };
+  const RATE_FIELDING = ['CSPCT'];
+  const CATCHING_STATS = ['CS', 'CSPCT', 'SB'];
+  const CATCHING_FROM = 1960;
+  const CATCHING_GAMES = 100, CATCHING_GAMES_CAP = 500;
+  const FIELDING_CAREER_ONLY = ['CF', 'DH', 'LF', 'OF', 'PH', 'PR', 'RF'];
   /* The column that must actually have been recorded for a stat to mean
      anything in a given league-season. Stolen bases went unrecorded in 22
      league-seasons and batter strikeouts in 53; without this every player
@@ -364,7 +380,9 @@ window.LocalAPI = (function () {
       teamCodes: teamCodes(),
       leaguesByYear: leaguesByYear(),
       battingStats: BATTING_STATS, pitchingStats: PITCHING_STATS,
-      rateStats: RATE_BATTING.concat(RATE_PITCHING).sort(),
+      fieldingStats: FIELDING_STATS, fieldingCareerOnly: FIELDING_CAREER_ONLY.slice(),
+      catchingStats: CATCHING_STATS.slice(), catchingFrom: CATCHING_FROM,
+      rateStats: RATE_BATTING.concat(RATE_PITCHING, RATE_FIELDING).sort(),
       teamStats: TEAM_STATS, teamRateStats: TEAM_RATES.slice().sort(),
       teamPostStats: TEAM_POST_STATS, managerStats: MANAGER_STATS,
       managerSpanOnly: MANAGER_SPAN_ONLY.slice().sort(),
@@ -956,7 +974,110 @@ window.LocalAPI = (function () {
     return Math.max(g, WS_MIN_GAMES);
   }
 
+  /* A fielding board's figure from summed rows: _fielding_value in app.py. A
+     catcher's counts need every row in the sum to have one. */
+  function fieldingValue(stat, a) {
+    if (!CATCHING_STATS.includes(stat)) return a.G;
+    if (stat !== 'CSPCT') return a[stat];
+    return a.SB !== null && a.CS !== null && a.SB + a.CS > 0 ? a.CS / (a.SB + a.CS) : null;
+  }
+
+  /* The rows at a position, summed by whatever `key` says. */
+  function fieldingSums(stat, y0, y1, lg, franch, key) {
+    const pos = CATCHING_STATS.includes(stat) ? 'C' : stat;
+    const keep = teamFilter(lg, franch);
+    const agg = new Map();
+    for (const f of D.fielding) {
+      if (f.POS !== pos || f.yearID < y0 || f.yearID > y1) continue;
+      const t = IDX.teamByYear.get(f.yearID + '|' + f.teamID);
+      if (!t || !keep(t)) continue;
+      const k = key(f, t);
+      let a = agg.get(k);
+      if (!a) {
+        a = { playerID: f.playerID, yearID: f.yearID, lgID: t.lgID, G: 0, SB: 0, CS: 0,
+          years: new Set(), teams: new Set(), lgGames: 0 };
+        agg.set(k, a);
+      }
+      a.years.add(f.yearID);
+      a.teams.add(f.teamID);
+      a.G += nz(f.G);
+      for (const c of ['SB', 'CS']) a[c] = a[c] === null || f[c] === null ? null : a[c] + f[c];
+      a.lgGames = Math.max(a.lgGames, IDX.lgTeamG.get(f.yearID + '|' + t.lgID) || 0);
+    }
+    return Array.from(agg.values());
+  }
+
+  const caughtEnough = (a) => a.G * 162 >= CATCHING_GAMES * Math.min(a.lgGames, 162);
+
+  /* _fielding_leaders in app.py. */
+  function fieldingLeaders(stat, y0, y1, limit, perSeason, lg, franch) {
+    if (!(stat in FIELDING_STATS)) throw new Error('bad stat');
+    const byRank = (x, y) => y.value - x.value || nz(y.G) - nz(x.G)
+      || (x.playerID < y.playerID ? -1 : x.playerID > y.playerID ? 1 : nz(x.yearID) - nz(y.yearID));
+    const name = (id) => { const pe = IDX.person.get(id); return pe ? fullName(pe) : id; };
+    if (FIELDING_CAREER_ONLY.includes(stat)) {
+      if (perSeason || lg || franch || y0 > IDX.minYear || y1 < IDX.maxYear) {
+        throw new Error('whole careers only');
+      }
+      const rows = stat === 'OF'
+        ? fieldingSums('OF', y0, y1, null, null, (f) => f.playerID)
+          .map((a) => ({ playerID: a.playerID, value: a.G }))
+        : D.positiongames.map((r) => ({ playerID: r.playerID, value: r[stat] }));
+      // The years are the whole career's, not the years at the position.
+      return rows.filter((r) => r.value > 0).sort(byRank).slice(0, limit).map((r) => {
+        const years = (IDX.batByPlayer.get(r.playerID) || []).map((b) => b.yearID);
+        return { playerID: r.playerID, yearID: null, nyears: null,
+          firstYear: Math.min(...years), lastYear: Math.max(...years),
+          nteams: 0, teamID: null, value: r.value, name: name(r.playerID) };
+      });
+    }
+    if (CATCHING_STATS.includes(stat)) y0 = Math.max(y0, CATCHING_FROM);
+    const rate = RATE_FIELDING.includes(stat);
+    const bar = Math.min(CATCHING_GAMES_CAP, CATCHING_GAMES * (y1 - y0 + 1));
+    return fieldingSums(stat, y0, y1, lg, franch,
+      (f) => (perSeason ? f.playerID + '|' + f.yearID : f.playerID))
+      .map((a) => ({ a, value: fieldingValue(stat, a) }))
+      .filter(({ a, value }) => value !== null
+        && (rate ? (perSeason ? caughtEnough(a) : a.G >= bar) : value > 0))
+      .map(({ a, value }) => {
+        const years = [...a.years], teams = [...a.teams].sort();
+        return { playerID: a.playerID, yearID: perSeason ? a.yearID : null,
+          nyears: years.length, firstYear: Math.min(...years), lastYear: Math.max(...years),
+          nteams: teams.length, teamID: teams[0], G: a.G, value, name: name(a.playerID) };
+      })
+      .sort(byRank).slice(0, limit);
+  }
+
+  /* _fielding_history in app.py. */
+  function fieldingHistory(stat, y0, y1, lg, franch) {
+    if (!(stat in FIELDING_STATS) || FIELDING_CAREER_ONLY.includes(stat)) throw new Error('bad stat');
+    if (CATCHING_STATS.includes(stat)) y0 = Math.max(y0, CATCHING_FROM);
+    const best = new Map();
+    for (const a of fieldingSums(stat, y0, y1, lg, franch,
+      (f, t) => f.yearID + '|' + t.lgID + '|' + f.playerID)) {
+      let value = fieldingValue(stat, a);
+      if (!a.lgID || value === null || (RATE_FIELDING.includes(stat) && !caughtEnough(a))) continue;
+      value = Math.round(value * 1e9) / 1e9;
+      if (value <= 0) continue;
+      const k = a.yearID + '|' + a.lgID, e = best.get(k);
+      const pe = IDX.person.get(a.playerID);
+      const leader = { playerID: a.playerID, name: pe ? fullName(pe) : a.playerID,
+        teamID: [...a.teams].sort()[0] };
+      if (!e || value > e.value) {
+        best.set(k, { yearID: a.yearID, lgID: a.lgID, value, tied: 1, leaders: [leader] });
+      } else if (value === e.value) { e.leaders.push(leader); e.tied++; }
+    }
+    const order = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+    best.forEach((e) => e.leaders.sort((x, y) => order(x.name, y.name) || order(x.playerID, y.playerID)));
+    return Array.from(best.values())
+      .sort((x, y) => y.yearID - x.yearID || leagueCompare(x.lgID, y.lgID));
+  }
+
   function leaders(cat, stat, y0, y1, limit, perSeason, lg, franch, post, ws) {
+    if (cat === 'fielding') {
+      if (post) throw new Error('no postseason fielding board');
+      return fieldingLeaders(stat, y0, y1, limit, perSeason, lg, franch);
+    }
     ws = !!(post && ws);
     const pitching = cat === 'pitching';
     const stats = pitching ? PITCHING_STATS : BATTING_STATS;
@@ -1202,6 +1323,11 @@ window.LocalAPI = (function () {
       const lg = q.lg || null, franch = q.franch || null;
       return { rows: teamHistory(cat, stat, y0, y1, lg, franch), stat, cat,
         start: y0, end: y1, lg, franch, who: 'teams' };
+    }
+    if (cat === 'fielding') {
+      const lg = q.lg || null, franch = q.franch || null;
+      return { rows: fieldingHistory(stat, y0, y1, lg, franch), stat, cat, lg, franch, end: y1,
+        start: CATCHING_STATS.includes(stat) ? Math.max(y0, CATCHING_FROM) : y0 };
     }
     const pitching = cat === 'pitching';
     const stats = pitching ? PITCHING_STATS : BATTING_STATS;
@@ -1652,7 +1778,8 @@ window.LocalAPI = (function () {
     // With a filter on, a rate board over a span needs 10 qualifiers: the
     // reason is in api_leaders_range in app.py.
     const rows = leaders(cat, stat, y0, y1, Math.max(limit, FEW_QUALIFIERS), false, lg, franch, post, ws);
-    const rate = (cat === 'pitching' ? RATE_PITCHING : RATE_BATTING).includes(stat);
+    const rate = (cat === 'pitching' ? RATE_PITCHING : cat === 'fielding' ? RATE_FIELDING
+      : RATE_BATTING).includes(stat);
     const few = !!((lg || franch) && rate && rows.length < FEW_QUALIFIERS);
     return { leaders: few ? [] : rows.slice(0, limit), stat, cat, start: y0, end: y1,
       lg, franch, fewQualifiers: few, post, ws };

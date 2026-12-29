@@ -40,6 +40,34 @@ PITCHING_STATS = {
     "IP": "Innings Pitched", "BB": "Walks", "SO": "Strikeouts",
     "WHIP": "WHIP",
 }
+# Player fielding boards (1.7): runners against a catcher, then the most games
+# at each position.
+FIELDING_STATS = {
+    "CSPCT": "Caught Stealing %", "CS": "Runners Caught Stealing",
+    "SB": "Stolen Bases Allowed",
+    "P": "Games at Pitcher", "C": "Games at Catcher",
+    "1B": "Games at First Base", "2B": "Games at Second Base",
+    "3B": "Games at Third Base", "SS": "Games at Shortstop",
+    "LF": "Games in Left Field", "CF": "Games in Center Field",
+    "RF": "Games in Right Field", "OF": "Games in the Outfield",
+    "DH": "Games at DH", "PH": "Games as Pinch Hitter",
+    "PR": "Games as Pinch Runner",
+}
+RATE_FIELDING = {"CSPCT"}
+CATCHING_STATS = {"CSPCT", "CS", "SB"}
+# Every catcher season has both counts from 1960. Before that most decades
+# lack a third or more of them, so an earlier leader could not be called one,
+# and the 1890s, which are complete, had three times the running. A career
+# that began before 1960 counts from there.
+CATCHING_FROM = 1960
+# The percentage needs a catcher's work: 100 games in a 162-game season, in
+# proportion for a shorter one, and over a span 100 a year up to 500.
+CATCHING_GAMES, CATCHING_GAMES_CAP = 100, 500
+# Whole careers only. PositionGames has career sums and no seasons. OF has
+# seasons, but in 2024 and 2025 Lahman adds the three spots together, so a
+# game played at two counts twice (Andy Pages, 199 outfield games in 2025);
+# no season board could stand on that. The career board's top 50 is untouched.
+FIELDING_CAREER_ONLY = {"LF", "CF", "RF", "OF", "DH", "PH", "PR"}
 RATE_BATTING = {"AVG", "OBP", "SLG", "OPS"}
 RATE_PITCHING = {"ERA", "WHIP"}
 ASCENDING = {"ERA", "WHIP"}  # lower is better
@@ -436,7 +464,10 @@ def api_meta(q, conn):
         "teamCodes": team_codes(conn),
         "leaguesByYear": leagues_by_year(conn),
         "battingStats": BATTING_STATS, "pitchingStats": PITCHING_STATS,
-        "rateStats": sorted(RATE_BATTING | RATE_PITCHING),
+        "fieldingStats": FIELDING_STATS,
+        "fieldingCareerOnly": sorted(FIELDING_CAREER_ONLY),
+        "catchingStats": sorted(CATCHING_STATS), "catchingFrom": CATCHING_FROM,
+        "rateStats": sorted(RATE_BATTING | RATE_PITCHING | RATE_FIELDING),
         "teamStats": TEAM_STATS, "teamRateStats": sorted(TEAM_RATES),
         "teamPostStats": TEAM_POST_STATS, "managerStats": MANAGER_STATS,
         "managerSpanOnly": sorted(MANAGER_SPAN_ONLY),
@@ -1248,6 +1279,10 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
 
     post ranks postseason lines (1.5); per_season is then one October.
     ws, with post, keeps the World Series lines only."""
+    if cat == "fielding":
+        if post:
+            raise ValueError("no postseason fielding board")
+        return _fielding_leaders(conn, stat, y0, y1, limit, per_season, lg, franch)
     if cat == "pitching":
         if stat not in PITCHING_STATS:
             raise ValueError("bad stat")
@@ -1366,6 +1401,128 @@ def _leaders(conn, cat, stat, y0, y1, limit=10, per_season=False, lg=None,
     return rows
 
 
+def _fielding_value(stat, p):
+    """A fielding board's figure over summed rows. A catcher's counts need
+    every row in the sum to have one."""
+    if stat not in CATCHING_STATS:
+        return "%s.G" % p
+    known = {c: "{p}.n{c} = {p}.n".format(p=p, c=c) for c in ("SB", "CS")}
+    if stat == "CSPCT":
+        return ("CASE WHEN {a} AND {b} AND {p}.SB + {p}.CS > 0"
+                " THEN {p}.CS*1.0/({p}.SB + {p}.CS) END").format(
+                    a=known["SB"], b=known["CS"], p=p)
+    return "CASE WHEN %s THEN %s.%s END" % (known[stat], p, stat)
+
+
+FIELDING_SUMS = """SUM(f.G) AS G, SUM(f.SB) AS SB, SUM(f.CS) AS CS,
+             COUNT(*) AS n, COUNT(f.SB) AS nSB, COUNT(f.CS) AS nCS"""
+# Games of the season a catcher must have caught, in 162nds of 100.
+CATCHING_SEASON_BAR = "{p}.G*162 >= %d*MIN({g}, 162)" % CATCHING_GAMES
+
+
+def _fielding_leaders(conn, stat, y0, y1, limit, per_season=False, lg=None,
+                      franch=None):
+    """Player fielding boards (1.7), rows as _leaders gives them. League and
+    franchise come from the club's Teams row."""
+    if stat not in FIELDING_STATS:
+        raise ValueError("bad stat")
+    name = full_name("pe")
+    if stat in FIELDING_CAREER_ONLY:
+        lo, hi = conn.execute("SELECT MIN(yearID), MAX(yearID) FROM Teams").fetchone()
+        if per_season or lg or franch or y0 > lo or y1 < hi:
+            raise ValueError("whole careers only")
+        source = ("SELECT playerID, SUM(G) AS value FROM Fielding"
+                  " WHERE POS = 'OF' GROUP BY playerID" if stat == "OF" else
+                  "SELECT playerID, %s AS value FROM PositionGames" % stat)
+        # The years are the whole career's, not the years at the position.
+        return rows_to_dicts(conn.execute(f"""
+          SELECT x.playerID, NULL AS yearID, NULL AS nyears,
+                 (SELECT MIN(yearID) FROM Batting b WHERE b.playerID = x.playerID) AS firstYear,
+                 (SELECT MAX(yearID) FROM Batting b WHERE b.playerID = x.playerID) AS lastYear,
+                 0 AS nteams, NULL AS teamID, x.value, {name} AS name
+          FROM (SELECT * FROM ({source}) WHERE value > 0
+                ORDER BY value DESC, playerID LIMIT ?) x
+          JOIN People pe ON pe.playerID = x.playerID
+          ORDER BY x.value DESC, x.playerID""", (limit,)))
+    catching = stat in CATCHING_STATS
+    if catching:
+        y0 = max(y0, CATCHING_FROM)
+    value = _fielding_value(stat, "x")
+    schedule = lg_games = qual = ""
+    if stat in RATE_FIELDING:
+        if per_season:
+            lg_games = ", MAX(s.g) AS lgGames"
+            schedule = f"""
+          JOIN (SELECT yearID, lgID, MAX({DECIDED}) AS g FROM Teams t
+                GROUP BY yearID, lgID) s ON s.yearID = t.yearID AND s.lgID = t.lgID"""
+            qual = " AND " + CATCHING_SEASON_BAR.format(p="x", g="x.lgGames")
+        else:
+            qual = " AND x.G >= %d" % min(CATCHING_GAMES_CAP,
+                                          CATCHING_GAMES * (y1 - y0 + 1))
+    else:
+        qual = " AND %s > 0" % value   # a board of zeros ranks nobody
+    filt, fparams = team_filter("t", lg, franch)
+    return rows_to_dicts(conn.execute(f"""
+      SELECT x.playerID, x.yearID, x.nyears, x.firstYear, x.lastYear, x.nteams,
+             x.teamID, x.G, {value} AS value, {name} AS name
+      FROM (SELECT f.playerID, {"f.yearID" if per_season else "NULL"} AS yearID,
+                   COUNT(DISTINCT f.yearID) AS nyears,
+                   MIN(f.yearID) AS firstYear, MAX(f.yearID) AS lastYear,
+                   COUNT(DISTINCT f.teamID) AS nteams, MIN(f.teamID) AS teamID,
+                   {FIELDING_SUMS}{lg_games}
+            FROM Fielding f
+            JOIN Teams t ON t.yearID = f.yearID AND t.teamID = f.teamID{schedule}
+            WHERE f.POS = ? AND f.yearID BETWEEN ? AND ?{filt}
+            GROUP BY {"f.playerID, f.yearID" if per_season else "f.playerID"}) x
+      JOIN People pe ON pe.playerID = x.playerID
+      WHERE {value} IS NOT NULL{qual}
+      ORDER BY value DESC, x.G DESC, x.playerID{", x.yearID" if per_season else ""}
+      LIMIT ?""", ["C" if catching else stat, y0, y1] + fparams + [limit]))
+
+
+def _fielding_history(conn, stat, y0, y1, lg=None, franch=None):
+    """Each league's leader every year on a fielding board (1.7), newest
+    first, a shared lead kept shared: api_history's rows."""
+    if stat not in FIELDING_STATS or stat in FIELDING_CAREER_ONLY:
+        raise ValueError("bad stat")
+    catching = stat in CATCHING_STATS
+    if catching:
+        y0 = max(y0, CATCHING_FROM)
+    value = _fielding_value(stat, "v")
+    qual = (" AND " + CATCHING_SEASON_BAR.format(p="v", g="v.lgGames")
+            if stat in RATE_FIELDING else "")
+    filt, fparams = team_filter("t", lg, franch)
+    out = []
+    for r in conn.execute(f"""
+      WITH v AS (
+        SELECT f.yearID, t.lgID, f.playerID, MIN(f.teamID) AS teamID,
+               {FIELDING_SUMS}, s.g AS lgGames
+        FROM Fielding f
+        JOIN Teams t ON t.yearID = f.yearID AND t.teamID = f.teamID
+        JOIN (SELECT yearID, lgID, MAX({DECIDED}) AS g FROM Teams t
+              GROUP BY yearID, lgID) s ON s.yearID = t.yearID AND s.lgID = t.lgID
+        WHERE f.POS = ? AND f.yearID BETWEEN ? AND ? AND {has_lg("t")}{filt}
+        GROUP BY f.yearID, t.lgID, f.playerID),
+      ranked AS (
+        SELECT v.yearID, v.lgID, v.playerID, v.teamID, ROUND({value}, 9) AS value,
+               RANK() OVER (PARTITION BY v.yearID, v.lgID
+                            ORDER BY ROUND({value}, 9) DESC) AS rnk
+        FROM v WHERE {value} IS NOT NULL{qual})
+      SELECT r.*, {full_name("pe")} AS name
+      FROM ranked r JOIN People pe ON pe.playerID = r.playerID
+      WHERE r.rnk = 1 AND r.value > 0
+      ORDER BY r.yearID DESC, {LEAGUE_ORDER.format(c="r.lgID")}, name, r.playerID""",
+                          ["C" if catching else stat, y0, y1] + fparams):
+        leader = {"playerID": r["playerID"], "name": r["name"], "teamID": r["teamID"]}
+        if out and (out[-1]["yearID"], out[-1]["lgID"]) == (r["yearID"], r["lgID"]):
+            out[-1]["leaders"].append(leader)
+            out[-1]["tied"] += 1
+        else:
+            out.append({"yearID": r["yearID"], "lgID": r["lgID"],
+                        "value": r["value"], "tied": 1, "leaders": [leader]})
+    return out
+
+
 def api_history(q, conn):
     """Each league's leader in one stat, every year, newest first.
 
@@ -1386,6 +1543,10 @@ def api_history(q, conn):
         return {"rows": _team_history(conn, cat, stat, y0, y1, lg, franch),
                 "stat": stat, "cat": cat, "start": y0, "end": y1, "lg": lg,
                 "franch": franch, "who": "teams"}
+    if cat == "fielding":
+        return {"rows": _fielding_history(conn, stat, y0, y1, lg, franch),
+                "stat": stat, "cat": cat, "lg": lg, "franch": franch, "end": y1,
+                "start": max(y0, CATCHING_FROM) if stat in CATCHING_STATS else y0}
 
     if cat == "pitching":
         if stat not in PITCHING_STATS:
@@ -1582,7 +1743,8 @@ def api_leaders_range(q, conn):
     # four seasons or fewer and none of them has a 3,000 PA batter.
     rows = _leaders(conn, cat, stat, y0, y1, max(limit, FEW_QUALIFIERS),
                     per_season=False, lg=lg, franch=franch, post=_is_post(q), ws=_is_ws(q))
-    rate = stat in (RATE_PITCHING if cat == "pitching" else RATE_BATTING)
+    rate = stat in {"pitching": RATE_PITCHING,
+                    "fielding": RATE_FIELDING}.get(cat, RATE_BATTING)
     few = bool((lg or franch) and rate and len(rows) < FEW_QUALIFIERS)
     return {"leaders": [] if few else rows[:limit], "stat": stat, "cat": cat,
             "start": y0, "end": y1, "lg": lg, "franch": franch,

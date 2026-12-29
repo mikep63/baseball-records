@@ -115,6 +115,9 @@ use Safari's *Add to Home Screen* to run it like an app.
 
 - Batting: G, AB, R, H, RBI, 2B, 3B, HR, AVG, OBP, SLG, OPS, SB, BB, SO, TB
 - Pitching: W, L, ERA, G, GS, CG, SHO, SV, IP, BB, SO, WHIP
+- Fielding: catchers' CS%, CS and SB allowed, from 1960; games at P, C, 1B,
+  2B, 3B and SS by season or career, and at LF, CF, RF, OF, DH, PH and PR over
+  whole careers
 
 ### How leaderboards are scoped
 
@@ -164,6 +167,19 @@ allowed to play in.
 Multi-season and career leaderboards use a heuristic of our own rather than
 any official rule: 400 PA (or 130 IP) per year in the span, capped at
 3,000 PA / 1,000 IP.
+
+The catchers' boards start in **1960**, the first year from which every
+catcher season has both counts. From 1910 to 1949 a third or more lack stolen
+bases and nearly all lack caught stealing, so an earlier leader could not be
+called one. A career that began before 1960 counts from there. The percentage
+needs 100 games caught in a 162-game season, in proportion for a shorter one,
+and over a span 100 a year up to 500.
+
+Seven position boards rank whole careers only. Outfield spots, DH, pinch
+hitting and pinch running are kept here as career sums. Outfield games have
+seasons, but in 2024 and 2025 Lahman's `Fielding` adds left, center and right
+together, so a game played at two spots counts twice (Andy Pages, 199 outfield
+games in 2025, 156 by `Appearances`). The top 50 careers are not affected.
 
 ## Layout
 

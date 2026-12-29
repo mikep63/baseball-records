@@ -170,6 +170,7 @@ function fmtStat(stat, v) {
   if (['AVG', 'OBP', 'SLG', 'OPS', 'WPCT', 'FP'].includes(stat)) return fmtRate3(v);
   if (stat === 'attendance') return Math.round(v).toLocaleString('en-US');
   if (['ERA', 'WHIP'].includes(stat)) return fmt2(v);
+  if (stat === 'CSPCT') return (v * 100).toFixed(1) + '%';
   if (stat === 'IP') return fmtIP(v);
   return fmtInt(Math.round(v));
 }
@@ -232,7 +233,7 @@ async function api(path) {
    that is live. */
 const APP_NAME = 'Baseball Records';
 const APP_VERSION = '1.0 beta';
-const APP_BUILD = '9428bed35fa5';
+const APP_BUILD = '62f38745bd9f';
 
 /* ---------------------------------------------------------- favorites
 
@@ -413,10 +414,11 @@ function closeFixedLeaders() {
   $('#lead-when').value = s.when;
   setWho(s.who);
   $('#lead-mode').value = s.mode;
-  $('#lead-year').value = s.year;
   $('#lead-cat').value = s.cat;
   fillStats($('#lead-stat'), s.cat, s.stat);
   $('#lead-stat').value = s.stat;
+  syncLeaderYears();   // the years this stat has, before one is picked
+  $('#lead-year').value = s.year;
   $('#lead-limit').value = s.limit;
   syncLeaderControls();
   runLeaders();
@@ -429,7 +431,11 @@ function openLeaders(year, cat, stat, lg, who) {
   const cats = categories(w);
   const c = cats.includes(cat) ? cat : 'batting';
   const stats = statsFor(w, c);
-  const s = stat in stats ? stat : Object.keys(stats)[0];
+  // A fielding stat with no board for that one year (whole careers only, or
+  // a catcher's before 1960) opens on games caught.
+  const none = w === 'players' && c === 'fielding' && (META.fieldingCareerOnly.includes(stat)
+    || (META.catchingStats.includes(stat) && year < META.catchingFrom));
+  const s = none ? 'C' : stat in stats ? stat : Object.keys(stats)[0];
   if (!leadSaved) leadSaved = leaderControls();
   $('#tab-leaders').classList.add('fixed');
   leadLeague = /^[A-Z0-9]{2,3}$/.test(lg || '') ? lg : '';
@@ -437,6 +443,7 @@ function openLeaders(year, cat, stat, lg, who) {
   $('#lead-when').value = 'regular';
   setWho(w);
   $('#lead-mode').value = 'year';
+  syncLeaderYears();
   $('#lead-year').value = year;
   $('#lead-limit').value = '50';
   $('#lead-cat').value = c;
@@ -1420,7 +1427,38 @@ let leadEra = 'all';
 function eraRange() {
   if (leadEra === 'decade') return decadeSpan(+$('#lead-decade').value);
   const e = LEAD_ERAS.find((x) => x.id === leadEra);
-  return { start: e && e.from ? e.from : META.minYear, end: META.maxYear };
+  return { start: e && e.from ? e.from : leadFrom(), end: META.maxYear };
+}
+
+/* The player fielding boards (1.7) that differ from the rest. A catcher's
+   runners are complete from 1960 and start there; seven positions are whole
+   careers only. app.py says why. */
+function leadCatching() {
+  return leadWho === 'players' && $('#lead-cat').value === 'fielding'
+    && META.catchingStats.includes($('#lead-stat').value);
+}
+function leadCareerOnly() {
+  return leadWho === 'players' && $('#lead-cat').value === 'fielding'
+    && META.fieldingCareerOnly.includes($('#lead-stat').value);
+}
+function leadFrom() { return leadCatching() ? META.catchingFrom : META.minYear; }
+
+/* Offer the years the stat has. A year, pair or decade already chosen stays
+   if it is still on offer. A tile's board shows none of these pickers, so it
+   leaves the tab's own choices whole. */
+let leadYearsFrom = null;
+function syncLeaderYears() {
+  const from = leadSaved ? META.minYear : leadFrom();
+  if (from === leadYearsFrom) return;
+  const first = leadYearsFrom === null;
+  leadYearsFrom = from;
+  const pick = (id, fallback) => (first || +$(id).value < from ? fallback : +$(id).value);
+  fillYears($('#lead-year'), pick('#lead-year', META.maxYear), from);
+  const start = pick('#lead-start', first ? 1990 : from);
+  const end = pick('#lead-end', first ? 1999 : META.maxYear);
+  fillYears($('#lead-start'), start, from);
+  fillYears($('#lead-end'), end, from);
+  fillDecades(first ? null : +$('#lead-decade').value, from);
 }
 
 /* Select an era and light the button that says so. Separate from the click
@@ -1446,9 +1484,9 @@ function initEras() {
 }
 
 /* ---------------------------------------------------------- leaders tabs */
-function fillYears(sel, selected) {
+function fillYears(sel, selected, from) {
   const opts = [];
-  for (let y = META.maxYear; y >= META.minYear; y--) {
+  for (let y = META.maxYear; y >= (from || META.minYear); y--) {
     opts.push(`<option${y === selected ? ' selected' : ''}>${y}</option>`);
   }
   sel.innerHTML = opts.join('');
@@ -1471,7 +1509,8 @@ function leadWhen() {
 function categories(who) {
   if (who === 'managers') return ['managing'];
   if (who === 'teams') return Object.keys(leadWhen() === 'regular' ? META.teamStats : META.teamPostStats);
-  return ['batting', 'pitching'];
+  // The fielding boards are the regular season's.
+  return leadWhen() === 'regular' ? ['batting', 'pitching', 'fielding'] : ['batting', 'pitching'];
 }
 
 function statsFor(who, cat) {
@@ -1480,7 +1519,8 @@ function statsFor(who, cat) {
     const all = leadWhen() === 'regular' ? META.teamStats : META.teamPostStats;
     return all[cat] || all.batting;
   }
-  return cat === 'pitching' ? META.pitchingStats : META.battingStats;
+  return cat === 'pitching' ? META.pitchingStats
+    : cat === 'fielding' ? META.fieldingStats : META.battingStats;
 }
 
 /* A stat's name on the board. A club's series won in the World Series are
@@ -1509,17 +1549,18 @@ function setWho(who) {
   $('#lead-mode').querySelector('option[value="career"]').textContent =
     leadWho === 'teams' ? 'Franchise Totals' : 'Career';
   const noHistory = leadWho === 'managers' || leadWhen() !== 'regular';
-  const history = $('#lead-mode').querySelector('option[value="history"]');
-  history.hidden = history.disabled = noHistory;
   if (noHistory && $('#lead-mode').value === 'history') $('#lead-mode').value = 'season';
 }
 
-/* A new side or a new When keeps the stat where the new list has it. */
+/* A new side or a new When keeps the stat where the new list has it. Under
+   another category the same letters are another stat: SB is stolen bases for
+   a batter and stolen bases allowed for a catcher. */
 function resetWho(who) {
-  const stat = $('#lead-stat').value;
+  const stat = $('#lead-stat').value, cat = $('#lead-cat').value;
   setWho(who);
   const stats = statsFor(leadWho, $('#lead-cat').value);
-  fillStats($('#lead-stat'), $('#lead-cat').value, stat in stats ? stat : Object.keys(stats)[0]);
+  const keep = stat in stats && (cat !== 'fielding' || $('#lead-cat').value === cat);
+  fillStats($('#lead-stat'), $('#lead-cat').value, keep ? stat : Object.keys(stats)[0]);
   syncLeaderControls();
   runLeaders();
 }
@@ -1536,16 +1577,17 @@ function initWho() {
 function fillStats(sel, cat, selected) {
   const stats = statsFor(leadWho, cat);
   sel.innerHTML = Object.entries(stats).map(([k, label]) =>
-    `<option value="${k}"${k === selected ? ' selected' : ''}>${label} (${k})</option>`).join('');
+    `<option value="${k}"${k === selected ? ' selected' : ''}>${label}${
+      k === 'CSPCT' ? '' : ` (${k})`}</option>`).join('');
 }
 
 /* Every decade the data reaches into, newest first like the year pickers.
    Derived from the data rather than listed, so a new season opens its own
    decade and the first one never runs off the front of the record. */
-function decades() {
+function decades(from) {
   const out = [];
   for (let d = Math.floor(META.maxYear / 10) * 10;
-       d >= Math.floor(META.minYear / 10) * 10; d -= 10) out.push(d);
+       d >= Math.floor((from || META.minYear) / 10) * 10; d -= 10) out.push(d);
   return out;
 }
 
@@ -1564,20 +1606,18 @@ function decadeLabel(d) {
 /* Opens on the latest decade on record in full. The current one is still
    being played, and opening on a few seasons of it would rank partial totals
    against nothing. */
-function fillDecades() {
-  const all = decades();
-  const now = all.find((d) => d + 9 <= META.maxYear) ?? all[all.length - 1];
+function fillDecades(chosen, from) {
+  const all = decades(from);
+  const now = all.includes(chosen) ? chosen
+    : all.find((d) => d + 9 <= META.maxYear) ?? all[all.length - 1];
   $('#lead-decade').innerHTML = all.map((d) =>
     `<option value="${d}"${d === now ? ' selected' : ''}>${esc(decadeLabel(d))}</option>`).join('');
 }
 
 function initLeaders() {
-  fillYears($('#lead-year'), META.maxYear);
-  fillYears($('#lead-start'), 1990);
-  fillYears($('#lead-end'), 1999);
-  fillDecades();
   setWho('players');
   fillStats($('#lead-stat'), 'batting', 'HR');
+  syncLeaderYears();
   initWho();
   initEras();
   fillLeagues();
@@ -1590,9 +1630,12 @@ function initLeaders() {
   $('#lead-cat').addEventListener('change', () => {
     const cat = $('#lead-cat').value;
     const first = leadWho !== 'players' ? (cat === 'batting' ? 'HR' : Object.keys(statsFor(leadWho, cat))[0])
-      : (cat === 'pitching' ? 'W' : 'HR');
+      : (cat === 'pitching' ? 'W' : cat === 'fielding' ? Object.keys(META.fieldingStats)[0] : 'HR');
     fillStats($('#lead-stat'), cat, first);
+    syncLeaderControls();
   });
+  // Some fielding stats change what else can be asked.
+  $('#lead-stat').addEventListener('change', syncLeaderControls);
   $('#lead-mode').addEventListener('change', () => {
     syncLeaderControls();
     runLeaders();
@@ -1721,6 +1764,7 @@ async function openClubLeaders(fid) {
    menus. A tile's board has its own league and no franchise. */
 function leaderFilters() {
   if (leadSaved) return { qs: leadLeague ? '&lg=' + leadLeague : '', label: '', on: false };
+  if (leadCareerOnly()) return { qs: '', label: '', on: false };
   const lg = $('#lead-league').value, fr = $('#lead-franch').value;
   const club = fr && FRANCHISES ? (FRANCHISES.find((f) => f.franchID === fr) || {}).name : '';
   const names = [club, lg ? LEAGUE_NAMES[lg] : ''].filter(Boolean);
@@ -1735,6 +1779,26 @@ function leaderFilters() {
 let lastLeaderMode = null;
 
 function syncLeaderControls() {
+  const catching = !leadSaved && leadCatching();
+  const careerOnly = !leadSaved && leadCareerOnly();
+  syncLeaderYears();
+  const noHistory = leadWho === 'managers' || leadWhen() !== 'regular';
+  for (const o of $('#lead-mode').options) {
+    o.hidden = o.disabled = (careerOnly && o.value !== 'career')
+      || (noHistory && o.value === 'history');
+  }
+  if (careerOnly) {
+    $('#lead-mode').value = 'career';
+    setEra('all');
+  }
+  // The league and club of a whole career are every one he played for.
+  for (const id of ['#lead-league', '#lead-franch']) {
+    $(id).closest('label').style.display = careerOnly ? 'none' : '';
+  }
+  $('#lead-era').querySelector('[data-era="all"]').textContent =
+    catching ? `Since ${META.catchingFrom}` : 'All time';
+  $('#lead-era').querySelector('[data-era="modern"]').style.display = catching ? 'none' : '';
+  if (catching && leadEra === 'modern') setEra('all');
   const mode = $('#lead-mode').value;
   // Season picks an era; Decade and Custom Range pick a decade or a year
   // pair, and Season falls back to the same pickers when its era says so.
@@ -1750,7 +1814,7 @@ function syncLeaderControls() {
   const pair = mode === 'range' || (byEra && takesCustom && leadEra === 'custom');
   $('#lead-span-detail').style.display = '';
   $('#lead-year-wrap').style.display = mode === 'year' ? '' : 'none';
-  $('#lead-era-wrap').style.display = byEra ? '' : 'none';
+  $('#lead-era-wrap').style.display = byEra && !careerOnly ? '' : 'none';
   for (const id of ['decade', 'custom']) {
     const b = $('#lead-era').querySelector(`[data-era="${id}"]`);
     if (b) b.style.display = takesCustom ? '' : 'none';
@@ -1763,7 +1827,7 @@ function syncLeaderControls() {
   $('#lead-start-wrap').style.display = pair ? '' : 'none';
   $('#lead-end-wrap').style.display = pair ? '' : 'none';
   if (byEra && leadEra === 'custom' && lastLeaderMode !== mode) {
-    $('#lead-start').value = META.minYear;
+    $('#lead-start').value = leadFrom();
     $('#lead-end').value = META.maxYear;
   }
   lastLeaderMode = mode;
@@ -1908,10 +1972,26 @@ async function runLeaders() {
         ? 'Winning percentage requires 1,000 decisions (wins plus losses).'
         : 'Winning percentage requires 100 decisions (wins plus losses) per year of the span, capped at 1,000.';
   }
+  const catching = !teams && !managers && cat === 'fielding' && META.catchingStats.includes(stat);
+  const careerOnly = leadCareerOnly();
+  const wholeSpan = leadEra === 'all' && ['season', 'history', 'career'].includes(mode);
+  if (catching) {
+    if (wholeSpan) heading += `, Since ${META.catchingFrom}`;
+    qualNote = !spanTotal
+      ? 'The percentage counts a catcher with 100 games caught in a 162-game season, fewer in a shorter one.'
+      : wholeSpan ? 'The percentage requires 500 games caught.'
+        : 'The percentage requires 100 games caught per year of the span, capped at 500.';
+  }
   const filt = leaderFilters();
   path += filt.qs;
   heading += filt.label;
-  note.innerHTML = isRate ? qualNote : '';
+  const notes = isRate ? [qualNote] : [];
+  if (catching && wholeSpan) {
+    notes.push(`Many seasons before ${META.catchingFrom} lack counts of stolen bases against catchers, so this board starts there.`
+      + (mode === 'career' ? ' A career that began earlier counts from then.' : ''));
+  }
+  if (careerOnly) notes.push('Whole careers only: this position has no board by season, league or franchise.');
+  note.innerHTML = notes.join(' ');
   // Lahman's team records have no putouts or assists, so fielding
   // percentage can't be totaled over a span.
   if (teams && spanTotal && META.teamSeasonOnly.includes(stat)) {
@@ -1930,6 +2010,10 @@ async function runLeaders() {
   const d = await api(path);
   if (!mine()) return;
 
+  // "Games as Pinch Hitter" over a column of three figures pushed the figures
+  // off the side of a phone. The heading above has the full name.
+  const column = teams || managers || cat !== 'fielding' ? label
+    : !META.catchingStats.includes(stat) ? 'Games' : stat === 'CSPCT' ? 'CS%' : stat;
   let html = `<h2>${esc(heading)}</h2>`;
   if (teams) {
     el.innerHTML = html + teamBoard(mode, d, label, stat, filt);
@@ -1954,7 +2038,7 @@ async function runLeaders() {
     // The holder is the link and nothing else is, as on every other board.
     // The year and the club place the title; a row offering three different
     // destinations invites a mis-tap on the one a reader did not want.
-    html += table(['Year', 'Lg', 'Leader', 'Team', label],
+    html += table(['Year', 'Lg', 'Leader', 'Team', column],
       d.rows.map((r) => ({ cells: [
         r.yearID,
         esc(r.lgID),
@@ -1975,7 +2059,7 @@ async function runLeaders() {
   }
   if (mode === 'season') {
     // one row per player-season, so the year carries the meaning here
-    html += table(['#', managers ? 'Manager' : 'Player', 'Year', 'Team', label],
+    html += table(['#', managers ? 'Manager' : 'Player', 'Year', 'Team', column],
       d.leaders.map((r, i) => ({ cells: [
         `<span class="rank-num">${i + 1}</span>`,
         playerLink(r.playerID, r.name),
@@ -1987,7 +2071,7 @@ async function runLeaders() {
         `<strong>${fmtStat(stat, r.value)}</strong>`] })),
       { txtCols: [1, 2, 3] });
   } else if (mode === 'year') {
-    html += table(['#', managers ? 'Manager' : 'Player', 'Team', label],
+    html += table(['#', managers ? 'Manager' : 'Player', 'Team', column],
       d.leaders.map((r, i) => ({ cells: [
         `<span class="rank-num">${i + 1}</span>`,
         playerLink(r.playerID, r.name),
@@ -1998,16 +2082,18 @@ async function runLeaders() {
     // A career reaching the latest season in the data is still going. Not
     // said of a postseason career: a club missing October ends nothing.
     // Nor of a manager's: a year out of the dugout ends nothing either.
+    // A career-only fielding board has no count of seasons: its years are
+    // the whole career's, and would read as seasons at the position.
     const active = post || managers ? 0 : d.leaders.filter((r) => r.lastYear === META.maxYear).length;
-    html += table(['#', managers ? 'Manager' : 'Player', 'Seasons', 'Span', label],
+    html += table(['#', managers ? 'Manager' : 'Player', ...(careerOnly ? ['Career'] : ['Seasons', 'Span']), column],
       d.leaders.map((r, i) => ({ cells: [
         `<span class="rank-num">${i + 1}</span>`,
         playerLink(r.playerID, r.name) +
           (!post && !managers && r.lastYear === META.maxYear ? ' <span class="badge active">active</span>' : ''),
-        fmtInt(r.nyears),
+        ...(careerOnly ? [] : [fmtInt(r.nyears)]),
         r.firstYear === r.lastYear ? `${r.firstYear}` : `${r.firstYear}–${r.lastYear}`,
         `<strong>${fmtStat(stat, r.value)}</strong>`] })),
-      { txtCols: [1, 3] });
+      { txtCols: careerOnly ? [1, 2] : [1, 3] });
     if (active) {
       html += `<p class="note">${active} active player${active > 1 ? 's' : ''}
         — still playing as of the ${META.maxYear} season.</p>`;
