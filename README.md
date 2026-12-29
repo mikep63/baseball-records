@@ -317,9 +317,10 @@ Player and team data from the
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 The exports in `docs/data/` are **modified** derivatives — column subsets, a
-derived `careerG` column, the reconstructed franchise tables, and inducted
-Hall of Famers only — and are shared under that same license. No statistic is
-altered. See [LICENSE](LICENSE) for the full breakdown, and the app's About
+derived `careerG` column, the reconstructed franchise tables, career games by
+position, and the Hall of Fame split into members and ballots — and are shared
+under that same license. Outfield games for 2023 to 2025 are corrected
+(`outfield.py`); no other statistic is altered. See [LICENSE](LICENSE) for the full breakdown, and the app's About
 page for acknowledgements of the researchers behind the database.
 
 The code in this repository is MIT licensed; the data is not. Nothing here is

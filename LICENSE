@@ -58,7 +58,12 @@ The files in docs/data/ are modified derivatives, not verbatim copies:
   * franchises.csv and franchise_eras.csv are new tables with no counterpart
     in the original, reconstructing each franchise's renames and relocations
     from the per-season Teams rows (see franchises.py).
-  * hof.csv contains only inducted members.
+  * hof.csv contains only inducted members; the ballots with a count of votes
+    are in a file of their own.
+  * positiongames.csv is new: career games in left, center and right field, at
+    designated hitter and as a pinch hitter or runner, summed from Appearances.
+  * fielding.csv counts outfield games once for 2023 to 2025, where the
+    original adds the three spots together (see outfield.py).
   * Line endings normalised to LF.
 
 The source CSVs in data/csv/ are unmodified as distributed by SABR.
