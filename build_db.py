@@ -8,6 +8,8 @@ import os
 import sqlite3
 import sys
 
+import outfield
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 CSV_DIR = os.path.join(BASE, "data", "csv")
 # Baseball-Reference's WAR files, which are deliberately not in data/csv/:
@@ -143,6 +145,21 @@ def load_csv(conn, path):
     return table
 
 
+def fix_outfield_games(conn):
+    """Put right the outfield games Lahman counts twice: see outfield.py."""
+    def rows(name):
+        with open(os.path.join(CSV_DIR, name), newline="",
+                  encoding="utf-8-sig") as f:
+            yield from csv.DictReader(f)
+    fixes = outfield.corrections(rows("Fielding.csv"), rows("Appearances.csv"))
+    conn.executemany(
+        "UPDATE Fielding SET G = ? WHERE playerID = ? AND yearID = ?"
+        " AND teamID = ? AND POS = 'OF'",
+        [(games, pid, int(year), team)
+         for (pid, year, team), games in fixes.items()])
+    print("  Outfield games put right: %d lines" % len(fixes))
+
+
 def main():
     if not os.path.isdir(CSV_DIR):
         sys.exit("CSV directory not found: %s" % CSV_DIR)
@@ -155,6 +172,7 @@ def main():
     for name in sorted(os.listdir(CSV_DIR)):
         if name.endswith(".csv"):
             load_csv(conn, os.path.join(CSV_DIR, name))
+    fix_outfield_games(conn)
     if os.path.isdir(WAR_DIR):
         for name in sorted(os.listdir(WAR_DIR)):
             if name.endswith(".csv"):

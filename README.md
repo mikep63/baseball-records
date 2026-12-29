@@ -177,9 +177,16 @@ and over a span 100 a year up to 500.
 
 Seven position boards rank whole careers only. Outfield spots, DH, pinch
 hitting and pinch running are kept here as career sums. Outfield games have
-seasons, but in 2024 and 2025 Lahman's `Fielding` adds left, center and right
-together, so a game played at two spots counts twice (Andy Pages, 199 outfield
-games in 2025, 156 by `Appearances`). The top 50 careers are not affected.
+seasons, but Lahman's Negro League figures add left, center and right together,
+so a season, league or club board would lean their way. The top 50 careers are
+not affected.
+
+**Outfield games, 2023 to 2025.** Lahman's `Fielding` adds the three spots
+together in these seasons too, so a game played at two spots counts twice (Andy
+Pages, 199 in 2025). `outfield.py` puts them right in both builds, from
+`Appearances`: 156 for Pages. For 2023 `Appearances` has only a ceiling, games
+in the field at any position, so 42 players who also played elsewhere stay too
+high, mostly by one to five games. Everything else in those lines is Lahman's.
 
 ## Layout
 
@@ -188,6 +195,7 @@ games in 2025, 156 by `Appearances`). The top 50 careers are not affected.
 | `data/csv/` | Lahman source CSVs (checked in) |
 | `update_data.py` | fetches the latest Lahman release and rebuilds the DB |
 | `build_db.py` | loads CSVs into `lahman.sqlite` with indexes |
+| `outfield.py` | puts right the outfield games Lahman counts twice, 2023 on |
 | `franchises.py` | reconstructs franchise renames/relocations from `Teams` |
 | `build_site.py` | builds the serverless GitHub Pages / PWA site into `docs/`,
   stamping the build id into `app.js` so About can report it |

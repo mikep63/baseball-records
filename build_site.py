@@ -16,6 +16,7 @@ import zlib
 
 import ballparks
 import franchises
+import outfield
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CSV_DIR = os.path.join(BASE, "data", "csv")
@@ -165,10 +166,17 @@ def export_data():
 
     # Runners stealing on a catcher and caught by him (1.7) follow the original
     # columns. Lahman fills them in for a few hundred infielders too, with the
-    # figures of games they did not catch; those are left behind.
+    # figures of games they did not catch; those are left behind. The outfield
+    # games it counts twice are put right: see outfield.py.
     fld_cols = ["playerID", "yearID", "teamID", "POS", "G", "PO", "A", "E", "DP"]
+    fixes = outfield.corrections(read_csv("Fielding.csv"),
+                                 read_csv("Appearances.csv"))
+
+    def games(r):
+        key = r["playerID"], r["yearID"], r["teamID"]
+        return fixes.get(key, r["G"]) if r["POS"] == "OF" else r["G"]
     write_csv("fielding.csv", fld_cols + ["SB", "CS"],
-              [[r[c] for c in fld_cols]
+              [[games(r) if c == "G" else r[c] for c in fld_cols]
                + ([r["SB"], r["CS"]] if r["POS"] == "C" else ["", ""])
                for r in read_csv("Fielding.csv")])
 
@@ -265,7 +273,9 @@ REQUIRED_INPUTS = {
                    "birthCity", "birthState", "birthCountry", "bats",
                    "throws", "height", "weight", "debut", "finalGame"]
                   + PEOPLE_EXTRA,
-    "Appearances.csv": ["playerID", "G_all"] + [c for _, c in POSITION_GAMES],
+    "Appearances.csv": ["playerID", "yearID", "teamID", "G_all", "G_of",
+                        "G_defense"]
+                       + [c for _, c in POSITION_GAMES],
     "Batting.csv": ["playerID", "yearID", "stint", "teamID", "lgID", "G",
                     "AB", "R", "H", "2B", "3B", "HR", "RBI", "SB", "CS", "BB",
                     "SO", "HBP", "SH", "SF", "IBB", "GIDP"],

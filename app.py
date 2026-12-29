@@ -64,9 +64,10 @@ CATCHING_FROM = 1960
 # proportion for a shorter one, and over a span 100 a year up to 500.
 CATCHING_GAMES, CATCHING_GAMES_CAP = 100, 500
 # Whole careers only. PositionGames has career sums and no seasons. OF has
-# seasons, but in 2024 and 2025 Lahman adds the three spots together, so a
-# game played at two counts twice (Andy Pages, 199 outfield games in 2025);
-# no season board could stand on that. The career board's top 50 is untouched.
+# seasons, and outfield.py puts right the ones Lahman counts twice from
+# 2023, but in the Negro Leagues it also adds the three spots together with no
+# count to put in its place, so a season, league or club board would lean
+# their way. The career board's top 50 is the same either way.
 FIELDING_CAREER_ONLY = {"LF", "CF", "RF", "OF", "DH", "PH", "PR"}
 RATE_BATTING = {"AVG", "OBP", "SLG", "OPS"}
 RATE_PITCHING = {"ERA", "WHIP"}
